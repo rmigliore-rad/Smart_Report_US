@@ -1190,6 +1190,19 @@
 .multi-check-options .radio-choice input { accent-color:var(--accent, #2e8055); }
 .multi-check-help { display:block; color:var(--muted, #66736b); font-size:11px; line-height:1.4; margin-top:6px; }
 </style>
+
+<style id="exam-category-colors-final">
+.exam-section-heading{flex:0 0 100%;width:100%;margin:9px 2px 3px;padding:7px 9px;border-radius:7px;font-size:10px;font-weight:850;letter-spacing:.9px;text-transform:uppercase;color:#486253;background:#f7faf8;border:1px solid #d9e5dd}
+.exam-section-heading.msk{color:#174b2c;background:#d0e6d7;border-color:#a9cdb5}
+.exam-btn[data-category="internal"]{background:#fff;border-color:#d8e3dc;color:#20352a}
+.exam-btn[data-category="msk"]{background:#d0e6d7;border-color:#a9cdb5;color:#174b2c}
+.exam-btn[data-category="msk"] .num{background:#b5d7bf;color:#174b2c}
+.exam-btn[data-category="internal"].active{background:#e7f4eb!important;border-color:#8fc6a0!important;color:#174b2c!important;box-shadow:inset 0 -2px 0 #21834a!important}
+.exam-btn[data-category="msk"].active{background:#21834a!important;border-color:#176637!important;color:#fff!important;box-shadow:inset 0 -2px 0 #12572d!important}
+.exam-btn[data-category="msk"].active .num{background:#12572d;color:#fff}
+@media(max-width:760px){.exam-section-heading{flex:0 0 auto;width:auto;align-self:stretch;display:flex;align-items:center;white-space:nowrap;margin:0 2px}}
+</style>
+
 </head>
 <body>
     <div class="app">
@@ -1306,6 +1319,42 @@
                         <button class="btn primary" id="applyMammaryQuickTemplate" type="button">Aplicar modelo</button>
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo substitui os achados mamários atuais; não inventa dimensões ausentes. Confira lateralidade, localização, medidas, BI-RADS e recomendação antes de concluir.</p>
+                </div>
+                <div id="thyroidQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de ultrassonografia da tireoide">
+                    <div class="field-group-title">Modelos rápidos de ultrassonografia da tireoide</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="thyroidQuickTemplate" style="flex:1 1 320px;min-width:0">
+                            <option value="">Selecionar modelo tireoidiano…</option>
+                            <optgroup label="Padrões glandulares">
+                                <option value="thyroidNormal">Tireoide normal</option>
+                                <option value="thyroidPostOp">Pós-tireoidectomia / loja tireoidiana</option>
+                                <option value="thyroidHypoechoicHeterogeneous">Hipoecoica e heterogênea</option>
+                                <option value="thyroidHeterogeneous">Heterogênea / possível tireoidite sem Doppler</option>
+                                <option value="thyroidMildlyEnlarged">Dimensões levemente aumentadas</option>
+                                <option value="thyroidMildHeterogeneous">Levemente heterogênea</option>
+                                <option value="thyroidHeterogeneousEnlarged">Heterogênea e aumentada</option>
+                                <option value="thyroidPseudonodules">Tireoidite inespecífica com pseudonódulos</option>
+                                <option value="thyroidChronic">Tireoidopatia crônica</option>
+                                <option value="thyroidChronicReduced">Tireoidopatia crônica com volume reduzido</option>
+                            </optgroup>
+                            <optgroup label="Doppler">
+                                <option value="thyroidDopplerNormal">Doppler normal</option>
+                                <option value="thyroidGraves">Aumento difuso do fluxo — padrão Graves</option>
+                                <option value="thyroidDopplerThyroiditis">Tireoidite com aumento leve do fluxo</option>
+                                <option value="thyroidDopplerReduced">Tireoidopatia crônica com fluxo reduzido</option>
+                            </optgroup>
+                            <optgroup label="Nódulos e cistos">
+                                <option value="thyroidNoduleTR2">Nódulo misto — TI-RADS 2</option>
+                                <option value="thyroidNodules">Nódulos sem aumento glandular</option>
+                                <option value="thyroidNodulesEnlarged">Nódulos com aumento glandular</option>
+                                <option value="thyroidMultipleNodules">Múltiplos nódulos</option>
+                                <option value="thyroidNoduleDoppler">Nódulo com Doppler</option>
+                                <option value="thyroidNodulesDoppler">Múltiplos nódulos com Doppler</option>
+                            </optgroup>
+                        </select>
+                        <button class="btn primary" id="applyThyroidQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">O modelo define o padrão inicial, não preenche medidas específicas do paciente. Complete volumes, espessura do istmo, velocidades Doppler e as características de cada nódulo conforme o exame realizado.</p>
                 </div>
                 <div id="prostateQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de ultrassonografia da próstata">
                     <div class="field-group-title">Modelos rápidos de ultrassonografia da próstata — via abdominal</div>
@@ -1977,22 +2026,44 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Normal'], ['diffuse', 'Alteração difusa / tireoidopatia'], ['goiter', 'Aumento volumétrico difuso'], ['atrophy', 'Redução volumétrica']]
+                    options: [['normal', 'Normal'], ['notIdentified', 'Não individualizada / pós-tireoidectomia'], ['diffuse', 'Alteração difusa / tireoidopatia'], ['hypoechoicHeterogeneous','Hipoecoica e heterogênea'], ['mildHeterogeneous','Levemente heterogênea'], ['heterogeneousEnlarged','Heterogênea e aumentada'], ['pseudonodules','Heterogeneidade com pseudonódulos'], ['chronic','Tireoidopatia crônica'], ['goiter', 'Aumento volumétrico difuso'], ['mildGoiter','Dimensões levemente aumentadas'], ['atrophy', 'Redução volumétrica'], ['chronicReduced','Tireoidopatia crônica com volume reduzido'], ['graves','Padrão difuso hipervascular / diferencial com Graves']]
+                }, {
+                    id: 'rightLong', label: 'Lobo direito — longitudinal (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidRightDimensions', inlineGroupLabel: 'Dimensões do lobo direito (cm)', inlinePartLabel: 'Longitudinal'
+                }, {
+                    id: 'rightTrans', label: 'Lobo direito — transversal (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidRightDimensions', inlineGroupLabel: 'Dimensões do lobo direito (cm)', inlinePartLabel: 'Transversal'
+                }, {
+                    id: 'rightAP', label: 'Lobo direito — anteroposterior (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidRightDimensions', inlineGroupLabel: 'Dimensões do lobo direito (cm)', inlinePartLabel: 'Anteroposterior'
                 }, {
                     id: 'rightVol',
-                    label: 'Volume lobo direito (mL)',
-                    type: 'number',
-                    placeholder: 'Volume'
+                    label: 'Volume lobo direito calculado automaticamente (cm³)',
+                    type: 'number', default: '', step: 'any', readonly: true, group: 'Medidas glandulares'
+                }, {
+                    id: 'leftLong', label: 'Lobo esquerdo — longitudinal (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidLeftDimensions', inlineGroupLabel: 'Dimensões do lobo esquerdo (cm)', inlinePartLabel: 'Longitudinal'
+                }, {
+                    id: 'leftTrans', label: 'Lobo esquerdo — transversal (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidLeftDimensions', inlineGroupLabel: 'Dimensões do lobo esquerdo (cm)', inlinePartLabel: 'Transversal'
+                }, {
+                    id: 'leftAP', label: 'Lobo esquerdo — anteroposterior (cm)', type: 'number', default: '', step: 'any', placeholder: 'cm', inlineGroup: 'thyroidLeftDimensions', inlineGroupLabel: 'Dimensões do lobo esquerdo (cm)', inlinePartLabel: 'Anteroposterior'
                 }, {
                     id: 'leftVol',
-                    label: 'Volume lobo esquerdo (mL)',
-                    type: 'number',
-                    placeholder: 'Volume'
+                    label: 'Volume lobo esquerdo calculado automaticamente (cm³)',
+                    type: 'number', default: '', step: 'any', readonly: true, group: 'Medidas glandulares'
                 }, {
                     id: 'isthmus',
-                    label: 'Espessura do istmo (mm)',
-                    type: 'number',
-                    placeholder: 'Medida'
+                    label: 'Espessura do istmo (cm)',
+                    type: 'number', step: 'any', default: '',
+                    placeholder: 'Ex.: 0,2'
+                }, {
+                    id: 'totalVol', label: 'Volume glandular total calculado (cm³)', type: 'number', default: '', step: 'any', readonly: true, group: 'Medidas glandulares'
+                }, {
+                    id: 'dopplerState', label: 'Padrão vascular ao Doppler', type: 'select', default: 'notPerformed', group: 'Doppler', options: [['notPerformed','Não realizado'],['normal','Mapa vascular normal'],['increased','Aumento difuso do mapa vascular'],['mildIncreased','Aumento leve e difuso do mapa vascular'],['reduced','Mapa vascular reduzido'],['centralNodule','Vascularização nodular predominantemente central'],['peripheralNodule','Vascularização nodular periférica']]
+                }, {
+                    id: 'rightVelocity', label: 'Pico sistólico da artéria tireoidiana inferior direita (cm/s)', type: 'number', default: '', step: 'any', group: 'Doppler'
+                }, {
+                    id: 'leftVelocity', label: 'Pico sistólico da artéria tireoidiana inferior esquerda (cm/s)', type: 'number', default: '', step: 'any', group: 'Doppler'
+                }, {
+                    id: 'perithyroidStatus', label: 'Partes moles peritireoidianas', type: 'select', default: 'normal', group: 'Estruturas adjacentes', options: [['normal','Sem particularidades'],['altered','Alteradas']]
+                }, {
+                    id: 'perithyroidNote', label: 'Descrição das partes moles peritireoidianas / loja', type: 'textarea', default: '', full: true, group: 'Estruturas adjacentes', showWhen: {field:'perithyroidStatus',values:['altered']}
                 }]
             },
             {
@@ -2003,56 +2074,88 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Sem nódulos'], ['solid', 'Nódulo sólido'], ['mixed', 'Nódulo misto'], ['cyst', 'Nódulo cístico/coloide']]
+                    options: [['normal', 'Sem nódulos / não descrever'], ['solid', 'Nódulo sólido'], ['mixed', 'Nódulo misto'], ['cyst', 'Nódulo cístico / coloide'], ['spongiform', 'Nódulo espongiforme']]
                 }, {
                     id: 'side',
                     label: 'Lobo',
                     type: 'select',
                     options: [['right', 'Direito'], ['left', 'Esquerdo'], ['isthmus', 'Istmo']],
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
                     id: 'location',
                     label: 'Terço/localização',
                     type: 'text',
                     placeholder: 'Ex.: terço médio',
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
-                    id:'size1',label:'Eixo 1 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 1'
+                    id: 'aspect', label: 'Aspecto topográfico', type: 'select', default: '', options: [['','Selecionar…'],['anterior','Anterior'],['middle','Médio'],['posterior','Posterior']], show: ['solid','mixed','cyst','spongiform']
                 }, {
-                    id:'size2',label:'Eixo 2 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 2'
+                    id: 'third', label: 'Terço do lobo', type: 'select', default: '', options: [['','Selecionar…'],['superior','Superior'],['middle','Médio'],['inferior','Inferior']], show: ['solid','mixed','cyst','spongiform']
                 }, {
-                    id:'size3',label:'Eixo 3 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 3'
+                    id:'size1',label:'Craniocaudal (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst','spongiform'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo N1 (mm)',inlinePartLabel:'Craniocaudal'
+                }, {
+                    id:'size2',label:'Laterolateral (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst','spongiform'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo N1 (mm)',inlinePartLabel:'Laterolateral'
+                }, {
+                    id:'size3',label:'Anteroposterior (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst','spongiform'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo N1 (mm)',inlinePartLabel:'Anteroposterior'
                 }, {
                     id: 'echo',
                     label: 'Ecogenicidade',
                     type: 'select',
                     options: [['iso', 'Isoecogênico'], ['hypo', 'Hipoecogênico'], ['veryhypo', 'Muito hipoecogênico'], ['hyper', 'Hiperecogênico']],
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
                     id: 'shape',
                     label: 'Formato',
                     type: 'select',
                     options: [['wider', 'Mais largo que alto'], ['taller', 'Mais alto que largo']],
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
                     id: 'margin',
                     label: 'Margens',
                     type: 'select',
                     options: [['smooth', 'Regulares'], ['ill', 'Mal definidas'], ['lobulated', 'Lobuladas/irregulares']],
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
                     id: 'foci',
                     label: 'Focos ecogênicos',
                     type: 'select',
                     options: [['none', 'Ausentes'], ['macro', 'Macrocalcificações'], ['punctate', 'Focos puntiformes']],
-                    show: ['solid', 'mixed', 'cyst']
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
                 }, {
                     id: 'tirads',
                     label: 'ACR TI-RADS (revisar)',
                     type: 'select',
-                    options: [['TR1', 'TR1'], ['TR2', 'TR2'], ['TR3', 'TR3'], ['TR4', 'TR4'], ['TR5', 'TR5']],
-                    show: ['solid', 'mixed', 'cyst']
-                }]
+                    default: '', options: [['', 'Selecionar TI-RADS…'], ['TR1', 'TR1'], ['TR2', 'TR2'], ['TR3', 'TR3'], ['TR4', 'TR4'], ['TR5', 'TR5']],
+                    show: ['solid', 'mixed', 'cyst', 'spongiform']
+                }, {
+                    id: 'volume', label: 'Volume N1 calculado automaticamente (cm³)', type: 'number', default: '', step: 'any', readonly: true, show: ['solid','mixed','cyst','spongiform']
+                }, {
+                    id: 'vascularity', label: 'Vascularização N1 ao Doppler', type: 'select', default: 'notSpecified', show: ['solid','mixed','cyst','spongiform'], options: [['notSpecified','Não especificada'],['absent','Não detectável'],['peripheral','Apenas periférica'],['predominantlyPeripheral','Predominantemente periférica'],['central','Predominantemente central']]
+                },
+                ...Array.from({length:4}, (_, idx) => {
+                    const n=idx+2, p=`n${n}`;
+                    const cond={field:p+'Enabled',values:[true]};
+                    const visible={showWhen:cond,group:`Nódulo ${n}`};
+                    return [
+                        {id:p+'Enabled',label:`Incluir nódulo N${n}`,type:'checkbox',default:false,full:true,group:`Nódulo ${n}`},
+                        {id:p+'Side',label:`N${n} — lobo`,type:'select',default:'',options:[['','Selecionar…'],['right','Direito'],['left','Esquerdo'],['isthmus','Istmo']],...visible},
+                        {id:p+'Aspect',label:`N${n} — aspecto topográfico`,type:'select',default:'',options:[['','Selecionar…'],['anterior','Anterior'],['middle','Médio'],['posterior','Posterior']],...visible},
+                        {id:p+'Third',label:`N${n} — terço do lobo`,type:'select',default:'',options:[['','Selecionar…'],['superior','Superior'],['middle','Médio'],['inferior','Inferior']],...visible},
+                        {id:p+'Location',label:`N${n} — localização complementar`,type:'text',default:'',placeholder:'Ex.: terço médio, aspecto posterior',...visible},
+                        {id:p+'Composition',label:`N${n} — composição`,type:'select',default:'solid',options:[['solid','Sólido'],['cyst','Cístico / coloide'],['mixed','Misto'],['spongiform','Espongiforme']],...visible},
+                        {id:p+'Echo',label:`N${n} — ecogenicidade`,type:'select',default:'iso',options:[['hypo','Hipoecoico'],['veryhypo','Muito hipoecoico'],['iso','Isoecoico'],['hyper','Hiperecoico'],['anechoic','Anecoico']],...visible},
+                        {id:p+'Shape',label:`N${n} — formato`,type:'select',default:'wider',options:[['wider','Mais largo que alto'],['taller','Mais alto que largo']],...visible},
+                        {id:p+'Margin',label:`N${n} — margens`,type:'select',default:'smooth',options:[['smooth','Regulares'],['ill','Mal definidas'],['lobulated','Lobuladas'],['irregular','Irregulares'],['extrathyroidal','Extensão extratireoidiana']],...visible},
+                        {id:p+'Foci',label:`N${n} — focos ecogênicos`,type:'select',default:'none',options:[['none','Ausentes'],['macro','Macrocalcificações'],['punctate','Focos puntiformes'],['rim','Calcificações periféricas'],['cometTail','Cauda de cometa']],...visible},
+                        {id:p+'Size1',label:`N${n} — craniocaudal (mm)`,type:'number',default:'',step:'any',inlineGroup:p+'Dims',inlineGroupLabel:`Dimensões do N${n} (mm)`,inlinePartLabel:'Craniocaudal',...visible},
+                        {id:p+'Size2',label:`N${n} — laterolateral (mm)`,type:'number',default:'',step:'any',inlineGroup:p+'Dims',inlineGroupLabel:`Dimensões do N${n} (mm)`,inlinePartLabel:'Laterolateral',...visible},
+                        {id:p+'Size3',label:`N${n} — anteroposterior (mm)`,type:'number',default:'',step:'any',inlineGroup:p+'Dims',inlineGroupLabel:`Dimensões do N${n} (mm)`,inlinePartLabel:'Anteroposterior',...visible},
+                        {id:p+'Volume',label:`Volume N${n} calculado automaticamente (cm³)`,type:'number',default:'',step:'any',readonly:true,...visible},
+                        {id:p+'Tirads',label:`N${n} — ACR TI-RADS`,type:'select',default:'',options:[['','Selecionar TI-RADS…'],['TR1','TR1'],['TR2','TR2'],['TR3','TR3'],['TR4','TR4'],['TR5','TR5']],...visible},
+                        {id:p+'Vascularity',label:`N${n} — vascularização ao Doppler`,type:'select',default:'notSpecified',options:[['notSpecified','Não especificada'],['absent','Não detectável'],['peripheral','Apenas periférica'],['predominantlyPeripheral','Predominantemente periférica'],['central','Predominantemente central']],...visible}
+                    ];
+                }).flat()
+                ]
             },
             {
                 id: 'nodes',
@@ -2201,7 +2304,15 @@
                 }, {
                     id: 'volume', label: 'Volume uterino calculado automaticamente (cm³)', type: 'number', default: '', step: 'any', readonly: true, group: 'Medidas uterinas'
                 }, {
-                    id: 'myometriumNote', label: 'Descrição complementar do miométrio', type: 'textarea', default: '', full: true, group: 'Caracterização miometrial', show: ['adenomyosis','myometriumHeterogeneous']
+                    id: 'myometriumTexture', label: 'Ecotextura do miométrio', type: 'select', default: 'homogeneous', group: 'Caracterização miometrial', options: [['homogeneous','Homogênea'],['mildHeterogeneous','Levemente heterogênea'],['diffuseHeterogeneous','Difusamente heterogênea'],['hypoechoicHeterogeneous','Heterogênea e hipoecoica'],['globular','Aspecto globoso'],['adenomyosisPattern','Padrão sugestivo de adenomiose']]
+                }, {
+                    id: 'adenomyosisFeatures', label: 'Sinais miometriais presentes', type: 'multiCheck', default: [], full: true, group: 'Caracterização miometrial', options: [['wallAsymmetry','Assimetria das paredes miometriais'],['subendometrialCysts','Cistos subendometriais / miometriais'],['linearStriations','Estrias lineares miometriais'],['echogenicIslands','Ilhas ecogênicas'],['irregularJunctionalZone','Zona juncional / contorno endometrial irregular'],['myometrialCysts','Pequenos cistos miometriais']]
+                }, {
+                    id: 'myometriumNote', label: 'Descrição complementar do miométrio', type: 'textarea', default: '', full: true, group: 'Caracterização miometrial', placeholder: 'Descreva a distribuição, extensão e outros sinais observados.'
+                }, {
+                    id: 'variantType', label: 'Variante mülleriana considerada', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Não especificada'],['arcuate','Útero arqueado'],['septate','Útero septado'],['bicornuate','Útero bicorno'],['indeterminate','Indeterminada no estudo 2D']], show: ['mullerianVariant']
+                }, {
+                    id: 'variant3D', label: 'Correlação para caracterização da variante', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Não especificada'],['mri','RM de pelve'],['us3d','USG transvaginal 3D'],['mriOrUs3d','RM de pelve ou USG transvaginal 3D']], show: ['mullerianVariant']
                 }, {
                     id: 'variantNote', label: 'Descrição da variante mülleriana', type: 'textarea', default: '', full: true, group: 'Variante mülleriana', show: ['mullerianVariant']
                 }, {
@@ -7529,9 +7640,26 @@
     function selectedInguinalSides() { return selectedSidesForCurrent(); }
     function buildNav() {
         const list = $('#examList');
-        const navEntries = Object.entries(exams).filter(([id]) => id !== 'kidneys');
-        list.innerHTML = navEntries.map(([id, e], i) => `<button class="exam-btn ${id === current ? 'active' : ''}" data-exam="${id}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span>${e.short}</span></button>`).join('');
-        list.querySelectorAll('button').forEach(b => b.onclick = () => selectExam(b.dataset.exam))
+        const hidden = new Set(['kidneys']);
+        const internalIds = ['abdomen','thyroid','prostate','pelvic','pelvicAbdominal','scrotum','cervical','mammary','axilla','wall','inguinal'];
+        const mskIds = ['soft','quadril','hands','knee'];
+        const all = Object.keys(exams).filter(id => !hidden.has(id));
+        const orderedInternal = internalIds.filter(id => all.includes(id));
+        const orderedMsk = mskIds.filter(id => all.includes(id));
+        const used = new Set([...orderedInternal,...orderedMsk]);
+        const remaining = all.filter(id => !used.has(id));
+        const button = (id, idx, category) => {
+            const e=exams[id];
+            return `<button class="exam-btn ${id===current?'active':''}" data-category="${category}" data-exam="${id}"><span class="num">${String(idx).padStart(2,'0')}</span><span>${e.short}</span></button>`;
+        };
+        let idx=1;
+        let html='<div class="exam-section-heading">Medicina interna</div>';
+        html += orderedInternal.map(id=>button(id,idx++,'internal')).join('');
+        html += '<div class="exam-section-heading msk">Musculoesquelético</div>';
+        html += orderedMsk.map(id=>button(id,idx++,'msk')).join('');
+        if(remaining.length){html+='<div class="exam-section-heading">Outros exames</div>';html+=remaining.map(id=>button(id,idx++,'other')).join('');}
+        list.innerHTML=html;
+        list.querySelectorAll('button').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
     }
     function selectExam(id) {
         if (id === 'kidneys') {
@@ -7710,6 +7838,7 @@
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
         $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
         $('#prostateQuickTemplateField').classList.toggle('hidden', current !== 'prostate');
+        $('#thyroidQuickTemplateField').classList.toggle('hidden', current !== 'thyroid');
         $('#pelvicQuickTemplateField').classList.toggle('hidden', current !== 'pelvic');
         $('#pelvicAbdominalQuickTemplateField').classList.toggle('hidden', current !== 'pelvicAbdominal');
         $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
@@ -7800,7 +7929,10 @@
         if (f.type === 'multiCheck') {
             const selected = Array.isArray(val) ? val : (val === undefined || val === null || val === '' ? [] : [val]);
             control = `<div class="radio-options multi-check-options" role="group" aria-label="${safeLabel}">${(f.options || []).map(([v,l]) => `<label class="radio-choice"><input data-organ="${o.id}" data-field="${f.id}" data-multicheck="true" type="checkbox" value="${escapeHtml(v)}" ${selected.includes(v) ? 'checked' : ''}><span>${escapeHtml(l)}</span></label>`).join('')}</div>`;
-            return `<div class="${commonClass}" data-for="${o.id}.${f.id}"><label>${safeLabel}</label>${control}<small class="multi-check-help">É possível selecionar mais de um achado focal; o padrão difuso do fígado é selecionado separadamente.</small></div>`;
+            const helpText = current === 'pelvic' && o.id === 'uterus' && f.id === 'adenomyosisFeatures'
+                ? 'Marque todos os sinais miometriais presentes; eles podem coexistir no mesmo exame.'
+                : 'É possível selecionar mais de um achado concomitante.';
+            return `<div class="${commonClass}" data-for="${o.id}.${f.id}"><label>${safeLabel}</label>${control}<small class="multi-check-help">${helpText}</small></div>`;
         }
         if (f.type === 'checkbox') {
             control = `<label class="check-label"><input data-organ="${o.id}" data-field="${f.id}" type="checkbox" ${val === true || val === 'true' || val === 'yes' ? 'checked' : ''}><span>${safeLabel}</span></label>`;
@@ -7810,7 +7942,7 @@
             control = `<textarea data-organ="${o.id}" data-field="${f.id}" rows="2" placeholder="${escapeHtml(f.placeholder || '')}">${escapeHtml(val)}</textarea>`;
         } else {
             const type = ['number','date','text'].includes(f.type) ? f.type : 'text';
-            const readonly = f.readonly ? 'readonly aria-readonly="true"' : '';
+            const readonly = f.readonly ? 'readonly tabindex="-1" aria-readonly="true"' : '';
             control = `<input data-organ="${o.id}" data-field="${f.id}" type="${type}" step="${escapeHtml(f.step || 'any')}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" ${readonly} />`;
         }
         return `<div class="${commonClass}" data-for="${o.id}.${f.id}"><label>${safeLabel}</label>${control}</div>`;
@@ -7841,6 +7973,33 @@
         for (let i=1;i<=9;i++) update('pelvic','uterus',[`myoma${i}Long`,`myoma${i}AP`,`myoma${i}Trans`],`myoma${i}Volume`,0.523);
         update('pelvic','uterus',['isthmoceleLong','isthmoceleAP','isthmoceleTrans'],'isthmoceleVolume',0.523);
         update('pelvic','uterus',['cervicalStumpLong','cervicalStumpAP','cervicalStumpTrans'],'cervicalStumpVolume',0.523);
+        // Volumes tireoidianos: cálculo a partir das três dimensões de cada lobo, soma total e volume dos nódulos.
+        const tg=values.thyroid?.gland;
+        if (tg) {
+            const hasDims=(ids)=>ids.some(id=>String(tg[id]??'').trim()!=='');
+            const rDims=['rightLong','rightTrans','rightAP'], lDims=['leftLong','leftTrans','leftAP'];
+            const rv=computeTripletVolume(...rDims.map(id=>tg[id]),0.523);
+            const lv=computeTripletVolume(...lDims.map(id=>tg[id]),0.523);
+            // Preserva volumes existentes em rascunhos antigos somente se nenhuma nova dimensão foi digitada.
+            if(hasDims(rDims)) tg.rightVol=rv; else if(tg.rightVol===undefined) tg.rightVol='';
+            if(hasDims(lDims)) tg.leftVol=lv; else if(tg.leftVol===undefined) tg.leftVol='';
+            const r=String(tg.rightVol ?? '').trim(), l=String(tg.leftVol ?? '').trim();
+            tg.totalVol = (r!=='' && l!=='' && Number.isFinite(Number(r.replace(',','.'))) && Number.isFinite(Number(l.replace(',','.'))))
+                ? (Number(r.replace(',','.'))+Number(l.replace(',','.'))).toFixed(1) : '';
+            if(current==='thyroid'){
+                for(const id of ['rightVol','leftVol','totalVol']){const el=document.querySelector(`[data-organ="gland"][data-field="${id}"]`);if(el)el.value=tg[id]??'';}
+            }
+        }
+        const thyroidNoduleState=values.thyroid?.nodule;
+        const preciseNoduleVolume=(ids,outId)=>{
+            if(!thyroidNoduleState)return;
+            const raw=ids.map(id=>String(thyroidNoduleState[id]??'').trim());
+            const result=raw.every(x=>x!=='') ? (()=>{const nums=raw.map(x=>Number(x.replace(',','.')));return nums.every(Number.isFinite)&&nums.every(x=>x>0)?(nums[0]*nums[1]*nums[2]*0.000523).toFixed(3):'';})() : '';
+            thyroidNoduleState[outId]=result;
+            if(current==='thyroid'){const input=document.querySelector(`[data-organ=\"nodule\"][data-field=\"${outId}\"]`);if(input)input.value=result;}
+        };
+        preciseNoduleVolume(['size1','size2','size3'],'volume');
+        for(let i=2;i<=5;i++) preciseNoduleVolume([`n${i}Size1`,`n${i}Size2`,`n${i}Size3`],`n${i}Volume`);
         const prostateVolume=update('prostate','prostate',['ap','trans','long'],'volume',0.52);
         const pstate=values.prostate?.prostate;
         if (pstate) {
@@ -9145,25 +9304,98 @@
         }
         if (current === 'thyroid') {
             if (o.id === 'gland') {
-                let base = s === 'normal' ? o.normal : s === 'diffuse' ? 'Tireoide com ecotextura difusamente heterogênea, podendo corresponder a tireoidopatia difusa.' : s === 'goiter' ? 'Tireoide difusamente aumentada de volume.' : 'Tireoide com dimensões reduzidas.';
-                const dims = [];
-                if (v('rightVol'))
-                    dims.push('lobo direito ' + v('rightVol') + ' mL');
-                if (v('leftVol'))
-                    dims.push('lobo esquerdo ' + v('leftVol') + ' mL');
-                if (v('isthmus'))
-                    dims.push('istmo ' + v('isthmus') + ' mm');
-                return appendDetail(base, dims.length ? ['Medidas: ' + dims.join(', ')] : [])
+                const glandState=v('state')||'normal';
+                const bases={
+                    normal:'Tireoide tópica, móvel com a respiração, exibindo morfologia habitual, contornos regulares e ecotextura normal do parênquima.',
+                    notIdentified:'Tireoide não individualizada, compatível com relato cirúrgico. Não se observam lesões residuais ou recidivadas no leito cirúrgico.',
+                    diffuse:'Tireoide tópica, móvel com a respiração, de contornos regulares e ecotextura difusamente heterogênea do parênquima.',
+                    hypoechoicHeterogeneous:'Tireoide tópica, móvel com a respiração, de contornos regulares, com ecogenicidade reduzida e ecotextura heterogênea do parênquima.',
+                    mildHeterogeneous:'Tireoide tópica, móvel com a respiração, de morfologia habitual e ecotextura finamente heterogênea do parênquima.',
+                    heterogeneousEnlarged:'Tireoide com dimensões aumentadas e ecotextura heterogênea do parênquima.',
+                    pseudonodules:'Tireoide com ecotextura difusamente heterogênea e imagens pseudonodulares no parênquima.',
+                    chronic:'Tireoide com ecotextura difusamente heterogênea, com imagens pseudonodulares de permeio, sem nódulos verdadeiros individualizados.',
+                    goiter:'Tireoide com dimensões aumentadas, contornos a descrever e ecotextura conforme caracterização acima.',
+                    mildGoiter:'Tireoide com dimensões levemente aumentadas, contornos regulares e ecotextura do parênquima preservada.',
+                    atrophy:'Tireoide com dimensões reduzidas.',
+                    chronicReduced:'Tireoide com dimensões e ecogenicidade reduzidas e ecotextura difusamente heterogênea do parênquima.',
+                    graves:'Tireoide aumentada, com contornos lobulados, ecotextura difusamente heterogênea e ecogenicidade globalmente reduzida, sem nódulos bem definidos.'
+                };
+                let base=bases[glandState]||bases.normal;
+                const dims=[];
+                const fmtDim=x=>String(x??'').trim().replace(/\.(?=\d)/g,',');
+                const dimensionLine=(label,keys,volumeKey)=>{
+                    const entered=keys.map(k=>String(v(k)??'').trim());
+                    if(entered.every(Boolean)) return label+' medindo '+entered.map(fmtDim).join(' × ')+' cm'+(v(volumeKey)?', volume de '+fmtDim(v(volumeKey))+' cm³':'');
+                    const partial=entered.filter(Boolean);
+                    if(partial.length) return label+' com medidas parciais de '+partial.map(fmtDim).join(' × ')+' cm'+(v(volumeKey)?', volume de '+fmtDim(v(volumeKey))+' cm³':'');
+                    if(v(volumeKey)) return label+' com volume de '+fmtDim(v(volumeKey))+' cm³';
+                    return '';
+                };
+                const rightLine=dimensionLine('Lobo direito',['rightLong','rightTrans','rightAP'],'rightVol');
+                const leftLine=dimensionLine('Lobo esquerdo',['leftLong','leftTrans','leftAP'],'leftVol');
+                if(rightLine) dims.push(rightLine);
+                if(leftLine) dims.push(leftLine);
+                if(v('isthmus')) dims.push('istmo: espessura de '+fmtDim(v('isthmus'))+' cm');
+                if(v('totalVol')) dims.push('volume total glandular de '+fmtDim(v('totalVol'))+' cm³');
+                if(dims.length) base+=' Dimensões estimadas: '+dims.join('; ')+'.';
+                const activeNodule = values.thyroid?.nodule && ((values.thyroid.nodule.state||'normal')!=='normal' || [2,3,4,5].some(i=>values.thyroid.nodule[`n${i}Enabled`]));
+                if(glandState!=='notIdentified' && !activeNodule) base+=' Não há sinais de nódulos, calcificações ou cistos de aspecto patológico.';
+                const dopplerText={normal:'Mapa vascular tireoidiano normal.',increased:'Mapa vascular tireoidiano difusamente aumentado.',mildIncreased:'Mapa vascular tireoidiano leve e difusamente aumentado.',reduced:'Mapa vascular tireoidiano reduzido.'};
+                if(v('dopplerState') && v('dopplerState')!=='notPerformed' && dopplerText[v('dopplerState')]) base+=' Ao Doppler: '+dopplerText[v('dopplerState')];
+                if(v('rightVelocity')) base+=' Velocidade de pico sistólico da artéria tireoidiana inferior direita: '+String(v('rightVelocity')).replace(/\.(?=\d)/g,',')+' cm/s.';
+                if(v('leftVelocity')) base+=' Velocidade de pico sistólico da artéria tireoidiana inferior esquerda: '+String(v('leftVelocity')).replace(/\.(?=\d)/g,',')+' cm/s.';
+                if(v('perithyroidStatus')==='normal') base+=' Partes moles peritireoidianas sem particularidades.';
+                else if(v('perithyroidStatus')==='altered') base+=' Partes moles peritireoidianas: '+String(v('perithyroidNote')||'alteradas').trim().replace(/[.\s]+$/,'')+'.';
+                return base;
             }
             if (o.id === 'nodule') {
-                if (s === 'normal')
-                    return o.normal;
-                return `Nódulo ${opt(o.id, 'echo', {'iso': 'isoecogênico','hypo': 'hipoecogênico','veryhypo': 'muito hipoecogênico','hyper': 'hiperecogênico'}) || ''} ${opt(o.id, 'side', {'right': 'no lobo direito','left': 'no lobo esquerdo','isthmus': 'no istmo'}) || ''}${v('location') ? ', ' + v('location') : ''}${[v('size1'),v('size2'),v('size3')].some(Boolean) ? ', medindo ' + [v('size1'),v('size2'),v('size3')].filter(Boolean).join(' × ') + ' mm' : ''}${opt(o.id, 'shape', {'wider': ', mais largo que alto','taller': ', mais alto que largo'}) || ''}${opt(o.id, 'margin', {'smooth': ', margens regulares','ill': ', margens mal definidas','lobulated': ', margens lobuladas/irregulares'}) || ''}${opt(o.id, 'foci', {'macro': ', com macrocalcificações','punctate': ', com focos ecogênicos puntiformes','none': ', sem focos ecogênicos suspeitos'}) || ''}${v('tirads') ? ', classificado como ACR TI-RADS ' + v('tirads') + ' (confirmar pontuação)' : ''}.`
+                const st=values.thyroid.nodule;
+                const fmt=x=>String(x??'').trim().replace(/\.(?=\d)/g,',');
+                const sideNames={right:'lobo direito',left:'lobo esquerdo',isthmus:'istmo'};
+                const echoNames={iso:'isoecoico',hypo:'hipoecoico',veryhypo:'muito hipoecoico',hyper:'hiperecoico',anechoic:'anecoico'};
+                const compositionNames={solid:'sólido',mixed:'misto, com componente sólido',cyst:'cístico / coloide',spongiform:'espongiforme'};
+                const marginNames={smooth:'margens regulares',ill:'margens mal definidas',lobulated:'margens lobuladas',irregular:'margens irregulares',extrathyroidal:'extensão além da tireoide'};
+                const focusNames={none:'sem focos ecogênicos suspeitos',macro:'com macrocalcificações',punctate:'com focos ecogênicos puntiformes',rim:'com calcificações periféricas',cometTail:'com artefatos em cauda de cometa'};
+                const vascularNames={absent:'não exibe vascularização detectável',peripheral:'exibe vascularização apenas periférica',predominantlyPeripheral:'exibe vascularização predominantemente periférica',central:'exibe vascularização predominantemente central'};
+                const shapeNames={wider:'mais largo que alto',taller:'mais alto que largo'};
+                const noduleLines=[];
+                const createLine=(num, data, isMain=false)=>{
+                    const state=isMain?data.state:(data[`n${num}Enabled`] ? data[`n${num}Composition`] : 'normal');
+                    if(isMain && !['solid','mixed','cyst','spongiform'].includes(state)) return;
+                    if(!isMain && !data[`n${num}Enabled`]) return;
+                    const get=key=>isMain?data[key]:data[`n${num}${key[0].toUpperCase()+key.slice(1)}`];
+                    const side=isMain?get('side'):data[`n${num}Side`];
+                    const aspect=isMain?get('aspect'):data[`n${num}Aspect`];
+                    const third=isMain?get('third'):data[`n${num}Third`];
+                    const location=isMain?get('location'):data[`n${num}Location`];
+                    const comp=compositionNames[state]||'nódulo';
+                    let line=`N${num} — ${sideNames[side]||'topografia a especificar'}`;
+                    if(aspect) line+=`, aspecto ${aspect==='middle'?'médio':aspect}`;
+                    if(third) line+=`, terço ${third}`;
+                    if(location) line+=`, ${String(location).trim().replace(/[.\s]+$/,'')}`;
+                    line+=`: ${comp}`;
+                    const echo=isMain?get('echo'):get('echo');
+                    if(echoNames[echo]) line+=`, ${echoNames[echo]}`;
+                    const shape=isMain?get('shape'):get('shape'); if(shapeNames[shape]) line+=`, ${shapeNames[shape]}`;
+                    const margin=isMain?get('margin'):get('margin'); if(marginNames[margin]) line+=`, ${marginNames[margin]}`;
+                    const foci=isMain?get('foci'):get('foci'); if(focusNames[foci]) line+=`, ${focusNames[foci]}`;
+                    const ids=isMain?['size1','size2','size3']:[`n${num}Size1`,`n${num}Size2`,`n${num}Size3`];
+                    const dims=ids.map(k=>String(data[k]??'').trim()).filter(Boolean);
+                    if(dims.length===3) line+=`, medindo ${dims.map(fmt).join(' × ')} mm`;
+                    else if(dims.length) line+=`, com medidas parciais de ${dims.map(fmt).join(' × ')} mm`;
+                    const volume=isMain?data.volume:data[`n${num}Volume`]; if(volume) line+=`, volume estimado em ${fmt(volume)} cm³`;
+                    const tirads=isMain?data.tirads:data[`n${num}Tirads`]; if(tirads) line+=` — ACR TI-RADS ${String(tirads).replace(/^TR/,'')}`;
+                    const vascularity=isMain?data.vascularity:data[`n${num}Vascularity`]; if(vascularNames[vascularity]) line+=`. Ao Doppler, o nódulo ${vascularNames[vascularity]}`;
+                    noduleLines.push(line+'.');
+                };
+                createLine(1,st,true);
+                for(let i=2;i<=5;i++) createLine(i,st,false);
+                if(!noduleLines.length) return o.normal;
+                return noduleLines.join(' ');
             }
             if (o.id === 'nodes') {
-                if (s === 'normal')
-                    return o.normal;
-                return `${s === 'reactive' ? 'Linfonodos cervicais com aspecto reacional' : 'Linfonodo cervical com características a esclarecer'}${v('location') ? ': ' + v('location') : ''}.`
+                if (s === 'normal') return o.normal;
+                return `${s === 'reactive' ? 'Linfonodos cervicais com aspecto reacional' : 'Linfonodo cervical com características a esclarecer'}${v('location') ? ': ' + v('location') : ''}.`;
             }
         }
         if (current === 'prostate') {
@@ -9348,7 +9580,16 @@
                     }
                     if (myomaLines.length) base += ' ' + myomaLines.join(' ');
                 }
-                return appendDetail(base, [v('myometriumNote'),v('variantNote'),v('myoma'),v('uterusVolumeNote')]);
+                const textureMap={homogeneous:'Miométrio homogêneo',mildHeterogeneous:'Miométrio com ecotextura levemente heterogênea',diffuseHeterogeneous:'Miométrio difusamente heterogêneo',hypoechoicHeterogeneous:'Miométrio heterogêneo e hipoecoico',globular:'Aspecto globoso do útero',adenomyosisPattern:'Padrão ecotextural sugestivo de adenomiose'};
+                const texture=v('myometriumTexture');
+                if(texture && texture!=='homogeneous' && !['myometriumHeterogeneous','adenomyosis'].includes(s) && textureMap[texture]) base += ' ' + textureMap[texture] + '.';
+                const featureLabels={wallAsymmetry:'assimetria das paredes miometriais',subendometrialCysts:'cistos subendometriais / miometriais',linearStriations:'estrias lineares miometriais',echogenicIslands:'ilhas ecogênicas',irregularJunctionalZone:'irregularidade do contorno endometrial / zona juncional',myometrialCysts:'pequenos cistos miometriais'};
+                const selectedFeatures=Array.isArray(v('adenomyosisFeatures'))?v('adenomyosisFeatures'):[];
+                if(selectedFeatures.length) base += ' Sinais miometriais: ' + selectedFeatures.map(x=>featureLabels[x]||x).join('; ') + '.';
+                const variantTypeMap={arcuate:'aspecto de útero arqueado',septate:'aspecto de útero septado',bicornuate:'aspecto de útero bicorno',indeterminate:'variante mülleriana não caracterizada de forma definitiva'};
+                if(s==='mullerianVariant' && variantTypeMap[v('variantType')]) base += ' Caracterização sugerida: ' + variantTypeMap[v('variantType')] + '.';
+                const variantCorrelation={mri:'Correlacionar com RM de pelve.',us3d:'Considerar USG transvaginal 3D para caracterização.',mriOrUs3d:'Correlacionar com RM de pelve ou USG transvaginal 3D.'};
+                return appendDetail(base, [v('myometriumNote'),v('variantNote'),variantCorrelation[v('variant3D')],v('myoma'),v('uterusVolumeNote')]);
             }
             if (o.id === 'endometrium') {
                 if (['hysterectomy','partialHysterectomy'].includes(values.pelvic?.uterus?.state)) return '';
@@ -9734,6 +9975,10 @@
         if (u.state==='fibroids') lines.push('- Nódulo(s) miometrial(is) compatível(is) com leiomioma(s).');
         if (u.state==='adenomyosis') lines.push('- Achados compatíveis com adenomiose difusa.');
         if (u.state==='myometriumHeterogeneous') lines.push('- Miométrio difusamente heterogêneo, achado isoladamente inespecífico. À critério do assistente, avaliar correlação com RM de pelve para afastar adenomiose.');
+        const myomText={mildHeterogeneous:'- Leve heterogeneidade miometrial, achado isoladamente inespecífico.',diffuseHeterogeneous:'- Miométrio difusamente heterogêneo, achado inespecífico; considerar correlação com RM de pelve conforme contexto.',hypoechoicHeterogeneous:'- Hipoecogenicidade e heterogeneidade miometrial, achados inespecíficos.',globular:'- Aspecto globoso uterino.',adenomyosisPattern:'- Padrão miometrial que pode corresponder a adenomiose.'};
+        if(u.myometriumTexture && u.myometriumTexture!=='homogeneous' && !['adenomyosis','myometriumHeterogeneous'].includes(u.state) && myomText[u.myometriumTexture]) lines.push(myomText[u.myometriumTexture]);
+        const myoFeat=Array.isArray(u.adenomyosisFeatures)?u.adenomyosisFeatures:[];
+        if(myoFeat.length && !lines.some(line=>line.toLowerCase().includes('adenomiose'))) lines.push('- Sinais miometriais selecionados, conforme descritos; correlacionar com o conjunto de achados para avaliação de possível adenomiose.');
         if (u.state==='mullerianVariant') lines.push('- Achados que favorecem variante mülleriana. Considerar RM de pelve ou USGTV 3D para adequada caracterização, conforme contexto.');
         if (u.state==='isthmocele') lines.push('- Istmocele.');
         if (u.state==='hysterectomy') {
@@ -9812,8 +10057,28 @@
         if(sv.state==='altered') lines.push('- Alteração das vesículas seminais, conforme descrito.');
         return lines.join('\n');
     }
+    function thyroidConclusion() {
+        const g=values.thyroid?.gland||{}, n=values.thyroid?.nodule||{};
+        const lines=[];
+        const glandMap={notIdentified:'- Status pós-tireoidectomia.',diffuse:'- Alteração ecotextural difusa da tireoide, achado inespecífico; correlacionar com dados clínicos e laboratoriais.',hypoechoicHeterogeneous:'- Hipoecogenicidade e alteração ecotextural da tireoide; correlacionar com dados clínicos e laboratoriais.',mildHeterogeneous:'- Leve alteração ecotextural difusa da tireoide; correlacionar com dados clínicos e laboratoriais.',heterogeneousEnlarged:'- Tireoide heterogênea e com dimensões aumentadas; correlacionar com dados clínicos e laboratoriais.',pseudonodules:'- Alteração ecotextural difusa da tireoide com pseudonódulos.',chronic:'- Sinais de tireoidopatia crônica.',goiter:'- Aumento volumétrico da tireoide.',mildGoiter:'- Tireoide com dimensões levemente aumentadas, achado inespecífico; correlacionar com dados clínicos e laboratoriais.',atrophy:'- Tireoide com dimensões reduzidas.',chronicReduced:'- Sinais de tireoidopatia crônica com dimensões reduzidas.',graves:'- Tireoide aumentada, heterogênea e hipoecoica, com aumento global do mapa vascular; correlacionar com dados clínico-laboratoriais, incluindo diferencial com doença de Graves.'};
+        if(glandMap[g.state]) lines.push(glandMap[g.state]);
+        const active=[];
+        if(['solid','mixed','cyst','spongiform'].includes(n.state)) active.push({num:1,side:n.side,tirads:n.tirads});
+        for(let i=2;i<=5;i++) if(n[`n${i}Enabled`]) active.push({num:i,side:n[`n${i}Side`],tirads:n[`n${i}Tirads`]});
+        const sides={right:'no lobo direito',left:'no lobo esquerdo',isthmus:'no istmo'};
+        if(active.length) lines.push('- Nódulo(s) tireoidiano(s), conforme descrito, '+active.map(x=>`N${x.num}${sides[x.side]?' '+sides[x.side]:''}${x.tirads?' (ACR TI-RADS '+String(x.tirads).replace(/^TR/,'')+')':''}`).join('; ')+'.');
+        const dopplerMap={increased:'- Aumento difuso do mapa vascular tireoidiano.',mildIncreased:'- Aumento leve e difuso do mapa vascular tireoidiano.',reduced:'- Redução do mapa vascular tireoidiano.'};
+        if(dopplerMap[g.dopplerState]) lines.push(dopplerMap[g.dopplerState]);
+        if(g.dopplerState==='normal') {
+            if(!lines.length) lines.push('- Exame sem alterações significativas.');
+            lines.push('- Estudo Doppler normal.');
+        }
+        if(!lines.length) lines.push('- Exame sem alterações significativas.');
+        return lines.join('\n');
+    }
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
+        if (current === 'thyroid') return thyroidConclusion();
         if (current === 'pelvic') return pelvicConclusion();
         if (current === 'prostate') return prostateConclusion();
         if (current === 'mammary') return mammaryConclusion();
@@ -10591,6 +10856,53 @@
         $('#prostateQuickTemplate').value='';
         selectExam('prostate'); updateDerivedMeasurements(); renderOrgans(); generateReport(); saveDraft();
         showToast('Modelo prostático aplicado. Complete as medidas e revise o laudo.');
+    });
+
+    const thyroidQuickModels = {
+        thyroidNormal:{label:'tireoide normal',values:{gland:{state:'normal',dopplerState:'notPerformed',perithyroidStatus:'normal'},nodule:{state:'normal'}}},
+        thyroidPostOp:{label:'pós-tireoidectomia / loja tireoidiana',values:{gland:{state:'notIdentified',dopplerState:'notPerformed'},nodule:{state:'normal'},nodes:{state:'normal'}}},
+        thyroidHypoechoicHeterogeneous:{label:'tireoide hipoecoica e heterogênea',values:{gland:{state:'hypoechoicHeterogeneous'},nodule:{state:'normal'}}},
+        thyroidHeterogeneous:{label:'tireoide heterogênea / possível tireoidite sem Doppler',values:{gland:{state:'diffuse'},nodule:{state:'normal'}}},
+        thyroidMildlyEnlarged:{label:'tireoide com dimensões levemente aumentadas',values:{gland:{state:'mildGoiter'},nodule:{state:'normal'}}},
+        thyroidMildHeterogeneous:{label:'tireoide levemente heterogênea',values:{gland:{state:'mildHeterogeneous'},nodule:{state:'normal'}}},
+        thyroidHeterogeneousEnlarged:{label:'tireoide heterogênea e aumentada',values:{gland:{state:'heterogeneousEnlarged'},nodule:{state:'normal'}}},
+        thyroidPseudonodules:{label:'tireoidite inespecífica com pseudonódulos',values:{gland:{state:'pseudonodules'},nodule:{state:'normal'}}},
+        thyroidChronic:{label:'tireoidopatia crônica',values:{gland:{state:'chronic'},nodule:{state:'normal'}}},
+        thyroidChronicReduced:{label:'tireoidopatia crônica com volume reduzido',values:{gland:{state:'chronicReduced',dopplerState:'reduced'},nodule:{state:'normal'}}},
+        thyroidDopplerNormal:{label:'tireoide com Doppler normal',values:{gland:{state:'normal',dopplerState:'normal'},nodule:{state:'normal'}}},
+        thyroidGraves:{label:'padrão difuso hipervascular / diferencial com Graves',values:{gland:{state:'graves',dopplerState:'increased'},nodule:{state:'normal'}}},
+        thyroidDopplerThyroiditis:{label:'tireoidite com aumento leve do fluxo',values:{gland:{state:'diffuse',dopplerState:'mildIncreased'},nodule:{state:'normal'}}},
+        thyroidDopplerReduced:{label:'tireoidopatia crônica com fluxo reduzido',values:{gland:{state:'chronicReduced',dopplerState:'reduced'},nodule:{state:'normal'}}},
+        thyroidNoduleTR2:{label:'nódulo misto ACR TI-RADS 2',values:{gland:{state:'normal'},nodule:{state:'mixed',side:'right',aspect:'',third:'',composition:'mixed',echo:'iso',shape:'wider',margin:'smooth',foci:'none',tirads:'TR2',vascularity:'notSpecified'}}},
+        thyroidNodules:{label:'nódulos sem aumento glandular',values:{gland:{state:'normal'},nodule:{state:'solid',side:'right',tirads:'TR3'},n2Enabled:true,n2Side:'left',n2Composition:'solid',n2Echo:'hypo',n2Tirads:'TR4'}} ,
+        thyroidNodulesEnlarged:{label:'nódulos com aumento glandular',values:{gland:{state:'goiter'},nodule:{state:'solid',side:'right',tirads:'TR3'},n2Enabled:true,n2Side:'left',n2Composition:'solid',n2Echo:'hypo',n2Tirads:'TR4'}} ,
+        thyroidMultipleNodules:{label:'múltiplos nódulos',values:{gland:{state:'diffuse'},nodule:{state:'solid',side:'right',tirads:'TR3'},n2Enabled:true,n2Side:'left',n2Composition:'solid',n2Echo:'hypo',n2Tirads:'TR4'},},
+        thyroidNoduleDoppler:{label:'nódulo com Doppler',values:{gland:{state:'normal',dopplerState:'normal'},nodule:{state:'solid',side:'right',tirads:'TR3',vascularity:'peripheral'}}},
+        thyroidNodulesDoppler:{label:'múltiplos nódulos com Doppler',values:{gland:{state:'diffuse',dopplerState:'normal'},nodule:{state:'solid',side:'right',tirads:'TR3',vascularity:'absent'},n2Enabled:true,n2Side:'left',n2Composition:'solid',n2Echo:'hypo',n2Tirads:'TR4',n2Vascularity:'peripheral'}}
+    };
+    $('#applyThyroidQuickTemplate').addEventListener('click', () => {
+        const id=$('#thyroidQuickTemplate').value, model=thyroidQuickModels[id];
+        if(!model){showToast('Selecione um modelo de tireoide.');return;}
+        if(!confirm(`Aplicar “${model.label}” e substituir os achados atuais da tireoide? As medidas específicas não informadas ficarão em branco.`)) return;
+        for(const organ of exams.thyroid.organs){
+            const next={};
+            for(const field of organ.fields){
+                if(field.type==='checkbox') next[field.id]=!!field.default;
+                else if(field.type==='multiCheck') next[field.id]=Array.isArray(field.default)?[...field.default]:[];
+                else if(field.type==='select'||field.type==='radio') next[field.id]=field.default!==undefined?field.default:field.options?.[0]?.[0]||'';
+                else next[field.id]=field.default!==undefined?field.default:'';
+            }
+            const override=(model.values||{})[organ.id]||{};
+            Object.assign(next,override);
+            // Modelos podem definir campos de nódulos adicionais diretamente no formulário N1.
+            if(organ.id==='nodule') for(const [key,value] of Object.entries(model.values||{})){if(/^(n[2-5])/.test(key))next[key]=value;}
+            values.thyroid[organ.id]=next;
+        }
+        // Copia propriedades N2-N5 mapeadas na raiz do modelo para o estado do cartão nodular.
+        for(const [key,value] of Object.entries(model.values||{})) if(/^(n[2-5])/.test(key)) values.thyroid.nodule[key]=value;
+        $('#thyroidQuickTemplate').value='';
+        selectExam('thyroid'); updateDerivedMeasurements(); renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo tireoidiano aplicado. Complete medidas, TI-RADS e Doppler conforme observado.');
     });
 
     const pelvicAbdominalQuickModels = {
