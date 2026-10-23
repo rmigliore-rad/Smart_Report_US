@@ -1016,6 +1016,7 @@
     .inguinal-side-field select { box-sizing:border-box; width:100%; min-width:0; }
     #quadrilQuickTemplateField { width:min(460px, 100%); flex:1 1 360px; }
     #kneeQuickTemplateField { width:min(560px, 100%); flex:1 1 400px; }
+    #mammaryQuickTemplateField { width:min(650px, 100%); flex:1 1 480px; }
     .quadril-quick-template-controls { display:flex; gap:7px; align-items:center; min-width:0; }
     .quadril-quick-template-controls select { flex:1 1 auto; min-width:0; }
     .quadril-quick-template-controls .btn { flex:0 0 auto; white-space:nowrap; }
@@ -1044,7 +1045,7 @@
     @media (max-width: 760px) {
       .organ-grid.inguinal-layout { grid-template-columns:minmax(0,1fr); }
       .inguinal-side-panel { align-items:stretch; flex-direction:column; gap:10px; }
-      .inguinal-side-field, #quadrilTypeField, #quadrilQuickTemplateField, #kneeQuickTemplateField { width:100%; flex-basis:auto; }
+      .inguinal-side-field, #quadrilTypeField, #quadrilQuickTemplateField, #kneeQuickTemplateField, #mammaryQuickTemplateField { width:100%; flex-basis:auto; }
       .quadril-quick-template-controls { flex-wrap:wrap; }
       .quadril-quick-template-controls select { flex-basis:100%; }
     }
@@ -1269,6 +1270,36 @@
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo preenche os campos; confira medidas e ajuste os achados antes de finalizar.</p>
                 </div>
+                <div id="mammaryQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de ultrassonografia das mamas">
+                    <div class="field-group-title">Modelos rápidos de ultrassonografia das mamas</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="mammaryQuickTemplate" style="flex:1 1 300px;min-width:0">
+                            <option value="">Selecionar modelo mamário…</option>
+                            <option value="mammaryNormal">Só mamas — normal (BI-RADS 1)</option>
+                            <option value="mastectomyUnilateral">Mastectomia unilateral</option>
+                            <option value="accessoryBreast">Mama acessória bilateral</option>
+                            <option value="gynecomastiaBilateral">Ginecomastia bilateral</option>
+                            <option value="lipomastiaBilateral">Lipomastia bilateral</option>
+                            <option value="mammaryAxillaNormal">Mamas e axilas — normal (BI-RADS 1)</option>
+                            <option value="surgicalDistortionB2">Distorção arquitetural pós-cirúrgica (BI-RADS 2)</option>
+                            <option value="postSurgicalChangesB2">Alterações pós-cirúrgicas (BI-RADS 2)</option>
+                            <option value="simpleCystB2">Cisto simples (BI-RADS 2)</option>
+                            <option value="cystsBilateralB2">Cistos bilaterais (BI-RADS 2)</option>
+                            <option value="lipomaB2">Lipoma intramamário (BI-RADS 2)</option>
+                            <option value="microcystsB3">Microcistos agrupados (BI-RADS 3)</option>
+                            <option value="noduleB3">Nódulo provavelmente benigno (BI-RADS 3)</option>
+                            <option value="noduleB4">Nódulo suspeito (BI-RADS 4)</option>
+                            <option value="mammaryDopplerNodules">Mamas com Doppler e múltiplos nódulos (BI-RADS 3)</option>
+                            <option value="noduleB5">Nódulo altamente suspeito (BI-RADS 5)</option>
+                            <option value="architecturalDistortionB4C">Distorção arquitetural (BI-RADS 4C)</option>
+                            <option value="intramammaryNodeB2">Linfonodo intramamário (BI-RADS 2)</option>
+                            <option value="mammaryStructured">Mamas e axilas — estruturado</option>
+                        </select>
+                        <button class="btn primary" id="applyMammaryQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">O modelo substitui os achados mamários atuais; não inventa dimensões ausentes. Confira lateralidade, localização, medidas, BI-RADS e recomendação antes de concluir.</p>
+                </div>
+                <div class="metadata-panel hidden" id="mammaryScopeNote" style="margin:10px 0;padding:10px 14px;font-size:12px" role="note">Nota: quando houver avaliação axilar formal, registre a lateralidade e utilize também o exame específico de axilas.</div>
                 <div class="progress">
                     <span id="progressBar"></span>
                 </div>
@@ -2311,6 +2342,91 @@
                 {id:'examNote', title:'Observações do exame', column:'left', normal:'', fields:[{id:'urgent',label:'Contexto de urgência',type:'checkbox',default:false},{id:'thyroidSeparate',label:'Tireoide descrita em estudo direcionado na mesma data e serviço',type:'checkbox',default:false},{id:'note',label:'Nota adicional',type:'textarea',full:true,placeholder:'Opcional.'}]}
             ]
         },
+        mammary: (() => {
+            const fields = [
+                {id:'indication',label:'Indicação clínica',type:'select',default:'screening',group:'Identificação e técnica',options:[['screening','Rastreamento'],['gynecomastia','Avaliar presença de ginecomastia'],['palpable','Avaliação de alteração palpável'],['mammo','Correlação com achado mamográfico'],['followup','Seguimento'],['other','Outra indicação']]},
+                {id:'otherIndication',label:'Outra indicação',type:'text',default:'',showWhen:{field:'indication',values:['other']},group:'Identificação e técnica'},
+                {id:'scope',label:'Escopo do exame',type:'select',default:'breastsOnly',group:'Identificação e técnica',options:[['breastsOnly','Somente mamas'],['breastsAndAxillae','Mamas e axilas'],['breastsDoppler','Mamas com Doppler'],['breastsAxillaeDoppler','Mamas e axilas com Doppler']]},
+                {id:'texture',label:'Padrão do tecido mamário',type:'select',default:'age',group:'Caracterização do parênquima',options:[['age','Ecotextura e tecido fibroglandular compatíveis com a faixa etária'],['adipose','Ecotextura homogênea com predomínio do tecido adiposo'],['fibroglandular','Ecotextura homogênea com predomínio do tecido fibroglandular'],['heterogeneous','Ecotextura heterogênea, podendo reduzir a sensibilidade ultrassonográfica']]},
+                {id:'mastectomySide',label:'Mama ausente por mastectomia',type:'select',default:'none',group:'Pós-operatório',options:[['','Selecionar lateralidade…'],['none','Não se aplica'],['right','Direita'],['left','Esquerda']]},
+                {id:'implants',label:'Próteses mamárias',type:'select',default:'none',group:'Pós-operatório',options:[['none','Não descritas'],['retroglandular','Implantes em situação retroglandular'],['retropectoral','Implantes em situação retropeitoral'],['bilateralNormal','Próteses mamárias bilaterais sem particularidades'],['altered','Implantes com alteração a descrever']]},
+                {id:'implantNote',label:'Descrição dos implantes',type:'textarea',default:'',full:true,showWhen:{field:'implants',values:['retroglandular','retropectoral','altered']},group:'Pós-operatório',placeholder:'Ex.: contornos, integridade e achados observados.'},
+                {id:'postSurgicalPattern',label:'Alterações pós-cirúrgicas',type:'select',default:'none',group:'Pós-operatório',options:[['none','Não identificadas'],['single','Distorção arquitetural focal em sítio de manipulação cirúrgica'],['multiple','Áreas de distorção arquitetural em sítios de manipulação cirúrgica'],['other','Outras alterações pós-cirúrgicas']]},
+                {id:'postSurgicalLocation',label:'Localização / descrição pós-cirúrgica',type:'textarea',default:'',full:true,showWhen:{field:'postSurgicalPattern',values:['single','multiple','other']},group:'Pós-operatório',placeholder:'Descrever lateralidade, quadrante/topografia e características.'},
+                {id:'glandularPattern',label:'Achado glandular retroareolar',type:'select',default:'none',group:'Ginecomastia e lipomastia',options:[['none','Não identificado'],['gynecomastiaBilateral','Ginecomastia bilateral'],['gynecomastiaRight','Ginecomastia à direita'],['gynecomastiaLeft','Ginecomastia à esquerda'],['lipomastiaBilateral','Lipomastia bilateral'],['lipomastiaRight','Lipomastia à direita'],['lipomastiaLeft','Lipomastia à esquerda']]},
+                {id:'gynaecomastiaRightSize',label:'Espessura/maior dimensão do tecido glandular direito (cm)',type:'number',default:'',step:'any',showWhen:{field:'glandularPattern',values:['gynecomastiaBilateral','gynecomastiaRight']},group:'Ginecomastia e lipomastia'},
+                {id:'gynaecomastiaLeftSize',label:'Espessura/maior dimensão do tecido glandular esquerdo (cm)',type:'number',default:'',step:'any',showWhen:{field:'glandularPattern',values:['gynecomastiaBilateral','gynecomastiaLeft']},group:'Ginecomastia e lipomastia'},
+                {id:'accessoryBreast',label:'Tecido mamário acessório axilar',type:'select',default:'none',showWhen:{field:'scope',values:['breastsAndAxillae','breastsAxillaeDoppler']},group:'Axilas',options:[['none','Ausente'],['right','À direita'],['left','À esquerda'],['bilateral','Bilateral']]},
+                {id:'axillaState',label:'Regiões axilares',type:'select',default:'normal',showWhen:{field:'scope',values:['breastsAndAxillae','breastsAxillaeDoppler']},group:'Axilas',options:[['normal','Configuração habitual / sem linfonodomegalias'],['nodes','Linfonodos a descrever'],['other','Outras alterações a descrever']]},
+                {id:'axillaNote',label:'Descrição axilar e lateralidade',type:'textarea',default:'',full:true,showWhen:{field:'axillaState',values:['nodes','other']},group:'Axilas',placeholder:'Informe o lado e os achados observados. Para estudo axilar formal, selecionar também o exame específico de axilas.'},
+                {id:'cystPattern',label:'Cistos mamários',type:'select',default:'none',group:'Cistos simples (B2)',options:[['none','Não identificados'],['single','Cisto simples único'],['bilateral','Cistos simples bilaterais'],['rightMultiple','Cistos simples dispersos na mama direita'],['leftMultiple','Cistos simples dispersos na mama esquerda'],['bilateralInframillimetric','Cistos simples bilaterais infracentimétricos'],['rightInframillimetric','Cistos simples infracentimétricos à direita'],['leftInframillimetric','Cistos simples infracentimétricos à esquerda']]},
+                {id:'cystSingleSide',label:'Lateralidade do cisto',type:'select',default:'',showWhen:{field:'cystPattern',values:['single']},group:'Cistos simples (B2)',options:[['','Selecionar…'],['right','Direita'],['left','Esquerda']]},
+                {id:'cystSingleLocation',label:'Quadrante/topografia do cisto',type:'text',default:'',showWhen:{field:'cystPattern',values:['single']},group:'Cistos simples (B2)',placeholder:'Ex.: QSM'},
+                {id:'cystSingleSize',label:'Dimensão do cisto único (cm)',type:'number',default:'',step:'any',showWhen:{field:'cystPattern',values:['single']},group:'Cistos simples (B2)'},
+                {id:'cystRightLocation',label:'Quadrante/topografia — mama direita',type:'text',default:'',showWhen:{field:'cystPattern',values:['bilateral','rightMultiple','bilateralInframillimetric']},group:'Cistos simples (B2)',placeholder:'Ex.: QIM'},
+                {id:'cystRightSize',label:'Maior cisto — mama direita (cm)',type:'number',default:'',step:'any',showWhen:{field:'cystPattern',values:['bilateral','rightMultiple','bilateralInframillimetric']},group:'Cistos simples (B2)'},
+                {id:'cystLeftLocation',label:'Quadrante/topografia — mama esquerda',type:'text',default:'',showWhen:{field:'cystPattern',values:['bilateral','leftMultiple','bilateralInframillimetric']},group:'Cistos simples (B2)',placeholder:'Ex.: QIL'},
+                {id:'cystLeftSize',label:'Maior cisto — mama esquerda (cm)',type:'number',default:'',step:'any',showWhen:{field:'cystPattern',values:['bilateral','leftMultiple','bilateralInframillimetric']},group:'Cistos simples (B2)'},
+                {id:'lipomaEnabled',label:'Incluir lipoma intramamário',type:'checkbox',default:false,full:true,group:'Lesões benignas (B2)'},
+                {id:'lipomaSide',label:'Lateralidade do lipoma',type:'select',default:'right',showWhen:{field:'lipomaEnabled',values:[true]},group:'Lesões benignas (B2)',options:[['right','Direita'],['left','Esquerda']]},
+                {id:'lipomaLocation',label:'Quadrante/topografia do lipoma',type:'text',default:'',showWhen:{field:'lipomaEnabled',values:[true]},group:'Lesões benignas (B2)',placeholder:'Ex.: QSL'},
+                {id:'lipomaSize',label:'Maior dimensão do lipoma (cm)',type:'number',default:'',step:'any',showWhen:{field:'lipomaEnabled',values:[true]},group:'Lesões benignas (B2)'},
+                {id:'microcystsEnabled',label:'Incluir microcistos agrupados (B3)',type:'checkbox',default:false,full:true,group:'Microcistos agrupados (B3)'},
+                {id:'microcystsSide',label:'Mama',type:'select',default:'left',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',options:[['right','Direita'],['left','Esquerda']]},
+                {id:'microcystsLocation',label:'Quadrante/topografia',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
+                {id:'microcystsClock',label:'Horas',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
+                {id:'microcystsPapilla',label:'Distância da papila (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
+                {id:'microcystsSkin',label:'Distância da pele (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
+                {id:'microcystsSize',label:'Dimensões do conjunto (cm)',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',placeholder:'Ex.: 0,8 × 0,4 × 0,7'},
+                {id:'distortionEnabled',label:'Incluir distorção arquitetural',type:'checkbox',default:false,full:true,group:'Distorção arquitetural'},
+                {id:'distortionBirads',label:'BI-RADS do achado',type:'select',default:'4c',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['2','B2 — pós-cirúrgica benigna'],['4a','B4A'],['4b','B4B'],['4c','B4C']]},
+                {id:'distortionSide',label:'Mama',type:'select',default:'left',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['right','Direita'],['left','Esquerda']]},
+                {id:'distortionLocation',label:'Quadrante/topografia',type:'text',default:'',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
+                {id:'distortionClock',label:'Horas',type:'text',default:'',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
+                {id:'distortionPapilla',label:'Distância da papila (cm)',type:'number',default:'',step:'any',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
+                {id:'distortionSkin',label:'Distância da pele (cm)',type:'number',default:'',step:'any',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
+                {id:'distortionSize',label:'Dimensões (cm)',type:'text',default:'',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
+                {id:'intramammaryNodeEnabled',label:'Incluir linfonodo intramamário',type:'checkbox',default:false,full:true,group:'Linfonodo intramamário (B2)'},
+                {id:'intramammaryNodeSide',label:'Mama',type:'select',default:'left',showWhen:{field:'intramammaryNodeEnabled',values:[true]},group:'Linfonodo intramamário (B2)',options:[['right','Direita'],['left','Esquerda']]},
+                {id:'intramammaryNodeLocation',label:'Quadrante/topografia',type:'text',default:'',showWhen:{field:'intramammaryNodeEnabled',values:[true]},group:'Linfonodo intramamário (B2)'},
+                {id:'intramammaryNodeClock',label:'Horas',type:'text',default:'',showWhen:{field:'intramammaryNodeEnabled',values:[true]},group:'Linfonodo intramamário (B2)'},
+                {id:'intramammaryNodeSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'intramammaryNodeEnabled',values:[true]},group:'Linfonodo intramamário (B2)'},
+                {id:'dopplerState',label:'Estudo Doppler mamário',type:'select',default:'notPerformed',group:'Doppler',options:[['notPerformed','Não realizado / não descrito'],['normal','Sem sinais de neovascularização'],['abnormal','Fluxo vascular aumentado / neovascularização']]},
+                {id:'dopplerNote',label:'Descrição Doppler',type:'textarea',default:'',full:true,showWhen:{field:'dopplerState',values:['abnormal']},group:'Doppler'},
+                {id:'mammographyCorrelation',label:'Incluir correlação com achado mamográfico BI-RADS 0',type:'checkbox',default:false,full:true,group:'Análise comparativa'},
+                {id:'mammographyDate',label:'Data da mamografia',type:'date',default:'',showWhen:{field:'mammographyCorrelation',values:[true]},group:'Análise comparativa'},
+                {id:'birads',label:'Classificação ACR BI-RADS',type:'select',default:'1',group:'Impressão e recomendação',options:[['none','Não aplicar BI-RADS'],['1','1 — Normal'],['2','2 — Benigno'],['3','3 — Provavelmente benigno'],['4','4 — Suspeito'],['4a','4A — Suspeição baixa'],['4b','4B — Suspeição intermediária'],['4c','4C — Suspeição moderada/alta'],['5','5 — Altamente suspeito']]},
+                {id:'recommendation',label:'Recomendação',type:'select',default:'routine',group:'Impressão e recomendação',options:[['routine','Seguimento de rotina'],['sixMonths','Controle ultrassonográfico em 6 meses'],['histology','Correlação com estudo histopatológico'],['mammography','Correlacionar com mamografia'],['none','Não incluir recomendação']]},
+                {id:'impressionText',label:'Impressão diagnóstica complementar / personalizada',type:'textarea',default:'',full:true,group:'Impressão e recomendação',placeholder:'Opcional. Use para diagnóstico específico quando não houver classificação BI-RADS.'},
+                {id:'additionalFindings',label:'Outros achados (opcional)',type:'textarea',default:'',full:true,group:'Outros achados',placeholder:'Descreva somente achados observados que não estejam contemplados nos campos.'}
+            ];
+            const quadrantOptions = [['','Selecionar…'],['QSE','QSE'],['QSI','QSI'],['QIE','QIE'],['QII','QII'],['QSM','QSM'],['QSL','QSL'],['QIM','QIM'],['QIL','QIL'],['UQL','UQL'],['RRA','Região retroareolar']];
+            for (let i=1;i<=3;i++) {
+                const g = `Nódulo ${i}`;
+                const cond = {field:`n${i}Enabled`,values:[true]};
+                fields.push(
+                    {id:`n${i}Enabled`,label:`Incluir nódulo ${i}`,type:'checkbox',default:false,full:true,group:g},
+                    {id:`n${i}Category`,label:'Categoria do achado',type:'select',default:'B3',showWhen:cond,group:g,options:[['B3','B3 — provavelmente benigno'],['B4','B4 — suspeito'],['B4A','B4A'],['B4B','B4B'],['B4C','B4C'],['B5','B5 — altamente suspeito']]},
+                    {id:`n${i}Side`,label:'Mama',type:'select',default:'left',showWhen:cond,group:g,options:[['right','Direita'],['left','Esquerda']]},
+                    {id:`n${i}Quadrant`,label:'Quadrante/topografia',type:'select',default:'',showWhen:cond,group:g,options:quadrantOptions.map(x=>[...x])},
+                    {id:`n${i}Clock`,label:'Horas',type:'text',default:'',showWhen:cond,group:g,placeholder:'Ex.: 10/11'},
+                    {id:`n${i}Papilla`,label:'Distância da papila (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g},
+                    {id:`n${i}Skin`,label:'Distância da pele (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g},
+                    {id:`n${i}Shape`,label:'Forma',type:'select',default:'oval',showWhen:cond,group:g,options:[['oval','Oval'],['round','Redonda'],['irregular','Irregular']]},
+                    {id:`n${i}Echo`,label:'Ecogenicidade / composição',type:'select',default:'hypoechoic',showWhen:cond,group:g,options:[['hypoechoic','Hipoecoica'],['hyperechoic','Hiperecoica'],['isoechoic','Isoecoica'],['heterogeneous','Heterogênea'],['complex','Sólido-cística']]},
+                    {id:`n${i}Margins`,label:'Margens',type:'select',default:'circumscribed',showWhen:cond,group:g,options:[['circumscribed','Circunscritas'],['indistinct','Indistintas'],['angular','Anguladas'],['microlobulated','Microlobuladas'],['spiculated','Espiculadas']]},
+                    {id:`n${i}Contours`,label:'Contornos',type:'select',default:'regular',showWhen:cond,group:g,options:[['regular','Regulares'],['irregular','Irregulares']]},
+                    {id:`n${i}Orientation`,label:'Orientação',type:'select',default:'parallel',showWhen:cond,group:g,options:[['parallel','Paralela à pele'],['nonparallel','Não paralela à pele']]},
+                    {id:`n${i}Posterior`,label:'Efeito acústico posterior',type:'select',default:'none',showWhen:cond,group:g,options:[['none','Sem efeito acústico posterior'],['enhancement','Leve reforço acústico posterior'],['shadow','Sombra acústica posterior']]},
+                    {id:`n${i}Dimensions`,label:'Dimensões (cm)',type:'text',default:'',showWhen:cond,group:g,placeholder:'Ex.: 1,5 × 0,8 × 1,4'},
+                    {id:`n${i}Size`,label:'Maior dimensão (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g},
+                    {id:`n${i}Volume`,label:'Volume (cm³)',type:'number',default:'',step:'any',showWhen:cond,group:g},
+                    {id:`n${i}Doppler`,label:'Vascularização ao Doppler',type:'select',default:'notAssessed',showWhen:cond,group:g,options:[['notAssessed','Não avaliada'],['absent','Sem vascularização detectável'],['present','Vascularização detectável']]},
+                    {id:`n${i}Differential`,label:'Nota / diagnóstico diferencial',type:'select',default:'none',showWhen:cond,group:g,options:[['none','Não acrescentar'],['thickCyst','Diferencial inclui cisto de conteúdo espesso ou nódulo verdadeiro'],['fatIsland','O diferencial principal se faz com ilhota de gordura, sem afastar completamente nódulo verdadeiro']]}
+                );
+            }
+            return {title:'Ultrassonografia das mamas',short:'Mamas',desc:'Modelos rápidos e formulário estruturado para mamas, achados focais, BI-RADS, comparação e recomendação. Preencha apenas o que foi observado.',organs:[{id:'breast',title:'Achados mamários estruturados',normal:'',column:'left',fields}]};
+        })(),
         wall: {
             title: 'Ultrassonografia da parede abdominal',
             short: 'Parede abdominal',
@@ -6980,6 +7096,13 @@
             if (subtype === 'urinary') return 'Ultrassonografia do aparelho urinário';
             return 'Ultrassonografia de abdome total';
         }
+        if (current === 'mammary') {
+            const scope = values.mammary?.breast?.scope || 'breastsOnly';
+            if (scope === 'breastsAndAxillae') return 'Ultrassonografia das mamas e axilas';
+            if (scope === 'breastsDoppler') return 'Ultrassonografia das mamas com Doppler';
+            if (scope === 'breastsAxillaeDoppler') return 'Ultrassonografia das mamas e axilas com Doppler';
+            return 'Ultrassonografia das mamas';
+        }
         return exams[current].title;
     }
     function abdomenOrgansForSubtype() {
@@ -7148,6 +7271,15 @@
             o.fields.forEach(f => { const k = f.group || 'Achados'; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
             return [...grouped.entries()].map(([name, fields]) => renderFieldGroup(o, state, name, fields)).join('');
         }
+        if (current === 'mammary') {
+            const grouped = new Map();
+            o.fields.forEach(f => { const k = f.group || 'Achados'; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
+            return [...grouped.entries()].map(([name, fields]) => {
+                const html = fields.map(f => renderField(o, f, state[f.id])).join('');
+                if (name.startsWith('Nódulo ')) return `<details class="finding-accordion mammary-nodule-group"><summary>${escapeHtml(name)}</summary><div class="fields accordion-fields">${html}</div></details>`;
+                return `<section class="field-section mammary-field-group"><div class="field-group-title">${escapeHtml(name)}</div><div class="fields">${html}</div></section>`;
+            }).join('');
+        }
         if (current === 'hands') {
             const categories = [];
             o.fields.forEach(f => { if (!categories.includes(f.category)) categories.push(f.category); });
@@ -7172,6 +7304,8 @@
         sidePanel.classList.toggle('hidden', !isSideExam);
         $('#abdomenGeneralPanel').classList.toggle('hidden', current !== 'abdomen');
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
+        $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
+        $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
         if (current === 'abdomen') {
             $('#abdomenSubtype').value = values.abdomen.__general?.subtype || 'total';
             $('#abdomenUrgent').checked = !!values.abdomen.__general?.urgent;
@@ -7296,6 +7430,14 @@
         } else {
             values[current][o][f] = el.type === 'checkbox' ? el.checked : el.value;
         }
+        if (current === 'mammary' && o === 'breast' && f === 'birads') {
+            const recommendation = ({none:'none','1':'routine','2':'routine','3':'sixMonths','4':'histology','4a':'histology','4b':'histology','4c':'histology','5':'histology'})[String(values.mammary.breast.birads).toLowerCase()];
+            if (recommendation) {
+                values.mammary.breast.recommendation = recommendation;
+                const recommendationField = document.querySelector('[data-organ="breast"][data-field="recommendation"]');
+                if (recommendationField) recommendationField.value = recommendation;
+            }
+        }
         reportTouched = false;
         updateConditionalFields();
         generateReport();
@@ -7325,6 +7467,19 @@
                 const fields = Array.from(group.querySelectorAll('.field'));
                 const anyVisible = fields.some(field => !field.classList.contains('hidden'));
                 group.classList.toggle('hidden', fields.length > 0 && !anyVisible);
+            });
+        }
+        if (current === 'mammary') {
+            document.querySelectorAll('#organGrid .mammary-field-group, #organGrid .mammary-nodule-group').forEach(group => {
+                const fields = Array.from(group.querySelectorAll('.field'));
+                const anyVisible = fields.some(field => !field.classList.contains('hidden'));
+                group.classList.toggle('hidden', fields.length > 0 && !anyVisible);
+                // Quando um preset habilita um nódulo, abre sua seção para que os campos
+                // preenchidos e os campos de medidas fiquem visíveis imediatamente.
+                if (group.matches('details.mammary-nodule-group')) {
+                    const enabled = group.querySelector('input[type="checkbox"][data-field$="Enabled"]');
+                    if (enabled) group.open = enabled.checked;
+                }
             });
         }
     }
@@ -8041,11 +8196,214 @@
         if (!lines.length) lines.push(v('doppler').state === 'normal' ? '- Estudo dentro da normalidade.' : '- Exame sem alterações significativas.');
         return lines.join('\n');
     }
+    function mammaryOrganText(o) {
+        const s = values.mammary?.breast || {};
+        const clean = x => String(x ?? '').trim().replace(/[.\s]+$/, '').replace(/(?<=\d)\.(?=\d)/g, ',');
+        const numberText = x => x === undefined || x === null || x === '' ? '' : String(x).replace(/(?<=\d)\.(?=\d)/g, ',');
+        const fmtDate = value => formatDate(value || '');
+        const sideLabel = side => side === 'right' ? 'direita' : side === 'left' ? 'esquerda' : '';
+        const sideNoun = side => side === 'right' ? 'direito' : side === 'left' ? 'esquerdo' : '';
+        const quadrantText = value => value && value !== 'RRA' ? `${value} da` : value === 'RRA' ? 'região retroareolar da' : '';
+        const scope = s.scope || 'breastsOnly';
+        const lines = [];
+        const indications = {screening:'Rastreamento',gynecomastia:'Avaliar presença de ginecomastia',palpable:'Avaliação de alteração palpável',mammo:'Correlação com achado mamográfico',followup:'Seguimento'};
+        lines.push('Indicação clínica:');
+        lines.push((s.indication === 'other' ? clean(s.otherIndication) : indications[s.indication]) || 'Rastreamento');
+        lines.push('');
+        lines.push('Técnica:');
+        lines.push('Exame realizado com transdutor de alta frequência.');
+        lines.push('');
+        lines.push('Achados Ultrassonográficos:');
+        const textureText = {
+            age:'As mamas apresentam ecotextura e tecido fibroglandular compatíveis com a faixa etária.',
+            adipose:'As mamas apresentam ecotextura homogênea com predomínio do tecido adiposo.',
+            fibroglandular:'As mamas apresentam ecotextura homogênea com predomínio do tecido fibroglandular.',
+            heterogeneous:'As mamas apresentam ecotextura heterogênea, o que pode reduzir a sensibilidade ultrassonográfica.'
+        };
+        const unilateralMastectomy = ['right','left'].includes(s.mastectomySide);
+        const gland = s.glandularPattern || 'none';
+        const glandSpecificTemplate = gland.startsWith('gynecomastia') || gland.startsWith('lipomastia');
+        const mastectomyLateralityPending = s.mastectomySide === '';
+        if (mastectomyLateralityPending) {
+            lines.push('Relato de mastectomia total unilateral; selecione a lateralidade da mama ausente no campo correspondente.');
+        } else if (unilateralMastectomy) {
+            lines.push(`Mama ${sideLabel(s.mastectomySide)} ausente (relato de mastectomia total).`);
+            lines.push(`Mama ${sideLabel(s.mastectomySide === 'right' ? 'left' : 'right')} apresenta ecotextura e tecido fibroglandular compatíveis com a faixa etária.`);
+        } else if (!glandSpecificTemplate) {
+            lines.push(textureText[s.texture] || textureText.age);
+        }
+        if (gland.startsWith('gynecomastia')) {
+            const right = ['gynecomastiaBilateral','gynecomastiaRight'].includes(gland);
+            const left = ['gynecomastiaBilateral','gynecomastiaLeft'].includes(gland);
+            const dimensions = [];
+            if (right && s.gynaecomastiaRightSize) dimensions.push(`${numberText(s.gynaecomastiaRightSize)} cm à direita`);
+            if (left && s.gynaecomastiaLeftSize) dimensions.push(`${numberText(s.gynaecomastiaLeftSize)} cm à esquerda`);
+            let sentence = 'Tecido glandular hipoecoico irregular em situação retroareolar';
+            if (dimensions.length) sentence += ', medindo ' + dimensions.join(' e ');
+            sentence += `, compatível com ginecomastia ${gland === 'gynecomastiaBilateral' ? 'bilateral' : right ? 'à direita' : 'à esquerda'}.`;
+            lines.push(sentence);
+        } else if (gland.startsWith('lipomastia')) {
+            const side = gland === 'lipomastiaRight' ? 'à direita' : gland === 'lipomastiaLeft' ? 'à esquerda' : 'bilateralmente';
+            lines.push(`Tecido com ecogenicidade e ecotextura semelhantes à gordura do subcutâneo em situação retroareolar, ${side}, compatível com lipomastia. Não se observa significativo tecido glandular retroareolar.`);
+        }
+        if (s.implants && s.implants !== 'none') {
+            const implantText = {retroglandular:'Implantes mamários em situação retroglandular',retropectoral:'Implantes mamários em situação retropeitoral',bilateralNormal:'Próteses mamárias bilaterais, sem particularidades',altered:'Implantes mamários com alterações'}[s.implants];
+            if (implantText) lines.push(implantText + (s.implants === 'retroglandular' || s.implants === 'retropectoral' ? ', de contornos anteriores regulares, sem sinais de ruptura intra ou extracapsular.' : '.'));
+            if (clean(s.implantNote)) lines.push(clean(s.implantNote) + '.');
+        }
+        if (s.postSurgicalPattern && s.postSurgicalPattern !== 'none') {
+            const postText = {single:'Área de distorção arquitetural mamária em correspondência com sítio de manipulação cirúrgica prévia (B2).',multiple:'Áreas de distorção arquitetural mamária, em correspondência com relato de manipulação cirúrgica prévia, compatíveis com alterações pós-cirúrgicas (B2).',other:'Alterações pós-cirúrgicas mamárias'}[s.postSurgicalPattern];
+            if (postText) lines.push(postText + (s.postSurgicalPattern === 'other' && clean(s.postSurgicalLocation) ? ': ' + clean(s.postSurgicalLocation) + '.' : ''));
+            if (s.postSurgicalPattern !== 'other' && clean(s.postSurgicalLocation)) lines.push(clean(s.postSurgicalLocation) + '.');
+        }
+        let focalFinding = false;
+        let cystFinding = false;
+        const cystPattern = s.cystPattern || 'none';
+        if (cystPattern === 'single') {
+            const loc = clean(s.cystSingleLocation);
+            const side = sideLabel(s.cystSingleSide);
+            let cystLine = 'Cisto simples' + (loc ? ' no ' + loc : '');
+            if (side) cystLine += (loc ? ' da mama ' : ' na mama ') + side;
+            else cystLine += ' (lateralidade a preencher)';
+            if (s.cystSingleSize) cystLine += ', medindo ' + numberText(s.cystSingleSize) + ' cm';
+            lines.push(cystLine + ' (B2).');
+            cystFinding = true;
+        } else if (cystPattern !== 'none') {
+            const bilateral = cystPattern === 'bilateral' || cystPattern === 'bilateralInframillimetric';
+            const right = bilateral || cystPattern.startsWith('right');
+            const left = bilateral || cystPattern.startsWith('left');
+            const infra = cystPattern.toLowerCase().includes('inframillimetric');
+            const dispersos = ['rightMultiple','leftMultiple','bilateral'].includes(cystPattern);
+            let description = dispersos ? 'Cistos simples dispersos pelo parênquima' : 'Cistos simples';
+            if (infra) description += ' infracentimétricos';
+            if (bilateral) description += ' de ambas as mamas';
+            else description += right ? ' da mama direita' : ' da mama esquerda';
+            const detail = [];
+            if (right && (clean(s.cystRightLocation) || s.cystRightSize)) detail.push('o maior à direita' + (clean(s.cystRightLocation) ? ' no ' + clean(s.cystRightLocation) : '') + (s.cystRightSize ? ', medindo ' + numberText(s.cystRightSize) + ' cm' : ''));
+            if (left && (clean(s.cystLeftLocation) || s.cystLeftSize)) detail.push('o maior à esquerda' + (clean(s.cystLeftLocation) ? ' no ' + clean(s.cystLeftLocation) : '') + (s.cystLeftSize ? ', medindo ' + numberText(s.cystLeftSize) + ' cm' : ''));
+            lines.push(description + (detail.length ? ', ' + detail.join(' e ') : '') + ' (B2).');
+            cystFinding = true;
+        }
+        if (s.lipomaEnabled) {
+            lines.push(`Nódulo ecogênico homogêneo, de limites definidos, paralelo à pele, sem sombra acústica ou calcificações, compatível com lipoma intramamário${clean(s.lipomaLocation) ? ' localizado no ' + clean(s.lipomaLocation) : ''} da mama ${sideLabel(s.lipomaSide)}${s.lipomaSize ? ', medindo ' + numberText(s.lipomaSize) + ' cm' : ''} (B2).`);
+            focalFinding = true;
+        }
+        if (s.microcystsEnabled) {
+            let loc = clean(s.microcystsLocation) ? ` no ${clean(s.microcystsLocation)} da mama ${sideLabel(s.microcystsSide)}` : ` na mama ${sideLabel(s.microcystsSide)}`;
+            if (clean(s.microcystsClock)) loc += `, às ${clean(s.microcystsClock)} horas`;
+            const distances = [];
+            if (s.microcystsPapilla) distances.push(`${numberText(s.microcystsPapilla)} cm da papila`);
+            if (s.microcystsSkin) distances.push(`${numberText(s.microcystsSkin)} cm da pele`);
+            lines.push(`Microcistos agrupados (B3) localizados${loc}${distances.length ? ', distando ' + distances.join(' e ') : ''}${clean(s.microcystsSize) ? ': o conjunto medindo ' + clean(s.microcystsSize) + ' cm' : ''}.`);
+            focalFinding = true;
+        }
+        if (s.distortionEnabled) {
+            const location = clean(s.distortionLocation) ? ` no ${clean(s.distortionLocation)} da mama ${sideLabel(s.distortionSide)}` : ` na mama ${sideLabel(s.distortionSide)}`;
+            let detail = '';
+            if (clean(s.distortionClock)) detail += `, às ${clean(s.distortionClock)} horas`;
+            const distances = [];
+            if (s.distortionPapilla) distances.push(`${numberText(s.distortionPapilla)} cm da papila`);
+            if (s.distortionSkin) distances.push(`${numberText(s.distortionSkin)} cm da pele`);
+            if (distances.length) detail += ', distando ' + distances.join(' e ');
+            if (clean(s.distortionSize)) detail += `, medindo ${clean(s.distortionSize)} cm`;
+            lines.push(`Distorção arquitetural${location}${detail} (B${String(s.distortionBirads || '4c').replace(/^4([abc])$/i, '4$1').toUpperCase()}).`);
+            focalFinding = true;
+        }
+        if (s.intramammaryNodeEnabled) {
+            const location = clean(s.intramammaryNodeLocation) ? ` no ${clean(s.intramammaryNodeLocation)}` : '';
+            const clock = clean(s.intramammaryNodeClock) ? `, às ${clean(s.intramammaryNodeClock)} horas` : '';
+            lines.push(`Linfonodo intramamário${location}${clock} da mama ${sideLabel(s.intramammaryNodeSide)}${s.intramammaryNodeSize ? ', medindo ' + numberText(s.intramammaryNodeSize) + ' cm' : ''} (B2).`);
+            focalFinding = true;
+        }
+        for (let i=1;i<=3;i++) {
+            if (!s[`n${i}Enabled`]) continue;
+            focalFinding = true;
+            const side = sideLabel(s[`n${i}Side`]);
+            const quadr = s[`n${i}Quadrant`];
+            let location = quadr ? (quadr === 'RRA' ? `na região retroareolar da mama ${side}` : `no ${quadr} da mama ${side}`) : `na mama ${side}`;
+            if (clean(s[`n${i}Clock`])) location += `, às ${clean(s[`n${i}Clock`])} horas`;
+            const distances = [];
+            if (s[`n${i}Papilla`]) distances.push(`${numberText(s[`n${i}Papilla`])} cm da papila`);
+            if (s[`n${i}Skin`]) distances.push(`${numberText(s[`n${i}Skin`])} cm da pele`);
+            if (distances.length) location += `, distando ${distances.join(' e ')}`;
+            const categories = {B3:'B3',B4:'B4',B4A:'B4A',B4B:'B4B',B4C:'B4C',B5:'B5'};
+            const shapes = {oval:'oval',round:'redondo',irregular:'irregular'};
+            const echoes = {hypoechoic:'hipoecoico',hyperechoic:'hiperecoico',isoechoic:'isoecoico',heterogeneous:'heterogêneo',complex:'sólido-cístico'};
+            const margins = {circumscribed:'circunscritas',indistinct:'indistintas',angular:'anguladas',microlobulated:'microlobuladas',spiculated:'espiculadas'};
+            const contours = {regular:'regulares',irregular:'irregulares'};
+            const orientations = {parallel:'paralelo à pele',nonparallel:'não paralelo à pele'};
+            const posterior = {none:'sem efeito acústico posterior',enhancement:'com leve reforço acústico posterior',shadow:'com sombra acústica posterior'};
+            let line = `N${i} (${categories[s[`n${i}Category`]] || 'B3'}) — localizado ${location}: imagem de feitio nodular, ${shapes[s[`n${i}Shape`]] || 'oval'}, ${echoes[s[`n${i}Echo`]] || 'hipoecoico'}, com margens ${margins[s[`n${i}Margins`]] || 'circunscritas'}, contornos ${contours[s[`n${i}Contours`]] || 'regulares'}, ${orientations[s[`n${i}Orientation`]] || 'paralelo à pele'}, ${posterior[s[`n${i}Posterior`]] || 'sem efeito acústico posterior'}`;
+            const dimensions = clean(s[`n${i}Dimensions`]);
+            if (dimensions) line += `, medindo ${dimensions} cm`;
+            else if (s[`n${i}Size`]) line += `, medindo ${numberText(s[`n${i}Size`])} cm`;
+            if (s[`n${i}Volume`]) line += ` (vol. ${numberText(s[`n${i}Volume`])} cm³)`;
+            lines.push(line + '.');
+            if (s[`n${i}Differential`] === 'thickCyst') lines.push('O diferencial inclui cisto de conteúdo espesso ou nódulo verdadeiro.');
+            if (s[`n${i}Differential`] === 'fatIsland') lines.push('O diferencial principal se faz com ilhota de gordura, não se afastando completamente nódulo verdadeiro.');
+            if ((scope === 'breastsDoppler' || scope === 'breastsAxillaeDoppler') && s[`n${i}Doppler`] === 'absent') lines.push(`Este nódulo (N${i}) não exibiu vascularização detectável ao Doppler.`);
+            if ((scope === 'breastsDoppler' || scope === 'breastsAxillaeDoppler') && s[`n${i}Doppler`] === 'present') lines.push(`Este nódulo (N${i}) exibiu vascularização detectável ao Doppler.`);
+        }
+        if (s.accessoryBreast && s.accessoryBreast !== 'none' && (scope === 'breastsAndAxillae' || scope === 'breastsAxillaeDoppler')) {
+            const axSide = {right:'à direita',left:'à esquerda',bilateral:'bilateralmente'}[s.accessoryBreast];
+            lines.push(`Regiões axilares exibindo tecido glandular acessório ${axSide}.`);
+        } else if (scope === 'breastsAndAxillae' || scope === 'breastsAxillaeDoppler') {
+            if (s.axillaState === 'normal') lines.push('Regiões axilares de configuração habitual.');
+            else if (s.axillaState === 'nodes') lines.push('Alteração linfonodal axilar' + (clean(s.axillaNote) ? ': ' + clean(s.axillaNote) : '') + '.');
+            else if (s.axillaState === 'other') lines.push('Alteração nas regiões axilares' + (clean(s.axillaNote) ? ': ' + clean(s.axillaNote) : '') + '.');
+        }
+        const anyPositive = focalFinding || cystFinding || gland !== 'none' || unilateralMastectomy || mastectomyLateralityPending || s.implants !== 'none' || s.postSurgicalPattern !== 'none' || (s.accessoryBreast !== 'none' && s.accessoryBreast !== undefined) || (s.axillaState !== 'normal' && (scope === 'breastsAndAxillae' || scope === 'breastsAxillaeDoppler'));
+        if (!anyPositive) lines.push('Não foram observadas lesões sólidas ou císticas no presente estudo.');
+        else if (glandSpecificTemplate) lines.push('Não foram observadas outras lesões mamárias no presente estudo.');
+        else if (!focalFinding) lines.push('Não foram observadas lesões sólidas no presente estudo.');
+        if (scope === 'breastsDoppler' || scope === 'breastsAxillaeDoppler') {
+            if (s.dopplerState === 'normal') lines.push('Ao estudo Doppler, não há sinais de neovascularização nas mamas.');
+            else if (s.dopplerState === 'abnormal') lines.push('Ao estudo Doppler, ' + (clean(s.dopplerNote) || 'há alteração do fluxo vascular regional') + '.');
+        }
+        if (clean(s.additionalFindings)) lines.push(clean(s.additionalFindings) + '.');
+        const comparison = [];
+        const comparisonStatus = document.querySelector('input[name="comparisonStatus"]:checked')?.value || 'none';
+        if (comparisonStatus === 'unavailable') comparison.push('Exame ultrassonográfico anterior não disponível para correlação.');
+        else if (comparisonStatus === 'unchanged') comparison.push('Em comparação com exame anterior' + ($('#comparisonDate').value ? ' realizado em ' + fmtDate($('#comparisonDate').value) : '') + ', não se observam modificações evolutivas significativas.');
+        else if (comparisonStatus === 'changes') comparison.push($('#comparisonText').value.trim() || 'Modificações em relação ao exame anterior; descrever os achados pertinentes.');
+        if (s.mammographyCorrelation) comparison.push(`Não foram observadas lesões sólidas evidenciáveis ao método na topografia do(s) achado(s) descrito(s) na mamografia do dia ${s.mammographyDate ? fmtDate(s.mammographyDate) : '__/__/____'} (BI-RADS 0).`);
+        if (comparison.length) lines.push('', 'Análise Comparativa:', ...comparison);
+        return lines.join('\n');
+    }
+    function mammaryConclusion() {
+        const s = values.mammary?.breast || {};
+        const birads = String(s.birads || '1').toUpperCase();
+        const impressions = {
+            '1':'ACR BI-RADS 1 - Exame normal.',
+            '2':'ACR BI-RADS 2 - Achados benignos.',
+            '3':'ACR BI-RADS 3 - Achados provavelmente benignos.',
+            '4':'ACR BI-RADS 4 - Achados suspeitos.',
+            '4A':'ACR BI-RADS 4A - Achados suspeitos.',
+            '4B':'ACR BI-RADS 4B - Achados suspeitos.',
+            '4C':'ACR BI-RADS 4C - Achados suspeitos.',
+            '5':'ACR BI-RADS 5 - Achado altamente suspeito para malignidade.'
+        };
+        const lines = [];
+        if (String(s.impressionText || '').trim()) lines.push(String(s.impressionText).trim());
+        else if (birads !== 'NONE' && impressions[birads]) lines.push(impressions[birads]);
+        else {
+            const gland = s.glandularPattern || 'none';
+            if (gland.startsWith('gynecomastia')) lines.push('Ginecomastia ' + (gland === 'gynecomastiaBilateral' ? 'bilateral.' : gland === 'gynecomastiaRight' ? 'à direita.' : 'à esquerda.'));
+            else if (gland.startsWith('lipomastia')) lines.push('Lipomastia ' + (gland === 'lipomastiaBilateral' ? 'bilateral.' : gland === 'lipomastiaRight' ? 'à direita.' : 'à esquerda.'));
+            else if (s.intramammaryNodeEnabled) lines.push('Linfonodo intramamário de aspecto benigno.');
+            else lines.push('Achados mamários conforme descritos.');
+        }
+        const rec = {routine:'Recomenda-se seguimento de rotina.',sixMonths:'Recomenda-se controle ultrassonográfico em 06 meses.',histology:'Recomenda-se correlação com estudo histopatológico.',mammography:'Recomenda-se correlação com mamografia.'}[s.recommendation || 'routine'];
+        if (rec) lines.push('', 'Recomendação:', rec);
+        return lines.join('\n');
+    }
+
     function organText(o) {
         if (SIDE_EXAMS.includes(current) && !selectedSidesForCurrent().includes(o.id)) return '';
         const s = val(o.id, 'state');
         const v = (f) => val(o.id, f);
         if (current === 'abdomen') return abdomenOrganText(o);
+        if (current === 'mammary') return mammaryOrganText(o);
         if (current === 'axilla') return axillaOrganText(o);
         if (current === 'cervical') return cervicalOrganText(o);
         if (current === 'quadril') {
@@ -8543,6 +8901,7 @@
     }
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
+        if (current === 'mammary') return mammaryConclusion();
         if (current === 'axilla') return axillaConclusion();
         if (current === 'cervical') return cervicalConclusion();
         if (current === 'inguinal') {
@@ -9034,8 +9393,9 @@
             if (t && t.trim())
                 out += t.trim() + '\n'
         }
-        out += '\n' + (['axilla','cervical'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
-        out += '\n\n' + comparisonTextForReport().trim();
+        out += '\n' + (['axilla','cervical','mammary'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
+        const externalComparison = current === 'mammary' ? '' : comparisonTextForReport().trim();
+        if (externalComparison) out += '\n\n' + externalComparison;
         out += physicianSignature();
         const box = $('#reportText');
         if (!reportTouched || !box.value)
@@ -9084,7 +9444,7 @@
     $('#newReport').onclick = () => {
         if (!confirm('Iniciar um novo laudo? Isso apagará os dados do paciente, comparação e achados atuais.')) return;
         values = initialValues();
-        ['patientName','birthDate','requestingDoctor','examDate','reportingDoctor','reportingCRM','comparisonDate','comparisonText'].forEach(id => { const el = $('#' + id); if (el) el.value = ''; });
+        ['patientName','birthDate','requestingDoctor','examDate','comparisonDate','comparisonText'].forEach(id => { const el = $('#' + id); if (el) el.value = ''; });
         $('#patientSex').value = '';
         document.querySelector('input[name="comparisonStatus"][value="none"]').checked = true;
         $('#reportText').value = '';
@@ -9223,6 +9583,53 @@
         $('#cervicalQuickTemplate').value='';
         reportTouched=false; renderOrgans(); generateReport(); saveDraft(); showToast('Modelo cervical aplicado; revise e ajuste os achados.');
     });
+    const mammaryQuickModels = {
+        mammaryNormal: {label:'só mamas normal',comparison:'unavailable',values:{scope:'breastsOnly',indication:'screening',birads:'1',recommendation:'routine'}},
+        mastectomyUnilateral: {label:'mastectomia unilateral',comparison:'unavailable',values:{scope:'breastsAndAxillae',indication:'screening',mastectomySide:'',birads:'1',recommendation:'routine'}},
+        accessoryBreast: {label:'mama acessória bilateral',comparison:'none',values:{scope:'breastsAndAxillae',indication:'screening',accessoryBreast:'bilateral',axillaState:'normal',birads:'1',recommendation:'routine'}},
+        gynecomastiaBilateral: {label:'ginecomastia bilateral',comparison:'none',values:{scope:'breastsOnly',indication:'gynecomastia',glandularPattern:'gynecomastiaBilateral',birads:'none',recommendation:'none'}},
+        lipomastiaBilateral: {label:'lipomastia bilateral',comparison:'none',values:{scope:'breastsOnly',indication:'gynecomastia',glandularPattern:'lipomastiaBilateral',birads:'none',recommendation:'mammography'}},
+        mammaryAxillaNormal: {label:'mamas e axilas normal',comparison:'unavailable',values:{scope:'breastsAndAxillae',indication:'screening',birads:'1',recommendation:'routine',axillaState:'normal'}},
+        surgicalDistortionB2: {label:'distorção arquitetural pós-cirúrgica B2',comparison:'unavailable',values:{scope:'breastsAndAxillae',postSurgicalPattern:'single',birads:'2',recommendation:'routine',axillaState:'normal'}},
+        postSurgicalChangesB2: {label:'alterações pós-cirúrgicas B2',comparison:'unavailable',values:{scope:'breastsAndAxillae',postSurgicalPattern:'multiple',birads:'2',recommendation:'routine',axillaState:'normal'}},
+        simpleCystB2: {label:'cisto simples B2',comparison:'unavailable',values:{scope:'breastsAndAxillae',cystPattern:'single',birads:'2',recommendation:'routine',axillaState:'normal'}},
+        cystsBilateralB2: {label:'cistos bilaterais B2',comparison:'unavailable',values:{scope:'breastsAndAxillae',cystPattern:'bilateral',birads:'2',recommendation:'routine',axillaState:'normal'}},
+        lipomaB2: {label:'lipoma intramamário B2',comparison:'unavailable',values:{scope:'breastsAndAxillae',lipomaEnabled:true,birads:'2',recommendation:'routine',axillaState:'normal'}},
+        microcystsB3: {label:'microcistos agrupados B3',comparison:'unavailable',values:{scope:'breastsAndAxillae',microcystsEnabled:true,birads:'3',recommendation:'sixMonths',axillaState:'normal'}},
+        noduleB3: {label:'nódulo provavelmente benigno B3',comparison:'unavailable',values:{scope:'breastsAndAxillae',n1Enabled:true,n1Category:'B3',n1Shape:'oval',n1Echo:'hypoechoic',n1Margins:'circumscribed',n1Contours:'regular',n1Orientation:'parallel',n1Posterior:'none',n1Differential:'thickCyst',birads:'3',recommendation:'sixMonths',axillaState:'normal'}},
+        noduleB4: {label:'nódulo suspeito B4',comparison:'unavailable',values:{scope:'breastsAndAxillae',n1Enabled:true,n1Category:'B4',n1Shape:'irregular',n1Echo:'hypoechoic',n1Margins:'indistinct',n1Contours:'irregular',n1Orientation:'nonparallel',n1Posterior:'shadow',birads:'4',recommendation:'histology',axillaState:'normal'}},
+        mammaryDopplerNodules: {label:'mamas com Doppler e nódulos',comparison:'unavailable',values:{scope:'breastsDoppler',cystPattern:'single',cystSingleSide:'right',cystSingleLocation:'QSM',n1Enabled:true,n1Category:'B3',n1Side:'left',n1Shape:'oval',n1Echo:'hypoechoic',n1Margins:'circumscribed',n1Contours:'regular',n1Orientation:'parallel',n1Posterior:'none',n1Doppler:'absent',n2Enabled:true,n2Category:'B3',n2Side:'left',n2Doppler:'absent',n3Enabled:true,n3Category:'B3',n3Side:'left',n3Doppler:'absent',dopplerState:'normal',birads:'3',recommendation:'sixMonths'}},
+        noduleB5: {label:'nódulo altamente suspeito B5',comparison:'unavailable',values:{scope:'breastsAndAxillae',n1Enabled:true,n1Category:'B5',n1Shape:'irregular',n1Echo:'hypoechoic',n1Margins:'spiculated',n1Contours:'irregular',n1Orientation:'nonparallel',n1Posterior:'shadow',birads:'5',recommendation:'histology',axillaState:'normal'}},
+        architecturalDistortionB4C: {label:'distorção arquitetural B4C',comparison:'unavailable',values:{scope:'breastsOnly',distortionEnabled:true,distortionBirads:'4c',distortionSide:'left',distortionLocation:'QSL',distortionClock:'10/11',distortionPapilla:'7.6',distortionSkin:'0.8',birads:'4c',recommendation:'histology'}},
+        intramammaryNodeB2: {label:'linfonodo intramamário B2',comparison:'none',values:{scope:'breastsOnly',intramammaryNodeEnabled:true,intramammaryNodeSide:'left',intramammaryNodeLocation:'QIL',intramammaryNodeClock:'4',intramammaryNodeSize:'0.7',birads:'2',recommendation:'routine'}},
+        mammaryStructured: {label:'mamas e axilas — estruturado',comparison:'unavailable',values:{scope:'breastsAndAxillae',indication:'screening',birads:'1',recommendation:'routine',axillaState:'normal'}}
+    };
+    $('#applyMammaryQuickTemplate').addEventListener('click', () => {
+        const id = $('#mammaryQuickTemplate').value;
+        const model = mammaryQuickModels[id];
+        if (!model) { showToast('Selecione um modelo mamário.'); return; }
+        const label = $('#mammaryQuickTemplate').selectedOptions[0]?.textContent || model.label;
+        if (!confirm(`Aplicar “${label}” e substituir os achados mamários atuais? As medidas sem valor definido permanecerão em branco.`)) return;
+        const organ = exams.mammary.organs[0];
+        const state = {};
+        for (const f of organ.fields) {
+            if (f.type === 'checkbox') state[f.id] = !!f.default;
+            else if (f.type === 'select' || f.type === 'radio') state[f.id] = f.default !== undefined ? f.default : f.options[0][0];
+            else state[f.id] = f.default !== undefined ? f.default : '';
+        }
+        Object.assign(state, model.values || {});
+        values.mammary.breast = state;
+        const compareRadio = document.querySelector(`input[name="comparisonStatus"][value="${model.comparison || 'none'}"]`);
+        if (compareRadio) compareRadio.checked = true;
+        $('#comparisonDate').value = '';
+        $('#comparisonText').value = '';
+        $('#mammaryQuickTemplate').value = '';
+        selectExam('mammary');
+        reportTouched = false;
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo mamário aplicado; complete lateralidade/localização e medidas em branco.');
+    });
+
     $('#applyHipQuickTemplate').addEventListener('click', () => {
         const preset = $('#quadrilQuickTemplate').value;
         const side = preset === 'leftNormal' ? 'left' : 'right';
