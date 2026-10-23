@@ -1322,6 +1322,68 @@
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo preenche o padrão selecionado. Complete as medidas, a protrusão intravesical e o resíduo pós-miccional de acordo com o exame realizado.</p>
                 </div>
+                <div id="pelvicQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de ultrassonografia transvaginal">
+                    <div class="field-group-title">Modelos rápidos de ultrassonografia transvaginal</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="pelvicQuickTemplate" style="flex:1 1 300px;min-width:0">
+                            <option value="">Selecionar modelo transvaginal…</option>
+                            <optgroup label="Padrões e útero">
+                                <option value="tvNormal">Transvaginal — normal</option>
+                                <option value="tvMyometriumHeterogeneous">Miométrio difusamente heterogêneo</option>
+                                <option value="tvNoGestSac">Avaliação gestacional — sem saco tópico visível</option>
+                                <option value="tvMullerianVariant">Variante mülleriana</option>
+                                <option value="tvAdenomyosis">Adenomiose</option>
+                                <option value="tvMyoma">Mioma uterino — um nódulo</option>
+                                <option value="tvMyomas">Miomas uterinos — múltiplos</option>
+                                <option value="tvIstmocele">Istmocele</option>
+                                <option value="tvHysterectomy">Pós-histerectomia total</option>
+                                <option value="tvHysterectomyAdnexectomy">Pós-histerectomia + anexectomia unilateral</option>
+                                <option value="tvPartialHysterectomy">Pós-histerectomia parcial</option>
+                                <option value="tvEndometriumThickHeterogeneous">Endométrio espessado e heterogêneo</option>
+                                <option value="tvIUDNormal">DIU normoposicionado</option>
+                                <option value="tvIUDSuboptimal">DIU em posição subótima</option>
+                            </optgroup>
+                            <optgroup label="Ovários e anexos">
+                                <option value="tvPCOSClassic">Morfologia policística clássica</option>
+                                <option value="tvPCOSVolume">Ovários aumentados de volume, sem lesões focais</option>
+                                <option value="tvMenopause">Padrão ovariano da menopausa</option>
+                                <option value="tvReducedOvaries">Ovários com volume reduzido</option>
+                                <option value="tvCorpusLuteumRight">Corpo lúteo à direita</option>
+                                <option value="tvCorpusLuteumLeft">Corpo lúteo à esquerda</option>
+                                <option value="tvSimpleCystRight">Cisto simples no ovário direito</option>
+                                <option value="tvSimpleCystLeft">Cisto simples no ovário esquerdo</option>
+                                <option value="tvHemorrhagicRight">Cisto hemorrágico à direita</option>
+                                <option value="tvHemorrhagicLeft">Cisto hemorrágico à esquerda</option>
+                                <option value="tvHemorrhagicRupturedRight">Cisto hemorrágico à direita + líquido livre / possível rotura</option>
+                                <option value="tvHemorrhagicRupturedLeft">Cisto hemorrágico à esquerda + líquido livre / possível rotura</option>
+                                <option value="tvHemorrhagicPlusMyomas">Cisto hemorrágico à esquerda + miomas uterinos</option>
+                                <option value="tvEndometriomaRight">Endometrioma à direita</option>
+                                <option value="tvEndometriomaLeft">Endometrioma à esquerda</option>
+                                <option value="tvKissingOvariesEndometriomas">Ovários medializados + endometriomas bilaterais</option>
+                                <option value="tvDermoidRight">Lesão sugestiva de dermoide à direita</option>
+                                <option value="tvDermoidLeft">Lesão sugestiva de dermoide à esquerda</option>
+                                <option value="tvParaovarianRight">Cisto paraovariano à direita</option>
+                                <option value="tvParaovarianLeft">Cisto paraovariano à esquerda</option>
+                                <option value="tvTuboOvarianAbscess">Abscesso tubo-ovariano à direita</option>
+                            </optgroup>
+                            <optgroup label="Outros achados, Doppler e gestação">
+                                <option value="tvBartholin">Cisto de Bartholin</option>
+                                <option value="tvGartner">Cisto de Gartner</option>
+                                <option value="tvDopplerNormal">Doppler pélvico normal</option>
+                                <option value="tvEctopicRight">Massa anexial direita — avaliação de possível ectópica</option>
+                                <option value="tvEctopicLeft">Massa anexial esquerda — avaliação de possível ectópica</option>
+                                <option value="tvEctopicUnspecified">Avaliação de possível gestação ectópica</option>
+                                <option value="tvAbortionNoSac">Suspeita de abortamento — sem saco tópico</option>
+                                <option value="tvAbortionWithSac">Saco gestacional e embrião sem atividade cardíaca visível</option>
+                                <option value="tvEmbryonicDemise">Achados de óbito embrionário</option>
+                                <option value="tvCervicometryNormal">Cervicometria — baixo risco</option>
+                                <option value="tvCervicometryAltered">Cervicometria — achados de alto risco</option>
+                            </optgroup>
+                        </select>
+                        <button class="btn primary" id="applyPelvicQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">O modelo substitui os achados transvaginais atuais. Medidas e dados clínicos não informados ficam em branco. Revise lateralidade, dimensões, contexto gestacional, Doppler e recomendação antes de concluir.</p>
+                </div>
                 <div id="pelvicAbdominalQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de pelve por via abdominal">
                     <div class="field-group-title">Modelos rápidos de ultrassonografia pélvica por via abdominal</div>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -2115,7 +2177,7 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Normal'], ['fibroids', 'Miomatose uterina'], ['adenomyosis', 'Sinais sugestivos de adenomiose'], ['retro', 'Retrovertido'], ['enlarged', 'Aumentado de volume']]
+                    options: [['normal', 'Normal'], ['fibroids', 'Miomatose uterina'], ['adenomyosis', 'Sinais sugestivos de adenomiose'], ['myometriumHeterogeneous', 'Miométrio difusamente heterogêneo'], ['retro', 'Retrovertido'], ['enlarged', 'Aumentado de volume'], ['mullerianVariant', 'Variante mülleriana'], ['isthmocele', 'Istmocele'], ['hysterectomy', 'Ausente — histerectomia total'], ['partialHysterectomy', 'Histerectomia parcial — colo remanescente']]
                 }, {
                     id: 'position',
                     label: 'Posição',
@@ -2137,12 +2199,44 @@
                     type: 'number', default:'', step:'any', inlineGroup:'tvUterusDimensions', inlineGroupLabel:'Dimensões uterinas (cm)', inlinePartLabel:'Transversal',
                     placeholder: 'Medida'
                 }, {
+                    id: 'volume', label: 'Volume uterino calculado automaticamente (cm³)', type: 'number', default: '', step: 'any', readonly: true, group: 'Medidas uterinas'
+                }, {
+                    id: 'myometriumNote', label: 'Descrição complementar do miométrio', type: 'textarea', default: '', full: true, group: 'Caracterização miometrial', show: ['adenomyosis','myometriumHeterogeneous']
+                }, {
+                    id: 'variantNote', label: 'Descrição da variante mülleriana', type: 'textarea', default: '', full: true, group: 'Variante mülleriana', show: ['mullerianVariant']
+                }, {
+                    id: 'myomaCount', label: 'Quantidade de miomas a descrever', type: 'select', default: '1', group: 'Caracterização de miomas', options: [['1','1 mioma'],['2','2 miomas'],['3','3 miomas'],['4','4 miomas'],['5','5 miomas'],['6','6 miomas'],['7','7 miomas'],['8','8 miomas'],['9','9 miomas']], show: ['fibroids']
+                }, {
                     id: 'myoma',
-                    label: 'Mioma: localização e tamanho',
-                    type: 'text',
-                    placeholder: 'Ex.: intramural, 2,1 cm',
+                    label: 'Descrição complementar dos miomas',
+                    type: 'textarea',
+                    full: true,
+                    placeholder: 'Opcional; use para detalhes não cobertos pelos campos abaixo.',
                     show: ['fibroids']
-                }]
+                },
+                ...Array.from({length:9}, (_, idx) => {
+                    const n = idx + 1;
+                    const countValues = Array.from({length:9-idx}, (_, j) => String(n+j));
+                    const cond = {field:'myomaCount', values:countValues};
+                    return [
+                        {id:`myoma${n}Location`,label:`M${n} — parede / topografia`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['anterior','Anterior'],['posterior','Posterior'],['fundo','Fúndica'],['lateralDireita','Lateral direita'],['lateralEsquerda','Lateral esquerda'],['colo','Colo uterino'],['outra','Outra']],show:['fibroids'],showWhen:cond},
+                        {id:`myoma${n}Figo`,label:`M${n} — classificação FIGO`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['0','FIGO 0 — submucoso pediculado'],['1','FIGO 1 — submucoso predominante'],['2','FIGO 2 — intramural com componente submucoso'],['3','FIGO 3 — intramural tocando o endométrio'],['4','FIGO 4 — intramural'],['5','FIGO 5 — intramural com componente subseroso'],['6','FIGO 6 — subseroso predominante'],['7','FIGO 7 — subseroso pediculado'],['2-5','FIGO 2–5 — transmural']],show:['fibroids'],showWhen:cond},
+                        {id:`myoma${n}Long`,label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Longitudinal',show:['fibroids'],showWhen:cond},
+                        {id:`myoma${n}AP`,label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Anteroposterior',show:['fibroids'],showWhen:cond},
+                        {id:`myoma${n}Trans`,label:'Transversal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Transversal',show:['fibroids'],showWhen:cond},
+                        {id:`myoma${n}Volume`,label:`Volume M${n} calculado automaticamente (cm³)`,type:'number',default:'',step:'any',readonly:true,group:`Mioma M${n} — dimensões (cm)`,show:['fibroids'],showWhen:cond}
+                    ];
+                }).flat(),
+                {id:'isthmoceleLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Longitudinal',show:['isthmocele']},
+                {id:'isthmoceleAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Anteroposterior',show:['isthmocele']},
+                {id:'isthmoceleTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Transversal',show:['isthmocele']},
+                {id:'isthmoceleVolume',label:'Volume da istmocele calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Istmocele — dimensões (cm)',show:['isthmocele']},
+                {id:'residualMyometrium',label:'Miométrio residual (mm)',type:'number',default:'',step:'any',group:'Istmocele',show:['isthmocele']},
+                {id:'cervicalStumpLong',label:'Longitudinal do colo (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Longitudinal',show:['partialHysterectomy']},
+                {id:'cervicalStumpAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Anteroposterior',show:['partialHysterectomy']},
+                {id:'cervicalStumpTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Transversal',show:['partialHysterectomy']},
+                {id:'cervicalStumpVolume',label:'Volume do colo remanescente calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Colo uterino remanescente',show:['partialHysterectomy']},
+                {id:'uterusVolumeNote',label:'Observações uterinas adicionais',type:'textarea',default:'',full:true,group:'Achados complementares'}]
             },
             {
                 id: 'endometrium',
@@ -2152,7 +2246,7 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Sem alteração focal'], ['thick', 'Espessado'], ['polyp', 'Possível pólipo'], ['fluid', 'Conteúdo líquido na cavidade']]
+                    options: [['normal', 'Sem alteração focal'], ['filiform', 'Filiforme'], ['thick', 'Espessado'], ['thickHeterogeneous', 'Espessado e heterogêneo'], ['polyp', 'Possível pólipo'], ['fluid', 'Conteúdo líquido na cavidade'], ['noGestSac', 'Sem saco gestacional tópico'], ['gestationalSac', 'Saco gestacional intrauterino']]
                 }, {
                     id: 'thickness',
                     label: 'Espessura (mm)',
@@ -2163,7 +2257,7 @@
                     label: 'Descrição',
                     type: 'text',
                     placeholder: 'Opcional',
-                    show: ['thick', 'polyp', 'fluid']
+                    show: ['thick', 'thickHeterogeneous', 'polyp', 'fluid', 'noGestSac', 'gestationalSac']
                 }]
             },
             {
@@ -2174,7 +2268,7 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial']]
+                    options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos / hemorrágico'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial'], ['enlarged', 'Volume aumentado'], ['reduced', 'Volume reduzido'], ['endometrioma', 'Endometrioma'], ['dermoid', 'Lesão sugestiva de dermoide'], ['corpusLuteum', 'Corpo lúteo'], ['paraovarianCyst', 'Cisto paraovariano adjacente'], ['abscess', 'Coleções / abscesso tubo-ovariano'], ['medialized', 'Medializado (kissing ovaries)'], ['surgicalAbsence', 'Não visualizado (retirada cirúrgica)']]
                 }, {
                     id: 'sizeLong', label:'Longitudinal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryRDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Longitudinal'
                 }, {
@@ -2187,8 +2281,20 @@
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
                     type: 'number',
-                    placeholder: 'Medida',
-                    show: ['cyst', 'hemorrhagic', 'mass']
+                    placeholder: 'Maior eixo (cm)',
+                    show: ['cyst', 'hemorrhagic', 'mass', 'endometrioma', 'dermoid', 'corpusLuteum', 'paraovarianCyst', 'abscess']
+                }, {
+                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Dimensões da lesão (cm)',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'note',label:'Descrição complementar / topografia',type:'textarea',default:'',full:true,group:'Caracterização da lesão',show:['cyst','hemorrhagic','mass','pcos','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess','medialized','enlarged','reduced']
                 }]
             },
             {
@@ -2199,7 +2305,7 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial']]
+                    options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos / hemorrágico'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial'], ['enlarged', 'Volume aumentado'], ['reduced', 'Volume reduzido'], ['endometrioma', 'Endometrioma'], ['dermoid', 'Lesão sugestiva de dermoide'], ['corpusLuteum', 'Corpo lúteo'], ['paraovarianCyst', 'Cisto paraovariano adjacente'], ['abscess', 'Coleções / abscesso tubo-ovariano'], ['medialized', 'Medializado (kissing ovaries)'], ['surgicalAbsence', 'Não visualizado (retirada cirúrgica)']]
                 }, {
                     id: 'sizeLong', label:'Longitudinal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryLDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Longitudinal'
                 }, {
@@ -2212,8 +2318,20 @@
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
                     type: 'number',
-                    placeholder: 'Medida',
-                    show: ['cyst', 'hemorrhagic', 'mass']
+                    placeholder: 'Maior eixo (cm)',
+                    show: ['cyst', 'hemorrhagic', 'mass', 'endometrioma', 'dermoid', 'corpusLuteum', 'paraovarianCyst', 'abscess']
+                }, {
+                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Dimensões da lesão (cm)',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                }, {
+                    id:'note',label:'Descrição complementar / topografia',type:'textarea',default:'',full:true,group:'Caracterização da lesão',show:['cyst','hemorrhagic','mass','pcos','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess','medialized','enlarged','reduced']
                 }]
             },
             {
@@ -2224,8 +2342,48 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Sem líquido livre'], ['small', 'Pequena quantidade de líquido livre'], ['moderate', 'Quantidade moderada de líquido livre']]
+                    options: [['normal', 'Sem líquido livre / coleções'], ['small', 'Pequena quantidade de líquido livre'], ['moderate', 'Quantidade moderada de líquido livre'], ['large', 'Grande quantidade de líquido livre'], ['collections', 'Coleções pélvicas complexas']]
                 }]
+            },
+            {
+                id:'pelvicExtra', title:'Achados adicionais, DIU, Doppler, gestação e cervicometria', normal:'', fields:[
+                    {id:'kissingOvaries',label:'Ovários medializados (kissing ovaries)',type:'checkbox',default:false,group:'Configuração anexial'},
+                    {id:'adnexectomySide',label:'Anexectomia unilateral',type:'select',default:'none',group:'Antecedentes cirúrgicos',options:[['none','Não selecionada'],['toSpecify','Sim — lateralidade a confirmar'],['right','Direita'],['left','Esquerda']]},
+                    {id:'possibleCystRupture',label:'Líquido livre podendo corresponder à rotura de cisto hemorrágico',type:'checkbox',default:false,group:'Achados adicionais'},
+                    {id:'iudStatus',label:'Dispositivo intrauterino (DIU)',type:'select',default:'none',group:'DIU',options:[['none','Não descrito'],['normal','Normoposicionado'],['suboptimal','Posição subótima']]},
+                    {id:'iudDistance',label:'Distância da extremidade superior do DIU ao fundo uterino (cm)',type:'number',default:'',step:'any',showWhen:{field:'iudStatus',values:['suboptimal']},group:'DIU'},
+                    {id:'bartholinEnabled',label:'Incluir cisto de Bartholin',type:'checkbox',default:false,group:'Cistos vaginais'},
+                    {id:'bartholinSide',label:'Lateralidade',type:'select',default:'left',options:[['left','Esquerda'],['right','Direita'],['bilateral','Bilateral']],showWhen:{field:'bartholinEnabled',values:[true]},group:'Cisto de Bartholin'},
+                    {id:'bartholinSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'bartholinEnabled',values:[true]},group:'Cisto de Bartholin'},
+                    {id:'gartnerEnabled',label:'Incluir cisto de Gartner',type:'checkbox',default:false,group:'Cistos vaginais'},
+                    {id:'gartnerSide',label:'Lateralidade / parede vaginal',type:'select',default:'anteriorLateral',options:[['anteriorLateral','Parede anterolateral'],['right','Direita'],['left','Esquerda']],showWhen:{field:'gartnerEnabled',values:[true]},group:'Cisto de Gartner'},
+                    {id:'gartnerSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'gartnerEnabled',values:[true]},group:'Cisto de Gartner'},
+                    {id:'pelvicDoppler',label:'Estudo Doppler',type:'select',default:'notPerformed',group:'Doppler',options:[['notPerformed','Não realizado'],['normal','Sem vascularização anômala'],['abnormal','Alteração vascular a descrever']]},
+                    {id:'pelvicDopplerNote',label:'Descrição Doppler',type:'textarea',default:'',full:true,showWhen:{field:'pelvicDoppler',values:['abnormal']},group:'Doppler'},
+                    {id:'tuboOvarianAbscessEnabled',label:'Achados de abscesso tubo-ovariano',type:'checkbox',default:false,group:'Coleções pélvicas'},
+                    {id:'tuboOvarianAbscessSide',label:'Lateralidade',type:'select',default:'right',options:[['right','Direita'],['left','Esquerda'],['bilateral','Bilateral']],showWhen:{field:'tuboOvarianAbscessEnabled',values:[true]},group:'Coleções pélvicas'},
+                    {id:'pelvicCollectionsEnabled',label:'Coleções pélvicas adicionais / parcialmente visualizadas',type:'checkbox',default:false,group:'Coleções pélvicas'},
+                    {id:'pelvicCollectionsNote',label:'Descrição das coleções',type:'textarea',default:'',full:true,showWhen:{field:'pelvicCollectionsEnabled',values:[true]},group:'Coleções pélvicas'},
+                    {id:'ectopicState',label:'Avaliação de gestação ectópica',type:'select',default:'none',group:'Avaliação gestacional',options:[['none','Não selecionada'],['suspectedRight','Massa anexial direita suspeita'],['suspectedLeft','Massa anexial esquerda suspeita'],['suspectedUnspecified','Achado anexial suspeito — lateralidade a confirmar'],['confirmedRight','Gestação ectópica à direita'],['confirmedLeft','Gestação ectópica à esquerda']]},
+                    {id:'ectopicMeasure1',label:'Longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'tvEctopicDims',inlineGroupLabel:'Dimensões da formação anexial (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'ectopicState',values:['suspectedRight','suspectedLeft','suspectedUnspecified','confirmedRight','confirmedLeft']},group:'Avaliação gestacional'},
+                    {id:'ectopicMeasure2',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'tvEctopicDims',inlineGroupLabel:'Dimensões da formação anexial (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'ectopicState',values:['suspectedRight','suspectedLeft','suspectedUnspecified','confirmedRight','confirmedLeft']},group:'Avaliação gestacional'},
+                    {id:'ectopicMeasure3',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'tvEctopicDims',inlineGroupLabel:'Dimensões da formação anexial (cm)',inlinePartLabel:'Transversal',showWhen:{field:'ectopicState',values:['suspectedRight','suspectedLeft','suspectedUnspecified','confirmedRight','confirmedLeft']},group:'Avaliação gestacional'},
+                    {id:'ectopicVolume',label:'Volume da formação anexial calculado (cm³)',type:'number',default:'',step:'any',readonly:true,showWhen:{field:'ectopicState',values:['suspectedRight','suspectedLeft','suspectedUnspecified','confirmedRight','confirmedLeft']},group:'Avaliação gestacional'},
+                    {id:'ectopicNote',label:'Descrição complementar da formação anexial',type:'textarea',default:'',full:true,showWhen:{field:'ectopicState',values:['suspectedRight','suspectedLeft','suspectedUnspecified','confirmedRight','confirmedLeft']},group:'Avaliação gestacional'},
+                    {id:'pregnancyStatus',label:'Situação gestacional',type:'select',default:'none',group:'Avaliação gestacional',options:[['none','Não especificada'],['noSac','Não se visualiza saco gestacional tópico'],['intrauterineNoHeartbeat','Saco gestacional intrauterino com embrião, sem atividade cardíaca visível'],['embryonicDemise','Achados compatíveis com óbito embrionário']]},
+                    {id:'gestationalAgeWeeks',label:'Idade gestacional — semanas completas',type:'number',default:'',step:'1',showWhen:{field:'pregnancyStatus',values:['intrauterineNoHeartbeat','embryonicDemise']},group:'Dados gestacionais'},
+                    {id:'gestationalAgeDays',label:'Dias adicionais',type:'number',default:'',step:'1',showWhen:{field:'pregnancyStatus',values:['intrauterineNoHeartbeat','embryonicDemise']},group:'Dados gestacionais'},
+                    {id:'embryoCcn',label:'CCN / comprimento crânio-nádegas (mm)',type:'number',default:'',step:'any',showWhen:{field:'pregnancyStatus',values:['intrauterineNoHeartbeat','embryonicDemise']},group:'Dados gestacionais'},
+                    {id:'yolkSacStatus',label:'Vesícula vitelínica',type:'select',default:'notSpecified',showWhen:{field:'pregnancyStatus',values:['intrauterineNoHeartbeat','embryonicDemise']},group:'Dados gestacionais',options:[['notSpecified','Não especificado'],['normal','Morfologia habitual'],['altered','Morfologia alterada / aumentada'],['notSeen','Não visualizada']]},
+                    {id:'gestationalNote',label:'Descrição gestacional adicional',type:'textarea',default:'',full:true,showWhen:{field:'pregnancyStatus',values:['noSac','intrauterineNoHeartbeat','embryonicDemise']},group:'Dados gestacionais'},
+                    {id:'cervicometryState',label:'Cervicometria',type:'select',default:'notPerformed',group:'Cervicometria',options:[['notPerformed','Não realizada'],['normal','Padrão de baixo risco'],['altered','Achados de alto risco']]},
+                    {id:'cervicalLength',label:'Comprimento do colo uterino (cm)',type:'number',default:'',step:'any',showWhen:{field:'cervicometryState',values:['normal','altered']},group:'Cervicometria'},
+                    {id:'internalOs',label:'Orifício interno',type:'select',default:'closed',showWhen:{field:'cervicometryState',values:['normal','altered']},group:'Cervicometria',options:[['closed','Fechado'],['open','Aberto']]},
+                    {id:'cervicalFunneling',label:'Afunilamento',type:'select',default:'absent',showWhen:{field:'cervicometryState',values:['normal','altered']},group:'Cervicometria',options:[['absent','Ausente'],['present','Presente']]},
+                    {id:'endocervicalGlandularEcho',label:'Eco glandular endocervical',type:'select',default:'present',showWhen:{field:'cervicometryState',values:['normal','altered']},group:'Cervicometria',options:[['present','Presente'],['absent','Ausente']]},
+                    {id:'amnioticSludge',label:'Sludge no líquido amniótico',type:'select',default:'absent',showWhen:{field:'cervicometryState',values:['normal','altered']},group:'Cervicometria',options:[['absent','Ausente'],['present','Presente']]},
+                    {id:'additionalNote',label:'Outros achados / observações',type:'textarea',default:'',full:true,group:'Outros achados'}
+                ]
             }
             ]
         },
@@ -7552,6 +7710,7 @@
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
         $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
         $('#prostateQuickTemplateField').classList.toggle('hidden', current !== 'prostate');
+        $('#pelvicQuickTemplateField').classList.toggle('hidden', current !== 'pelvic');
         $('#pelvicAbdominalQuickTemplateField').classList.toggle('hidden', current !== 'pelvicAbdominal');
         $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
         $('#wallQuickTemplateField').classList.toggle('hidden', current !== 'wall');
@@ -7673,8 +7832,15 @@
         };
         update('pelvicAbdominal','ovaryR',['long','ap','trans'],'volume',0.523);
         update('pelvicAbdominal','ovaryL',['long','ap','trans'],'volume',0.523);
+        update('pelvic','uterus',['long','ap','trans'],'volume',0.523);
         update('pelvic','ovaryR',['sizeLong','sizeAP','sizeTrans'],'volume',0.523);
         update('pelvic','ovaryL',['sizeLong','sizeAP','sizeTrans'],'volume',0.523);
+        update('pelvic','ovaryR',['lesionLong','lesionAP','lesionTrans'],'lesionVolume',0.523);
+        update('pelvic','ovaryL',['lesionLong','lesionAP','lesionTrans'],'lesionVolume',0.523);
+        update('pelvic','pelvicExtra',['ectopicMeasure1','ectopicMeasure2','ectopicMeasure3'],'ectopicVolume',0.523);
+        for (let i=1;i<=9;i++) update('pelvic','uterus',[`myoma${i}Long`,`myoma${i}AP`,`myoma${i}Trans`],`myoma${i}Volume`,0.523);
+        update('pelvic','uterus',['isthmoceleLong','isthmoceleAP','isthmoceleTrans'],'isthmoceleVolume',0.523);
+        update('pelvic','uterus',['cervicalStumpLong','cervicalStumpAP','cervicalStumpTrans'],'cervicalStumpVolume',0.523);
         const prostateVolume=update('prostate','prostate',['ap','trans','long'],'volume',0.52);
         const pstate=values.prostate?.prostate;
         if (pstate) {
@@ -9117,39 +9283,160 @@
                 return line.replace(/[.\s]+$/,'') + '.';
             }
             if (o.id === 'culdesac') {
-                const map = {none:'Cavidade pélvica sem líquido livre significativo.',small:'Pequena quantidade de líquido livre na cavidade pélvica.',moderate:'Quantidade moderada de líquido livre na cavidade pélvica.',large:'Grande quantidade de líquido livre na cavidade pélvica.'};
+                const map = {none:'Cavidade pélvica sem líquido livre significativo.',normal:'Cavidade pélvica sem líquido livre significativo.',small:'Pequena quantidade de líquido livre na cavidade pélvica.',moderate:'Quantidade moderada de líquido livre na cavidade pélvica.',large:'Grande quantidade de líquido livre na cavidade pélvica.'};
                 return map[state.state] || o.normal;
             }
             if (o.id === 'pelvicMeta') return '';
         }
         if (current === 'pelvic') {
             if (o.id === 'uterus') {
-                let base = s === 'normal' ? 'Útero de contornos preservados, com miométrio homogêneo.' : s === 'fibroids' ? 'Útero com nódulos miometriais compatíveis com miomas.' : s === 'adenomyosis' ? 'Miométrio com heterogeneidade difusa, podendo corresponder a adenomiose.' : s === 'retro' ? 'Útero em retroversoflexão, com contornos preservados.' : 'Útero aumentado de volume.';
-                const d = [];
-                if (v('long'))
-                    d.push(v('long'));
-                if (v('ap'))
-                    d.push(v('ap'));
-                if (v('trans'))
-                    d.push(v('trans'));
-                return appendDetail(base, [`Posição: ${opt(o.id, 'position', {'avf': 'anteversoflexão','rvf': 'retroversoflexão','other': 'outra'})}`, d.length === 3 ? 'Dimensões: ' + d.join(' × ') + ' cm' : d.length ? 'Medidas parciais: ' + d.join(' × ') + ' cm' : '', v('myoma') ? 'Mioma: ' + v('myoma') : ''])
+                const fmt = x => String(x ?? '').replace(/\.(?=\d)/g, ',');
+                const map = {
+                    normal:'Útero de contornos preservados, com miométrio homogêneo.',
+                    fibroids:'Útero com nódulos miometriais compatíveis com miomas.',
+                    adenomyosis:'Miométrio com heterogeneidade difusa e achados que podem corresponder a adenomiose.',
+                    myometriumHeterogeneous:'Miométrio difusamente heterogêneo, sem sinais de lesão expansiva.',
+                    retro:'Útero em retroversoflexão, com contornos preservados.',
+                    enlarged:'Útero aumentado de volume.',
+                    mullerianVariant:'Útero com aspecto sugestivo de variante mülleriana.',
+                    hysterectomy:'Útero ausente (relato de histerectomia total).',
+                    partialHysterectomy:'Corpo e fundo uterinos não visualizados (relato de histerectomia parcial).',
+                    isthmocele:'Istmocele na parede anterior do segmento uterino inferior.'
+                };
+                let base = map[s] || 'Útero com alteração a caracterizar.';
+                const d = [v('long'),v('ap'),v('trans')].map(x=>String(x||'').trim()).filter(Boolean).map(fmt);
+                if (s === 'hysterectomy') return base;
+                if (s === 'partialHysterectomy') {
+                    const stump=[v('cervicalStumpLong'),v('cervicalStumpAP'),v('cervicalStumpTrans')].filter(Boolean).map(fmt);
+                    if (stump.length===3) base += ' Colo uterino medindo ' + stump.join(' × ') + ' cm.';
+                    if (stump.length && stump.length<3) base += ' Medidas parciais do colo uterino: ' + stump.join(' × ') + ' cm.';
+                    if (v('cervicalStumpVolume')) base += ' Volume estimado do colo uterino em ' + fmt(v('cervicalStumpVolume')) + ' cm³.';
+                    return base;
+                }
+                if (s === 'isthmocele') {
+                    const pos = opt(o.id, 'position', {'avf': 'anteversoflexão','rvf': 'retroversoflexão','other': 'outra'});
+                    if (pos) base += ' Útero em ' + pos + '.';
+                    if (d.length === 3) base += ' Dimensões uterinas: ' + d.join(' × ') + ' cm.';
+                    else if (d.length) base += ' Medidas uterinas parciais: ' + d.join(' × ') + ' cm.';
+                    if (v('volume')) base += ' Volume uterino estimado em ' + fmt(v('volume')) + ' cm³.';
+                    const dims=[v('isthmoceleLong'),v('isthmoceleAP'),v('isthmoceleTrans')].filter(Boolean).map(fmt);
+                    if (dims.length) base += ' Istmocele medindo ' + dims.join(' × ') + ' cm.';
+                    if (v('isthmoceleVolume')) base += ' Volume estimado da istmocele em ' + fmt(v('isthmoceleVolume')) + ' cm³.';
+                    if (v('residualMyometrium')) base += ' Miométrio residual estimado em ' + fmt(v('residualMyometrium')) + ' mm.';
+                } else {
+                    const pos = opt(o.id, 'position', {'avf': 'anteversoflexão','rvf': 'retroversoflexão','other': 'outra'});
+                    if (pos) base += ' Posição: ' + pos + '.';
+                    if (d.length === 3) base += ' Dimensões: ' + d.join(' × ') + ' cm.';
+                    else if (d.length) base += ' Medidas parciais: ' + d.join(' × ') + ' cm.';
+                    if (v('volume')) base += ' Volume estimado em ' + fmt(v('volume')) + ' cm³.';
+                }
+                if (s === 'fibroids') {
+                    const myomaLines=[];
+                    for (let i=1;i<=9;i++) {
+                        const fmt = x => String(x ?? '').replace(/\.(?=\d)/g, ',');
+                        const loc=v(`myoma${i}Location`), figo=v(`myoma${i}Figo`), dims=[v(`myoma${i}Long`),v(`myoma${i}AP`),v(`myoma${i}Trans`)].filter(Boolean).map(fmt), vol=fmt(v(`myoma${i}Volume`));
+                        if (!loc && !figo && !dims.length && !vol) continue;
+                        let line=`M${i}`;
+                        const locationMap={anterior:'parede anterior',posterior:'parede posterior',fundo:'parede fúndica',lateralDireita:'parede lateral direita',lateralEsquerda:'parede lateral esquerda',colo:'colo uterino',outra:'topografia a especificar'};
+                        if (locationMap[loc]) line += ' — ' + locationMap[loc];
+                        const figoMap={'0':'FIGO 0','1':'FIGO 1','2':'FIGO 2','3':'FIGO 3','4':'FIGO 4','5':'FIGO 5','6':'FIGO 6','7':'FIGO 7','2-5':'FIGO 2–5'};
+                        if (figoMap[figo]) line += ', ' + figoMap[figo];
+                        if (dims.length===3) line += ', medindo ' + dims.join(' × ') + ' cm';
+                        else if (dims.length) line += ', com medidas parciais de ' + dims.join(' × ') + ' cm';
+                        if (vol) line += ' (volume de ' + vol + ' cm³)';
+                        myomaLines.push(line + '.');
+                    }
+                    if (myomaLines.length) base += ' ' + myomaLines.join(' ');
+                }
+                return appendDetail(base, [v('myometriumNote'),v('variantNote'),v('myoma'),v('uterusVolumeNote')]);
             }
             if (o.id === 'endometrium') {
-                let base = s === 'normal' ? 'Endométrio de aspecto habitual.' : s === 'thick' ? 'Endométrio espessado.' : s === 'polyp' ? 'Imagem focal endometrial, podendo corresponder a pólipo.' : 'Conteúdo líquido na cavidade endometrial.';
-                return appendDetail(base, [v('thickness') ? 'Espessura endometrial de ' + v('thickness') + ' mm' : '', v('note')])
+                if (['hysterectomy','partialHysterectomy'].includes(values.pelvic?.uterus?.state)) return '';
+                const base = ({
+                    normal:'Endométrio de aspecto habitual.', filiform:'Endométrio filiforme.', thick:'Endométrio espessado.',
+                    thickHeterogeneous:'Endométrio espessado e heterogêneo.', polyp:'Imagem focal endometrial, podendo corresponder a pólipo.',
+                    fluid:'Conteúdo líquido na cavidade endometrial.', noGestSac:'Não se visualiza saco gestacional tópico.', gestationalSac:'Saco gestacional intrauterino visualizado.'
+                })[s] || 'Endométrio de aspecto habitual.';
+                return appendDetail(base, [v('thickness') ? 'Espessura endometrial de ' + v('thickness') + ' mm' : '', v('note')]);
             }
             if (o.id === 'ovaryR' || o.id === 'ovaryL') {
+                const fmt = x => String(x ?? '').replace(/\.(?=\d)/g, ',');
                 const side = o.id === 'ovaryR' ? 'direito' : 'esquerdo';
-                if (s === 'notseen')
-                    return `Ovário ${side} não visualizado.`;
-                let base = s === 'normal' ? `Ovário ${side} de morfologia habitual.` : s === 'cyst' ? `Ovário ${side} com cisto de aspecto simples.` : s === 'hemorrhagic' ? `Ovário ${side} com cisto contendo ecos internos, podendo corresponder a cisto hemorrágico.` : s === 'pcos' ? `Ovário ${side} com morfologia policística.` : `Lesão anexial à ${side === 'direito' ? 'direita' : 'esquerda'}, a caracterizar.`;
-                const dims=[v('sizeLong'),v('sizeAP'),v('sizeTrans')].filter(Boolean);
-                return appendDetail(base, [dims.length ? 'Dimensões ovarianas: ' + dims.join(' × ') + ' cm' : '', v('volume') ? 'Volume ovariano estimado em ' + v('volume') + ' cm³' : '', v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : ''])
+                const sideCode = o.id === 'ovaryR' ? 'right' : 'left';
+                const adnexectomySide = values.pelvic?.pelvicExtra?.adnexectomySide || 'none';
+                if (adnexectomySide === 'toSpecify') return '';
+                if (adnexectomySide === sideCode) return `Ovário ${side} não visualizado (relato de retirada cirúrgica).`;
+                if (s === 'notseen') return `Ovário ${side} não visualizado.`;
+                if (s === 'surgicalAbsence') return `Ovário ${side} não visualizado (relato de retirada cirúrgica).`;
+                const base = ({
+                    normal:`Ovário ${side} de morfologia habitual.`, cyst:`Ovário ${side} com cisto de aspecto simples.`,
+                    hemorrhagic:`Ovário ${side} com imagem cística exibindo ecos internos de aspecto rendilhado, podendo corresponder a cisto hemorrágico.`,
+                    pcos:`Ovário ${side} com morfologia policística.`, mass:`Lesão anexial à ${side === 'direito' ? 'direita' : 'esquerda'}, a caracterizar.`,
+                    enlarged:`Ovário ${side} com volume aumentado.`, reduced:`Ovário ${side} com volume reduzido.`, endometrioma:`Cisto com aspecto em “chocolate” no ovário ${side}, compatível com endometrioma.`,
+                    dermoid:`Formação expansiva no ovário ${side}, tendo como diferencial principal cisto dermoide.`, corpusLuteum:`Corpo lúteo no ovário ${side}.`,
+                    paraovarianCyst:`Cisto paraovariano na região anexial ${side === 'direito' ? 'direita' : 'esquerda'}.`,
+                    abscess:`Ovário ${side} aumentado e heterogêneo, exibindo coleções em permeio ao parênquima, no contexto de possível abscesso tubo-ovariano.`,
+                    medialized:`Ovário ${side} medializado (“kissing ovaries”).`
+                })[s] || `Ovário ${side} com achados a caracterizar.`;
+                const dims=[v('sizeLong'),v('sizeAP'),v('sizeTrans')].filter(Boolean).map(fmt);
+                const lesionDims=[v('lesionLong'),v('lesionAP'),v('lesionTrans')].filter(Boolean).map(fmt);
+                const details=[dims.length ? 'Dimensões ovarianas: ' + dims.join(' × ') + ' cm' : '', v('volume') ? 'Volume ovariano estimado em ' + fmt(v('volume')) + ' cm³' : ''];
+                if (lesionDims.length===3) details.push('Lesão medindo ' + lesionDims.join(' × ') + ' cm');
+                else if (lesionDims.length) details.push('Medidas parciais da lesão: ' + lesionDims.join(' × ') + ' cm');
+                else if (v('lesionSize')) details.push('Maior eixo da lesão de ' + fmt(v('lesionSize')) + ' cm');
+                if (v('lesionVolume')) details.push('Volume da lesão estimado em ' + fmt(v('lesionVolume')) + ' cm³');
+                if (v('orads')) details.push('O-RADS ' + v('orads'));
+                if (v('note')) details.push(v('note'));
+                return appendDetail(base, details);
             }
             if (o.id === 'culdesac') {
-                if (s === 'normal')
-                    return o.normal;
-                return `Presença de ${s === 'small' ? 'pequena' : 'moderada'} quantidade de líquido livre no fundo de saco posterior.`
+                const map={normal:'Cavidade pélvica sem líquido livre significativo.',small:'Pequena quantidade de líquido livre no fundo de saco posterior.',moderate:'Quantidade moderada de líquido livre no fundo de saco posterior.',large:'Grande quantidade de líquido livre na cavidade pélvica.',collections:'Coleções pélvicas de morfologia complexa, conforme descrito.'};
+                return map[s] || o.normal;
+            }
+            if (o.id === 'pelvicExtra') {
+                const lines=[];
+                const side={right:'à direita',left:'à esquerda',bilateral:'bilateralmente'};
+                if (v('kissingOvaries')) lines.push('Ovários medializados (“kissing ovaries”).');
+                if (v('iudStatus')==='normal') lines.push('Dispositivo intrauterino (DIU) normoposicionado.');
+                if (v('iudStatus')==='suboptimal') lines.push('Dispositivo intrauterino (DIU) em posição subótima, com a extremidade inferior margeando o orifício interno do colo uterino' + (v('iudDistance') ? ' e extremidade superior distando ' + v('iudDistance') + ' cm do fundo da cavidade uterina' : '') + '.');
+                if (v('adnexectomySide')==='right' || v('adnexectomySide')==='left') lines.push('Status pós-anexectomia unilateral ' + side[v('adnexectomySide')] + '.');
+                if (v('adnexectomySide')==='toSpecify') lines.push('Status pós-anexectomia unilateral; lateralidade a confirmar.');
+                if (v('bartholinEnabled')) lines.push('Imagem cística simples junto ao intróito vaginal ' + (side[v('bartholinSide')] || 'à esquerda') + ', compatível com cisto de Bartholin' + (v('bartholinSize') ? ', medindo ' + v('bartholinSize') + ' cm' : '') + '.');
+                if (v('gartnerEnabled')) lines.push('Imagem cística simples junto à parede anterolateral da vagina, compatível com cisto de Gartner' + (v('gartnerSize') ? ', medindo ' + v('gartnerSize') + ' cm' : '') + '.');
+                if (v('pelvicDoppler')==='normal') lines.push('Ao estudo Doppler, não foram detectadas áreas de fluxo anômalo no útero, regiões anexiais ou ovários.');
+                if (v('pelvicDoppler')==='abnormal') lines.push('Ao estudo Doppler: ' + String(v('pelvicDopplerNote')||'alteração vascular a caracterizar').trim().replace(/[.\s]+$/,'') + '.');
+                if (v('tuboOvarianAbscessEnabled') && ![values.pelvic?.ovaryR?.state,values.pelvic?.ovaryL?.state].includes('abscess')) lines.push('Achados compatíveis com abscesso tubo-ovariano ' + (side[v('tuboOvarianAbscessSide')] || 'à direita') + '.');
+                if (v('pelvicCollectionsEnabled')) lines.push('Coleções pélvicas adicionais: ' + String(v('pelvicCollectionsNote')||'parcialmente visualizadas, de caracterização limitada').trim().replace(/[.\s]+$/,'') + '.');
+                const ectopicMap={suspectedRight:'Massa na região anexial direita, dissociada do ovário, suspeita para gestação ectópica.',suspectedLeft:'Massa na região anexial esquerda, dissociada do ovário, suspeita para gestação ectópica.',suspectedUnspecified:'Achado anexial suspeito, a correlacionar com hipótese de gestação ectópica; confirmar lateralidade e características.',confirmedRight:'Massa na região anexial direita, dissociada do ovário, compatível com gestação ectópica.',confirmedLeft:'Massa na região anexial esquerda, dissociada do ovário, compatível com gestação ectópica.'};
+                if (ectopicMap[v('ectopicState')]) {
+                    let line=ectopicMap[v('ectopicState')];
+                    const dims=[v('ectopicMeasure1'),v('ectopicMeasure2'),v('ectopicMeasure3')].filter(Boolean);
+                    if(dims.length===3) line += ' Formação medindo ' + dims.join(' × ') + ' cm.';
+                    else if(dims.length) line += ' Medidas parciais: ' + dims.join(' × ') + ' cm.';
+                    if(v('ectopicVolume')) line += ' Volume estimado em ' + v('ectopicVolume') + ' cm³.';
+                    if(v('ectopicNote')) line += ' ' + v('ectopicNote').trim().replace(/[.\s]+$/,'') + '.';
+                    lines.push(line);
+                }
+                const pregMap={noSac:'Não se visualiza saco gestacional tópico.',intrauterineNoHeartbeat:'Saco gestacional intrauterino com embrião, sem atividade cardíaca visível durante o exame.',embryonicDemise:'Achados ecográficos compatíveis com óbito embrionário.'};
+                if(pregMap[v('pregnancyStatus')]) {
+                    let line=pregMap[v('pregnancyStatus')];
+                    if(['intrauterineNoHeartbeat','embryonicDemise'].includes(v('pregnancyStatus')) && (v('gestationalAgeWeeks') || v('gestationalAgeDays'))) line += ' Idade gestacional: ' + (v('gestationalAgeWeeks')||'0') + ' semanas e ' + (v('gestationalAgeDays')||'0') + ' dias.';
+                    if(v('embryoCcn')) line += ' CCN de ' + v('embryoCcn') + ' mm.';
+                    const yolk={normal:'Vesícula vitelínica de morfologia habitual.',altered:'Vesícula vitelínica de morfologia alterada / aumentada.',notSeen:'Vesícula vitelínica não visualizada.'};
+                    if(yolk[v('yolkSacStatus')]) line += ' ' + yolk[v('yolkSacStatus')];
+                    if(v('gestationalNote')) line += ' ' + v('gestationalNote').trim().replace(/[.\s]+$/,'') + '.';
+                    lines.push(line);
+                }
+                if(v('cervicometryState')==='normal' || v('cervicometryState')==='altered') {
+                    lines.push('Colo uterino medindo ' + (v('cervicalLength') ? v('cervicalLength') + ' cm de comprimento' : 'comprimento não informado') + '.');
+                    lines.push('Orifício interno ' + (v('internalOs')==='open'?'aberto':'fechado') + '.');
+                    lines.push('Afunilamento ' + (v('cervicalFunneling')==='present'?'presente':'ausente') + '.');
+                    lines.push('Eco glandular endocervical ' + (v('endocervicalGlandularEcho')==='absent'?'ausente':'presente') + '.');
+                    lines.push('Sludge no líquido amniótico ' + (v('amnioticSludge')==='present'?'presente':'ausente') + '.');
+                }
+                if(v('possibleCystRupture')) { const side = values.pelvic?.ovaryR?.state==='hemorrhagic' ? ' no ovário direito' : values.pelvic?.ovaryL?.state==='hemorrhagic' ? ' no ovário esquerdo' : ''; lines.push('Não se pode afastar rotura de cisto hemorrágico' + side + ', no contexto clínico adequado.'); }
+                if(v('additionalNote')) lines.push(String(v('additionalNote')).trim());
+                return lines.join(' ');
             }
         }
         if (current === 'scrotum') {
@@ -9441,6 +9728,69 @@
         return lines.join('\n');
     }
 
+    function pelvicConclusion() {
+        const v=values.pelvic||{}, u=v.uterus||{}, e=v.endometrium||{}, r=v.ovaryR||{}, l=v.ovaryL||{}, f=v.culdesac||{}, x=v.pelvicExtra||{};
+        const lines=[];
+        if (u.state==='fibroids') lines.push('- Nódulo(s) miometrial(is) compatível(is) com leiomioma(s).');
+        if (u.state==='adenomyosis') lines.push('- Achados compatíveis com adenomiose difusa.');
+        if (u.state==='myometriumHeterogeneous') lines.push('- Miométrio difusamente heterogêneo, achado isoladamente inespecífico. À critério do assistente, avaliar correlação com RM de pelve para afastar adenomiose.');
+        if (u.state==='mullerianVariant') lines.push('- Achados que favorecem variante mülleriana. Considerar RM de pelve ou USGTV 3D para adequada caracterização, conforme contexto.');
+        if (u.state==='isthmocele') lines.push('- Istmocele.');
+        if (u.state==='hysterectomy') {
+            if (x.adnexectomySide==='right') lines.push('- Status pós-histerectomia total e anexectomia unilateral à direita.');
+            else if (x.adnexectomySide==='left') lines.push('- Status pós-histerectomia total e anexectomia unilateral à esquerda.');
+            else if (x.adnexectomySide!=='toSpecify') lines.push('- Status pós-histerectomia total.');
+        }
+        if (u.state==='partialHysterectomy') lines.push('- Status pós-histerectomia parcial.');
+        if (u.state==='enlarged') lines.push('- Aumento do volume uterino.');
+        if (e.state==='thick') lines.push('- Espessamento endometrial.');
+        if (e.state==='thickHeterogeneous') lines.push('- Endométrio espessado e heterogêneo, inespecífico. O diagnóstico diferencial inclui restos ovulares e coágulos; considerar correlação com estudo transvaginal com Doppler, conforme contexto clínico.');
+        if (e.state==='polyp') lines.push('- Imagem focal endometrial, podendo corresponder a pólipo.');
+        if (e.state==='fluid') lines.push('- Conteúdo líquido na cavidade endometrial.');
+        if (e.state==='noGestSac' || x.pregnancyStatus==='noSac') lines.push('- Ausência de saco gestacional tópico visível.');
+        if(x.adnexectomySide==='toSpecify') lines.push('- Status pós-histerectomia total e anexectomia unilateral; confirmar lateralidade da anexectomia.' );
+        const bilateralIncreasedVolumeNonspecific = r.state==='enlarged' && l.state==='enlarged' && String(r.note||'').toLowerCase().includes('sem lesões focais') && String(l.note||'').toLowerCase().includes('sem lesões focais');
+        const sideStates=[['direito',r],['esquerdo',l]];
+        for(const [side,ov] of sideStates){
+            const sideCode=side==='direito'?'right':'left';
+            if(x.adnexectomySide===sideCode){ continue; }
+            const map={cyst:`- Cisto simples no ovário ${side}, de provável natureza funcional.`,hemorrhagic:`- Cisto hemorrágico no ovário ${side}. A critério, controle ecográfico em dois ciclos ou 60 dias.`,pcos:`- Ovário ${side} com morfologia ecográfica policística. Correlacionar com dados clínicos e laboratoriais.`,enlarged:`- Aumento do volume do ovário ${side}.`,reduced:`- Redução do volume do ovário ${side}.`,endometrioma:`- Endometrioma no ovário ${side}.`,dermoid:`- Formação expansiva no ovário ${side}, tendo como diferencial principal cisto dermoide. Correlacionar com RM de pelve, conforme contexto.`,corpusLuteum:`- Corpo lúteo no ovário ${side}.`,paraovarianCyst:`- Cisto paraovariano à ${side==='direito'?'direita':'esquerda'}.`,abscess:`- Achados sugestivos de abscesso tubo-ovariano à ${side==='direito'?'direita':'esquerda'}.`,medialized:`- Ovário ${side} medializado (“kissing ovary”).`};
+            const expectedReducedVolume = ov.state==='reduced' && String(ov.note||'').toLowerCase().includes('habitual para a faixa etária');
+            if(map[ov.state] && !expectedReducedVolume && !(bilateralIncreasedVolumeNonspecific && ov.state==='enlarged')) {
+                let ovaryLine=map[ov.state];
+                if(ov.orads && ['endometrioma','cyst','hemorrhagic','dermoid','corpusLuteum','paraovarianCyst'].includes(ov.state)) ovaryLine=ovaryLine.replace(/\.$/,` (O-RADS ${ov.orads}).`);
+                lines.push(ovaryLine);
+            }
+            if(ov.state==='surgicalAbsence') lines.push(`- Ovário ${side} não visualizado (relato de retirada cirúrgica).`);
+            if(ov.state==='mass') lines.push(`- Lesão focal no ovário ${side}, a caracterizar.`);
+            if(String(ov.note||'').toLowerCase().includes('corpo lúteo')) lines.push(`- Corpo lúteo no ovário ${side} (O-RADS 1).`);
+            if(ov.state==='mass' && ov.orads) lines.push(`- Lesão focal no ovário ${side}, a caracterizar (O-RADS ${ov.orads}).`);
+            if(ov.state==='hemorrhagic' && f.state==='small') { /* possible rupture is described by fluid; avoid asserting rupture */ }
+        }
+        if (bilateralIncreasedVolumeNonspecific) lines.push('- Ovários com volume aumentado, sem lesões focais. Achado isoladamente inespecífico; considerar morfologia policística como diagnóstico diferencial e correlacionar com dados clínicos e laboratoriais.');
+        if (f.state==='small') lines.push('- Pequena quantidade de líquido livre na cavidade pélvica.');
+        if (f.state==='moderate') lines.push('- Quantidade moderada de líquido livre na cavidade pélvica.');
+        if (f.state==='large') lines.push('- Grande quantidade de líquido livre na cavidade pélvica.');
+        if (f.state==='collections' || x.pelvicCollectionsEnabled) lines.push('- Coleções pélvicas, conforme descritas.');
+        if (x.kissingOvaries) lines.push('- Ovários medializados (“kissing ovaries”).');
+        if (x.iudStatus==='normal') lines.push('- Dispositivo intrauterino (DIU) normoposicionado.');
+        if (x.iudStatus==='suboptimal') lines.push('- Dispositivo intrauterino (DIU) em posição subótima.');
+        if (x.bartholinEnabled) lines.push('- Cisto de Bartholin ' + ({left:'à esquerda',right:'à direita',bilateral:'bilateral'}[x.bartholinSide]||'') + '.');
+        if (x.gartnerEnabled) lines.push('- Cisto de Gartner.');
+        if (x.pelvicDoppler==='abnormal') lines.push('- Alteração vascular ao Doppler, conforme descrita.');
+        if (x.tuboOvarianAbscessEnabled && ![r.state,l.state].includes('abscess')) lines.push('- Achados compatíveis com abscesso tubo-ovariano ' + ({right:'à direita',left:'à esquerda',bilateral:'bilateral'}[x.tuboOvarianAbscessSide]||'') + '.');
+        const ectopicConclusion={suspectedRight:'- Massa anexial direita suspeita para gestação ectópica, no contexto clínico apresentado.',suspectedLeft:'- Massa anexial esquerda suspeita para gestação ectópica, no contexto clínico apresentado.',suspectedUnspecified:'- Achado anexial inespecífico, não sendo possível afastar gestação ectópica no contexto clínico apresentado.',confirmedRight:'- Achados compatíveis com gestação ectópica à direita.',confirmedLeft:'- Achados compatíveis com gestação ectópica à esquerda.'};
+        if(ectopicConclusion[x.ectopicState]) lines.push(ectopicConclusion[x.ectopicState]);
+        if(x.pregnancyStatus==='intrauterineNoHeartbeat') lines.push('- Gestação tópica com embrião, sem atividade cardíaca visível no presente estudo. Convém controle ecográfico e correlação clínica.');
+        if(x.pregnancyStatus==='embryonicDemise') lines.push('- Achados ecográficos compatíveis com óbito embrionário' + (x.gestationalAgeWeeks||x.gestationalAgeDays ? ` com idade gestacional de ${x.gestationalAgeWeeks||'0'} semanas e ${x.gestationalAgeDays||'0'} dias` : '') + '.');
+        if(x.possibleCystRupture) { const side = r.state==='hemorrhagic' ? ' à direita' : l.state==='hemorrhagic' ? ' à esquerda' : ''; lines.push('- Não se pode afastar rotura de cisto hemorrágico' + side + '.'); }
+        if(x.cervicometryState==='normal') lines.push('- Avaliação cervical de baixo risco para parto prematuro.');
+        if(x.cervicometryState==='altered') lines.push('- Avaliação cervical com achados de alto risco para parto prematuro.');
+        if(String(u.myometriumNote||'').trim() && u.state==='adenomyosis' && !lines.some(a=>a.includes('adenomiose'))) lines.push('- Alteração miometrial, conforme descrita.');
+        if(!lines.length) lines.push('- Exame sem alterações significativas.');
+        return lines.join('\n');
+    }
+
     function prostateConclusion() {
         const p=values.prostate?.prostate||{}, b=values.prostate?.bladder||{}, r=values.prostate?.residual||{}, sv=values.prostate?.seminalVesicles||{};
         const lines=[];
@@ -9464,6 +9814,7 @@
     }
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
+        if (current === 'pelvic') return pelvicConclusion();
         if (current === 'prostate') return prostateConclusion();
         if (current === 'mammary') return mammaryConclusion();
         if (current === 'pelvicAbdominal') return pelvicAbdominalConclusion();
@@ -9702,9 +10053,9 @@
             else if (current === 'pelvic') {
                 if (o.id === 'uterus')
                     line = ({
-                        fibroids: 'Miomatose uterina.',
-                        adenomyosis: 'Achados que podem corresponder a adenomiose.',
-                        enlarged: 'Aumento das dimensões uterinas.'
+                        fibroids: 'Miomatose uterina.', adenomyosis: 'Achados que podem corresponder a adenomiose.',
+                        myometriumHeterogeneous:'Miométrio difusamente heterogêneo.', enlarged: 'Aumento das dimensões uterinas.',
+                        mullerianVariant:'Variante mülleriana.', isthmocele:'Istmocele.', hysterectomy:'Status pós-histerectomia total.', partialHysterectomy:'Status pós-histerectomia parcial.'
                     })[s] || '';
                 else if (o.id === 'ovaryR' || o.id === 'ovaryL')
                     line = ({
@@ -10273,6 +10624,79 @@
         selectExam('pelvicAbdominal');
         reportTouched = false; renderOrgans(); generateReport(); saveDraft();
         showToast('Modelo pélvico aplicado. Confira perfil etário e complete medidas em branco.');
+    });
+
+    const pelvicQuickModels = {
+        tvNormal:{label:'transvaginal — normal',values:{uterus:{state:'normal',position:'avf'},endometrium:{state:'normal'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'normal'}}},
+        tvMyometriumHeterogeneous:{label:'miométrio difusamente heterogêneo',values:{uterus:{state:'myometriumHeterogeneous',position:'avf'}}},
+        tvNoGestSac:{label:'sem saco gestacional tópico visível',values:{endometrium:{state:'noGestSac'}}},
+        tvPCOSClassic:{label:'morfologia policística clássica',values:{ovaryR:{state:'pcos',note:'Múltiplos milimétricos cistos periféricos e proeminência estromal.'},ovaryL:{state:'pcos',note:'Múltiplos milimétricos cistos periféricos e proeminência estromal.'}}},
+        tvPCOSVolume:{label:'ovários aumentados de volume sem lesões focais',values:{ovaryR:{state:'enlarged',note:'Ecotextura preservada, sem lesões focais apreciáveis.'},ovaryL:{state:'enlarged',note:'Ecotextura preservada, sem lesões focais apreciáveis.'}}},
+        tvMenopause:{label:'padrão ovariano da menopausa',values:{ovaryR:{state:'reduced',note:'Volume reduzido, aspecto habitual para a faixa etária.'},ovaryL:{state:'reduced',note:'Volume reduzido, aspecto habitual para a faixa etária.'}}},
+        tvEndometriumThickHeterogeneous:{label:'endométrio espessado e heterogêneo',values:{endometrium:{state:'thickHeterogeneous',note:'Diagnóstico diferencial com restos ovulares e coágulos; Doppler pode auxiliar conforme contexto clínico.'}}},
+        tvDopplerNormal:{label:'Doppler pélvico normal',values:{pelvicExtra:{pelvicDoppler:'normal'}}},
+        tvMyoma:{label:'mioma uterino — um nódulo',values:{uterus:{state:'fibroids',position:'avf',myomaCount:'1'}}},
+        tvMyomas:{label:'miomas uterinos — múltiplos',values:{uterus:{state:'fibroids',position:'avf',myomaCount:'3'}}},
+        tvTuboOvarianAbscess:{label:'abscesso tubo-ovariano à direita',values:{ovaryR:{state:'abscess'},culdesac:{state:'normal'},pelvicExtra:{tuboOvarianAbscessEnabled:true,tuboOvarianAbscessSide:'right',pelvicCollectionsEnabled:true,pelvicCollectionsNote:'Coleções de morfologia complexa e difícil mensuração, parcialmente visualizadas.'}}},
+        tvHysterectomy:{label:'pós-histerectomia total',values:{uterus:{state:'hysterectomy'},ovaryR:{state:'normal'},ovaryL:{state:'normal'}}},
+        tvHysterectomyAdnexectomy:{label:'pós-histerectomia e anexectomia unilateral',values:{uterus:{state:'hysterectomy'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},pelvicExtra:{adnexectomySide:'toSpecify'}}},
+        tvPartialHysterectomy:{label:'pós-histerectomia parcial',values:{uterus:{state:'partialHysterectomy'}}},
+        tvReducedOvaries:{label:'ovários com volume reduzido',values:{ovaryR:{state:'reduced'},ovaryL:{state:'reduced'}}},
+        tvIstmocele:{label:'istmocele',values:{uterus:{state:'isthmocele',position:'avf'}}},
+        tvIUDNormal:{label:'DIU normoposicionado',values:{uterus:{state:'normal',position:'rvf'},pelvicExtra:{iudStatus:'normal'}}},
+        tvIUDSuboptimal:{label:'DIU em posição subótima',values:{uterus:{state:'normal',position:'rvf'},pelvicExtra:{iudStatus:'suboptimal'}}},
+        tvBartholin:{label:'cisto de Bartholin',values:{pelvicExtra:{bartholinEnabled:true,bartholinSide:'left'}}},
+        tvGartner:{label:'cisto de Gartner',values:{pelvicExtra:{gartnerEnabled:true,gartnerSide:'anteriorLateral'}}},
+        tvAdenomyosis:{label:'adenomiose',values:{uterus:{state:'adenomyosis',position:'avf',myometriumNote:'Achados incluem contorno endometrial parcialmente definido, estrias lineares miometriais, ilhas ecogênicas, assimetria das paredes e cistos subendometriais / miometriais.'}}},
+        tvCorpusLuteumLeft:{label:'corpo lúteo à esquerda',values:{ovaryL:{state:'corpusLuteum'}}},
+        tvCorpusLuteumRight:{label:'corpo lúteo à direita',values:{ovaryR:{state:'corpusLuteum'}}},
+        tvEndometriomaLeft:{label:'endometrioma à esquerda',values:{ovaryL:{state:'endometrioma',orads:'2'}}},
+        tvEndometriomaRight:{label:'endometrioma à direita',values:{ovaryR:{state:'endometrioma',orads:'2'}}},
+        tvKissingOvariesEndometriomas:{label:'ovários medializados + endometriomas bilaterais',values:{uterus:{state:'partialHysterectomy',position:'avf'},ovaryR:{state:'endometrioma',note:'Corpo lúteo concomitante no ovário direito (O-RADS 1).',orads:'2'},ovaryL:{state:'endometrioma',orads:'2'},pelvicExtra:{kissingOvaries:true}}},
+        tvDermoidRight:{label:'lesão sugestiva de dermoide à direita',values:{ovaryR:{state:'dermoid',orads:'2'}}},
+        tvDermoidLeft:{label:'lesão sugestiva de dermoide à esquerda',values:{ovaryL:{state:'dermoid',orads:'2'}}},
+        tvHemorrhagicRight:{label:'cisto hemorrágico à direita',values:{ovaryR:{state:'hemorrhagic',orads:'2'}}},
+        tvHemorrhagicLeft:{label:'cisto hemorrágico à esquerda',values:{ovaryL:{state:'hemorrhagic',orads:'2'}}},
+        tvHemorrhagicRupturedRight:{label:'cisto hemorrágico à direita com líquido livre / possível rotura',values:{ovaryR:{state:'hemorrhagic',orads:'2'},culdesac:{state:'small'},pelvicExtra:{possibleCystRupture:true}}},
+        tvHemorrhagicRupturedLeft:{label:'cisto hemorrágico à esquerda com líquido livre / possível rotura',values:{ovaryL:{state:'hemorrhagic',orads:'2'},culdesac:{state:'small'},pelvicExtra:{possibleCystRupture:true}}},
+        tvHemorrhagicPlusMyomas:{label:'cisto hemorrágico à esquerda e miomas uterinos',values:{ovaryL:{state:'hemorrhagic',orads:'2'},uterus:{state:'fibroids',position:'avf',myomaCount:'3'}}},
+        tvSimpleCystLeft:{label:'cisto simples no ovário esquerdo',values:{ovaryL:{state:'cyst',orads:'1'}}},
+        tvSimpleCystRight:{label:'cisto simples no ovário direito',values:{ovaryR:{state:'cyst',orads:'1'}}},
+        tvParaovarianRight:{label:'cisto paraovariano à direita',values:{ovaryR:{state:'paraovarianCyst',orads:'2'}}},
+        tvParaovarianLeft:{label:'cisto paraovariano à esquerda',values:{ovaryL:{state:'paraovarianCyst',orads:'2'}}},
+        tvMullerianVariant:{label:'variante mülleriana',values:{uterus:{state:'mullerianVariant',position:'avf',variantNote:'Aspecto indentado do fundo da cavidade uterina; considerar útero arqueado, septado ou bicorno e correlacionar com RM de pelve ou USGTV 3D.'}}},
+        tvEctopicRight:{label:'massa anexial direita — possível ectópica',values:{pelvicExtra:{ectopicState:'suspectedRight'}}},
+        tvEctopicLeft:{label:'massa anexial esquerda — possível ectópica',values:{pelvicExtra:{ectopicState:'suspectedLeft'}}},
+        tvEctopicUnspecified:{label:'avaliação de possível gestação ectópica',values:{pelvicExtra:{ectopicState:'suspectedUnspecified'}}},
+        tvAbortionNoSac:{label:'suspeita de abortamento — sem saco tópico',values:{uterus:{state:'enlarged',position:'avf'},endometrium:{state:'thickHeterogeneous'},pelvicExtra:{pregnancyStatus:'noSac'}}},
+        tvAbortionWithSac:{label:'saco gestacional e embrião sem atividade cardíaca visível',values:{pelvicExtra:{pregnancyStatus:'intrauterineNoHeartbeat',yolkSacStatus:'notSpecified'}}},
+        tvEmbryonicDemise:{label:'achados de óbito embrionário',values:{pelvicExtra:{pregnancyStatus:'embryonicDemise',yolkSacStatus:'altered'}}},
+        tvCervicometryNormal:{label:'cervicometria — baixo risco',values:{pelvicExtra:{cervicometryState:'normal',internalOs:'closed',cervicalFunneling:'absent',endocervicalGlandularEcho:'present',amnioticSludge:'absent'}}},
+        tvCervicometryAltered:{label:'cervicometria — achados de alto risco',values:{pelvicExtra:{cervicometryState:'altered',cervicalLength:'',internalOs:'open',cervicalFunneling:'present',endocervicalGlandularEcho:'absent',amnioticSludge:'present'}}}
+    };
+    $('#applyPelvicQuickTemplate').addEventListener('click', () => {
+        const id=$('#pelvicQuickTemplate').value;
+        const model=pelvicQuickModels[id];
+        if(!model){showToast('Selecione um modelo transvaginal.');return;}
+        const label=$('#pelvicQuickTemplate').selectedOptions[0]?.textContent||model.label;
+        if(!confirm(`Aplicar “${label}” e substituir os achados transvaginais atuais? Medidas não especificadas ficarão em branco.`)) return;
+        for(const organ of exams.pelvic.organs){
+            const state={};
+            for(const f of organ.fields){
+                if(f.type==='checkbox') state[f.id]=f.default!==undefined?!!f.default:false;
+                else if(f.type==='multiCheck') state[f.id]=Array.isArray(f.default)?[...f.default]:[];
+                else if(f.type==='select'||f.type==='radio') state[f.id]=f.default!==undefined?f.default:f.options?.[0]?.[0]||'';
+                else state[f.id]=f.default!==undefined?f.default:'';
+            }
+            Object.assign(state,(model.values||{})[organ.id]||{});
+            values.pelvic[organ.id]=state;
+        }
+        $('#pelvicQuickTemplate').value='';
+        const compare=document.querySelector('input[name="comparisonStatus"][value="none"]');
+        if(compare) compare.checked=true;
+        $('#comparisonDate').value=''; $('#comparisonText').value='';
+        selectExam('pelvic'); updateDerivedMeasurements(); renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo transvaginal aplicado. Confira medidas, lateralidade e detalhes clínicos antes de concluir.');
     });
 
     const mammaryQuickModels = {
