@@ -1412,6 +1412,24 @@
                         </div>
                         <small class="field-hint">O modelo reinicia apenas o lado correspondente. Revise e complete as medidas antes de finalizar.</small>
                     </div>
+                    <div class="field inguinal-side-field hidden" id="inguinalQuickTemplateField">
+                        <label for="inguinalQuickTemplate">Modelos rápidos de região inguinal</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="inguinalQuickTemplate">
+                                <option value="">Selecionar modelo...</option>
+                                <option value="inguinalNormal">Inguinal normal</option>
+                                <option value="inguinalMeshRight">Tela cirúrgica — direita</option>
+                                <option value="inguinalRingDilation">Dilatação do anel inguinal interno</option>
+                                <option value="inguinalProminentNodesLeft">Linfonodos numericamente proeminentes — esquerda</option>
+                                <option value="inguinalReactiveNodes">Linfonodos de aspecto reacional</option>
+                                <option value="inguinalCryptorchidismBilateral">Criptorquidia bilateral</option>
+                                <option value="inguinalIndirectHerniaLeftDoppler">Hérnia inguinal indireta com Doppler — esquerda</option>
+                                <option value="inguinalFatHerniaDynamic">Hérnia com conteúdo adiposo, parcialmente redutível</option>
+                            </select>
+                            <button class="btn" id="applyInguinalQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">Os modelos preenchem apenas os campos correspondentes. Confira lado, medidas e manobras antes de finalizar.</small>
+                    </div>
                     <div class="field inguinal-side-field">
                         <label for="inguinalSide">Lado examinado</label>
                         <select id="inguinalSide">
@@ -1668,7 +1686,7 @@
         kidneys: {
             title: 'Ultrassonografia de rins e vias urinárias',
             short: 'Rins e vias',
-            desc: 'Selecione o estado de cada rim e da bexiga; informe dimensões e resíduo pós-miccional quando aplicável.',
+            desc: 'Compatibiliza avaliação individual dos rins direito e esquerdo com caracterização detalhada de parênquima, cistos, cálculos, sistema coletor, ureteres, bexiga, volumes e próstata.',
             organs: [
             {
                 id: 'right',
@@ -2366,7 +2384,7 @@
                 }, {
                     id: 'herniaContent', group: 'Bloco 1 · Hérnia',
                     label: 'Conteúdo herniário', type: 'select', full: true, default: '',
-                    options: [['', 'Selecionar…'], ['fat', 'Tecido adiposo'], ['bowel', 'Alças intestinais']],
+                    options: [['', 'Selecionar…'], ['fat', 'Tecido adiposo'], ['bowel', 'Alças intestinais'], ['fatAndBowel', 'Tecido adiposo e alças intestinais']],
                     showWhen: {field: 'herniaState', values: ['unspecified', 'indirect', 'direct', 'spigelian']}
                 }, {
                     id: 'sacLength', group: 'Bloco 1 · Hérnia',
@@ -2426,7 +2444,7 @@
                 }, {
                     id: 'herniaContent', group: 'Bloco 1 · Hérnia',
                     label: 'Conteúdo herniário', type: 'select', full: true, default: '',
-                    options: [['', 'Selecionar…'], ['fat', 'Tecido adiposo'], ['bowel', 'Alças intestinais']],
+                    options: [['', 'Selecionar…'], ['fat', 'Tecido adiposo'], ['bowel', 'Alças intestinais'], ['fatAndBowel', 'Tecido adiposo e alças intestinais']],
                     showWhen: {field: 'herniaState', values: ['unspecified', 'indirect', 'direct', 'spigelian']}
                 }, {
                     id: 'sacLength', group: 'Bloco 1 · Hérnia',
@@ -6841,6 +6859,63 @@
     if (abdomenStoneModeField) delete abdomenStoneModeField.showWhen;
     const abdomenStoneTypeField = abdomenKidneyTemplate.fields.find(f => f.id === 'stoneType');
     if (abdomenStoneTypeField) delete abdomenStoneTypeField.showWhen;
+
+    // Complementos úteis do aparelho urinário: preservam os campos atuais e ampliam achados vesicais/volumes.
+    const abdomenBladderTemplate = exams.abdomen.organs.find(o => o.id === 'bladder');
+    const abdomenBladderState = abdomenBladderTemplate?.fields.find(f => f.id === 'state');
+    if (abdomenBladderState) {
+        const bladderOptions = [
+            ['wallThickening','Espessamento parietal'],
+            ['sediment','Sedimento / conteúdo ecogênico'],
+            ['clots','Conteúdo sugestivo de coágulos'],
+            ['diverticulum','Divertículo vesical']
+        ];
+        for (const option of bladderOptions) if (!abdomenBladderState.options.some(existing => existing[0] === option[0])) abdomenBladderState.options.push(option);
+    }
+    const addBladderField = field => { if (abdomenBladderTemplate && !abdomenBladderTemplate.fields.some(existing => existing.id === field.id)) abdomenBladderTemplate.fields.push(field); };
+    addBladderField({id:'wallThickness',label:'Espessura parietal vesical (mm)',type:'number',step:'any',default:'',group:'Caracterização',showWhen:{field:'state',values:['wallThickening']}});
+    addBladderField({id:'diverticulumSize',label:'Maior eixo do divertículo (mm)',type:'number',step:'any',default:'',group:'Caracterização',showWhen:{field:'state',values:['diverticulum']}});
+    addBladderField({id:'diverticulumLocation',label:'Localização do divertículo',type:'text',default:'',group:'Caracterização',showWhen:{field:'state',values:['diverticulum']}});
+    addBladderField({id:'additionalFindings',label:'Achados vesicais adicionais',type:'textarea',default:'',full:true,group:'Outros achados',placeholder:'Ex.: conteúdo ecogênico, cistite a correlacionar, coágulos ou outro achado observado.'});
+    const abdomenVolumesTemplate = exams.abdomen.organs.find(o => o.id === 'volumes');
+    const addVolumeField = field => { if (abdomenVolumesTemplate && !abdomenVolumesTemplate.fields.some(existing => existing.id === field.id)) abdomenVolumesTemplate.fields.push(field); };
+    addVolumeField({id:'preManualVolume',label:'Volume pré-miccional direto (mL)',type:'number',step:'any',default:'',group:'Volume pré-miccional',placeholder:'Usar se o volume já estiver calculado'});
+    addVolumeField({id:'residualManualVolume',label:'Resíduo pós-miccional direto (mL)',type:'number',step:'any',default:'',group:'Resíduo pós-miccional',placeholder:'Usar se o volume já estiver calculado'});
+
+    // Campos complementares da região inguinal, adicionados sem substituir os blocos originais de hérnia/linfonodos.
+    const inguinalSupplementalFields = [
+        {id:'skinStatus', label:'Pele e tecido subcutâneo', type:'select', default:'omit', group:'Pele e planos superficiais', options:[['omit','Não descrever'],['normal','Sem alterações'],['altered','Alterados']]},
+        {id:'skinNote', label:'Descrição da alteração', type:'text', default:'', showWhen:{field:'skinStatus',values:['altered']}, group:'Pele e planos superficiais'},
+        {id:'muscleStatus', label:'Musculatura regional', type:'select', default:'omit', group:'Pele e planos superficiais', options:[['omit','Não descrever'],['normal','Arranjo fibrilar característico'],['postoperative','Arranjo fibrilar pós-cirúrgico'],['altered','Alterada']]},
+        {id:'muscleNote', label:'Descrição da alteração muscular', type:'text', default:'', showWhen:{field:'muscleStatus',values:['altered']}, group:'Pele e planos superficiais'},
+        {id:'collectionStatus', label:'Coleções organizadas', type:'select', default:'omit', group:'Coleções', options:[['omit','Não descrever'],['absent','Ausentes'],['present','Presentes']]},
+        {id:'collectionNote', label:'Descrição / dimensões da coleção', type:'text', default:'', showWhen:{field:'collectionStatus',values:['present']}, group:'Coleções'},
+        {id:'surgicalMesh', label:'Tela cirúrgica na região avaliada', type:'checkbox', default:false, full:true, group:'Pós-operatório'},
+        {id:'internalRingState', label:'Anel inguinal interno', type:'select', default:'absent', group:'Anel inguinal interno', options:[['absent','Sem dilatação significativa'],['mild','Levemente dilatado'],['moderate','Moderadamente dilatado']]},
+        {id:'internalRingDiameter', label:'Diâmetro / colo do anel (cm)', type:'number', default:'', step:'any', showWhen:{field:'internalRingState',values:['mild','moderate']}, group:'Anel inguinal interno'},
+        {id:'internalRingContent', label:'Conteúdo insinuado pelo canal', type:'select', default:'', showWhen:{field:'internalRingState',values:['mild','moderate']}, group:'Anel inguinal interno', options:[['','Selecionar…'],['fat','Tecido adiposo'],['bowel','Alça intestinal'],['none','Sem conteúdo identificável']]},
+        {id:'testicleState', label:'Testículo na região inguinal', type:'select', default:'notEvaluated', group:'Testículo ectópico', options:[['notEvaluated','Não avaliado'],['ectopic','Ectópico no canal inguinal'],['notIdentified','Não identificado na região avaliada']]},
+        {id:'testicleThird', label:'Terço do canal inguinal', type:'select', default:'', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico', options:[['','Selecionar…'],['proximal','Proximal'],['middle','Médio'],['distal','Distal']]},
+        {id:'testicleMorphology', label:'Morfologia do testículo ectópico', type:'select', default:'normal', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico', options:[['normal','Dimensões/contornos preservados e textura homogênea'],['altered','Com alterações morfológicas']]},
+        {id:'testicleLength', label:'Eixo longitudinal (cm)', type:'number', default:'', step:'any', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico'},
+        {id:'testicleAP', label:'Eixo anteroposterior (cm)', type:'number', default:'', step:'any', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico'},
+        {id:'testicleTransverse', label:'Eixo transversal (cm)', type:'number', default:'', step:'any', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico'},
+        {id:'testicleVolume', label:'Volume estimado (cm³)', type:'number', default:'', step:'any', showWhen:{field:'testicleState',values:['ectopic']}, group:'Testículo ectópico'},
+        {id:'testicleNote', label:'Descrição complementar do testículo', type:'text', default:'', showWhen:{field:'testicleState',values:['ectopic','notIdentified']}, group:'Testículo ectópico'},
+        {id:'herniaDynamic', label:'Manobra em que a hérnia é identificada', type:'select', default:'notAssessed', showWhen:{field:'herniaState',values:['unspecified','indirect','direct','spigelian']}, group:'Comportamento dinâmico', options:[['notAssessed','Não especificado'],['valsava','Durante Valsalva'],['restAndValsalva','Ao repouso e durante Valsalva']]},
+        {id:'herniaReducibility', label:'Redução ao repouso', type:'select', default:'notAssessed', showWhen:{field:'herniaState',values:['unspecified','indirect','direct','spigelian']}, group:'Comportamento dinâmico', options:[['notAssessed','Não especificada'],['reducible','Redutível'],['partiallyReducible','Parcialmente redutível'],['irreducible','Não redutível']]},
+        {id:'neckWidth', label:'Segundo eixo do colo herniário (mm)', type:'number', default:'', step:'any', showWhen:{field:'herniaState',values:['unspecified','indirect','direct','spigelian']}, group:'Bloco 1 · Hérnia'},
+        {id:'nodeAppearance', label:'Aspecto predominante dos linfonodos', type:'select', default:'unspecified', showWhen:{field:'lymphState',values:['single','multiple']}, group:'Bloco 2 · Linfonodomegalia', options:[['unspecified','Não especificado'],['numerous','Numericamente proeminentes'],['reactive','De aspecto reacional'],['preserved','Morfologia e dimensões preservadas'],['suspicious','Características suspeitas']]},
+        {id:'regionalDoppler', label:'Doppler regional', type:'select', default:'notPerformed', group:'Doppler', options:[['notPerformed','Não realizado'],['normal','Sem alterações do mapa vascular'],['abnormal','Fluxo regional alterado']]},
+        {id:'regionalDopplerNote', label:'Descrição do Doppler', type:'text', default:'', showWhen:{field:'regionalDoppler',values:['abnormal']}, group:'Doppler'}
+    ];
+    for (const organ of exams.inguinal.organs) {
+        const existingFieldIds = new Set(organ.fields.map(f => f.id));
+        for (const field of inguinalSupplementalFields) {
+            if (!existingFieldIds.has(field.id)) organ.fields.push({...field, options: field.options ? field.options.map(option => [...option]) : undefined, showWhen: field.showWhen ? {...field.showWhen, values:[...field.showWhen.values]} : undefined});
+        }
+    }
+
     const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee'];
     const $ = s => document.querySelector(s);
     let current = 'abdomen';
@@ -6899,7 +6974,6 @@
             if (side === 'left') return 'Ultrassonografia do joelho esquerdo';
             return 'Ultrassonografia dos joelhos';
         }
-        if (current === 'cervical' && values.cervical.examNote?.urgent) out += 'Exame realizado em contexto de urgência.\n\n';
         if (current === 'abdomen') {
             const subtype = values.abdomen.__general?.subtype || 'total';
             if (subtype === 'superior') return 'Ultrassonografia de abdome superior';
@@ -6925,6 +6999,44 @@
         const visibleIds = new Set(['liver', 'gallbladder', 'bile', 'pancreas', 'spleen']);
         return organs.filter(o => visibleIds.has(o.id)).map(o => ({...o, column: leftIds.has(o.id) ? 'left' : 'right'}));
     }
+    function abdomenUrinaryVisualColumns() {
+        const source = exams.abdomen.organs.find(o => o.id === 'kidneys');
+        if (!source) return {left:[], right:[]};
+        const byIds = ids => source.fields.filter(f => ids.includes(f.id));
+        const byGroups = groups => source.fields.filter(f => groups.includes(f.group || 'Achados principais'));
+        const sideRightIds = ['rightStatus','measurementsEnabled','rLength','rCorticomedullaryThickness'];
+        const sideLeftIds = ['leftStatus','lLength','lCorticomedullaryThickness'];
+        const assigned = new Set([...sideRightIds, ...sideLeftIds]);
+        const makeCard = (title, fields, column, key, showTag=false) => ({...source, title, fields, column, _urinaryCardKey:key, _showTag:showTag});
+        const remaining = source.fields.filter(f => !assigned.has(f.id));
+        const parenchymaGroups = ['Doppler das artérias renais','Parênquima renal'];
+        const cystGroups = ['Nódulo sólido','Cistos renais'];
+        const stoneGroups = ['Cálculos calicinais','Sistema coletor','Cálculo ureteral'];
+        const parenchyma = remaining.filter(f => parenchymaGroups.includes(f.group));
+        const cysts = remaining.filter(f => cystGroups.includes(f.group));
+        const stones = remaining.filter(f => stoneGroups.includes(f.group));
+        const used = new Set([...parenchyma, ...cysts, ...stones].map(f => f.id));
+        const other = remaining.filter(f => !used.has(f.id));
+        const actual = abdomenOrgansForSubtype();
+        const bladder = actual.find(o => o.id === 'bladder');
+        const volumes = actual.find(o => o.id === 'volumes');
+        const prostate = actual.find(o => o.id === 'additional');
+        const left = [
+            makeCard('Rim direito', byIds(sideRightIds), 'left', 'right-kidney', true),
+            makeCard('Parênquima e Doppler renal', parenchyma, 'left', 'renal-parenchyma'),
+            makeCard('Cálculos e sistema coletor', stones, 'left', 'renal-stones'),
+            bladder,
+            volumes
+        ].filter(Boolean);
+        const right = [
+            makeCard('Rim esquerdo', byIds(sideLeftIds), 'right', 'left-kidney'),
+            makeCard('Nódulos e cistos renais', cysts, 'right', 'renal-cysts'),
+            makeCard('Anatomia e outros achados renais', other, 'right', 'renal-other'),
+            prostate
+        ].filter(Boolean);
+        return {left, right};
+    }
+
     function updateAbdomenQuickTemplateOptions() {
         const select = $('#abdomenQuickTemplate');
         if (!select) return;
@@ -6946,10 +7058,15 @@
     function selectedInguinalSides() { return selectedSidesForCurrent(); }
     function buildNav() {
         const list = $('#examList');
-        list.innerHTML = Object.entries(exams).map(([id, e], i) => `<button class="exam-btn ${id === current ? 'active' : ''}" data-exam="${id}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span>${e.short}</span></button>`).join('');
+        const navEntries = Object.entries(exams).filter(([id]) => id !== 'kidneys');
+        list.innerHTML = navEntries.map(([id, e], i) => `<button class="exam-btn ${id === current ? 'active' : ''}" data-exam="${id}"><span class="num">${String(i + 1).padStart(2, '0')}</span><span>${e.short}</span></button>`).join('');
         list.querySelectorAll('button').forEach(b => b.onclick = () => selectExam(b.dataset.exam))
     }
     function selectExam(id) {
+        if (id === 'kidneys') {
+            id = 'abdomen';
+            values.abdomen.__general = {...(values.abdomen.__general || {}), subtype:'urinary'};
+        }
         current = id;
         reportTouched = false;
         buildNav();
@@ -7066,6 +7183,7 @@
         $('#quadrilTypeField').classList.toggle('hidden', current !== 'quadril');
         $('#quadrilQuickTemplateField').classList.toggle('hidden', current !== 'quadril');
         $('#kneeQuickTemplateField').classList.toggle('hidden', current !== 'knee');
+        $('#inguinalQuickTemplateField').classList.toggle('hidden', current !== 'inguinal');
         if (isSideExam) {
             $('#inguinalSide').value = values[current].__general?.side || 'bilateral';
             const labels = {
@@ -7085,9 +7203,21 @@
             const fields = renderOrganFields(o, state);
             return `<section class="organ-card" data-organ="${o.id}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3><span class="normal-tag" id="tag-${o.id}">Normal</span></div>${fields}</section>`;
         };
+        const renderUrinaryCard = o => {
+            const state = values.abdomen[o.id];
+            const fields = renderOrganFields(o, state);
+            const tag = o._showTag ? `<span class="normal-tag" id="tag-kidneys">Normal</span>` : '';
+            return `<section class="organ-card" data-organ="${o.id}" data-urinary-card="${escapeHtml(o._urinaryCardKey || o.id)}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3>${tag}</div>${fields}</section>`;
+        };
         if (current === 'abdomen') {
-            const abdomenOrgans = abdomenOrgansForSubtype();
-            grid.innerHTML = `<div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'left').map(renderCard).join('')}</div><div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'right').map(renderCard).join('')}</div>`;
+            const subtype = values.abdomen.__general?.subtype || 'total';
+            if (subtype === 'urinary') {
+                const urinaryColumns = abdomenUrinaryVisualColumns();
+                grid.innerHTML = `<div class="abdomen-column">${urinaryColumns.left.map(renderUrinaryCard).join('')}</div><div class="abdomen-column">${urinaryColumns.right.map(renderUrinaryCard).join('')}</div>`;
+            } else {
+                const abdomenOrgans = abdomenOrgansForSubtype();
+                grid.innerHTML = `<div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'left').map(renderCard).join('')}</div><div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'right').map(renderCard).join('')}</div>`;
+            }
         } else {
             grid.innerHTML = exams[current].organs.map(renderCard).join('');
         }
@@ -7628,23 +7758,30 @@
                 case 'bladder': {
             const omitted=on('omitBladder');
             if(!omitted) {
-                let base=({normal:'Bexiga com contornos regulares, paredes finas e conteúdo anecoico.',trabeculated:'Bexiga difusamente trabeculada.',stone:'Bexiga contendo cálculo',vegetation:'Lesão vegetante vesical',underfilled:'Bexiga pouco repleta, o que limita o estudo de suas paredes, exibindo conteúdo anecoico.',empty:'Bexiga vazia, inviabilizando o estudo de suas paredes e conteúdo.'})[s.state] || 'Bexiga avaliada.';
+                let base=({normal:'Bexiga com contornos regulares, paredes finas e conteúdo anecoico.',trabeculated:'Bexiga difusamente trabeculada.',stone:'Bexiga contendo cálculo',vegetation:'Lesão vegetante vesical',underfilled:'Bexiga pouco repleta, o que limita o estudo de suas paredes, exibindo conteúdo anecoico.',empty:'Bexiga vazia, inviabilizando o estudo de suas paredes e conteúdo.',wallThickening:'Espessamento parietal vesical',sediment:'Conteúdo ecogênico/sedimento no interior da bexiga.',clots:'Conteúdo ecogênico intravesical, podendo corresponder a coágulos.',diverticulum:'Divertículo vesical'})[s.state] || 'Bexiga avaliada.';
                 if(s.state==='stone' && val('stoneSize')) base+=`, medindo ${val('stoneSize')} mm`;
+                if(s.state==='wallThickening' && val('wallThickness')) base+=`, medindo ${val('wallThickness')} mm`;
+                if(s.state==='diverticulum') { if(val('diverticulumSize')) base+=`, medindo ${val('diverticulumSize')} mm`; if(val('diverticulumLocation')) base+=`, localizado em ${val('diverticulumLocation')}`; }
                 if(s.state==='vegetation') { const d=dim(['lesionX','lesionY']); if(d) base+=`, medindo ${d}`; if(val('lesionSituation')) base+=`, ${optMap('lesionSituation',{wall:'aderida à parede',mobile:'móvel com mudança de decúbito',uncertain:'situação não determinada'})}`; }
                 parts.push(base.replace(/[.\s]+$/, '')+'.');
             }
             if(on('foley')) parts.push('Sonda vesical de Foley presente.');
+            if(val('additionalFindings')) parts.push(String(val('additionalFindings')).trim().replace(/[.\s]+$/,'')+'.');
             return parts.join(' ');
         }
         case 'volumes': {
             const out=[];
             if(!on('omitPre')) {
                 const d=dim(['preX','preY','preZ']);
-                if(d) { const vol=abdomenVol(s,'pre'); out.push(vol!==null?`Volume vesical pré-miccional estimado em ${fmtVol(vol)} mL.`:`Medidas vesicais pré-miccionais: ${d}; volume não calculado porque faltam um ou mais eixos.`); }
+                const direct = String(val('preManualVolume') || '').trim();
+                if (direct) out.push(`Volume vesical pré-miccional estimado em ${direct.replace(/(?<=\d)\.(?=\d)/g, ',')} mL.`);
+                else if(d) { const vol=abdomenVol(s,'pre'); out.push(vol!==null?`Volume vesical pré-miccional estimado em ${fmtVol(vol)} mL.`:`Medidas vesicais pré-miccionais: ${d}; volume não calculado porque faltam um ou mais eixos.`); }
             }
             if(!on('omitResidual')) {
                 const d=dim(['residualX','residualY','residualZ']);
-                if(d) { const vol=abdomenVol(s,'residual'); out.push(vol!==null?`Resíduo pós-miccional estimado em ${fmtVol(vol)} mL.`:`Medidas do resíduo pós-miccional: ${d}; volume não calculado porque faltam um ou mais eixos.`); }
+                const direct = String(val('residualManualVolume') || '').trim();
+                if (direct) out.push(`Resíduo pós-miccional estimado em ${direct.replace(/(?<=\d)\.(?=\d)/g, ',')} mL.`);
+                else if(d) { const vol=abdomenVol(s,'residual'); out.push(vol!==null?`Resíduo pós-miccional estimado em ${fmtVol(vol)} mL.`:`Medidas do resíduo pós-miccional: ${d}; volume não calculado porque faltam um ou mais eixos.`); }
             }
             return out.join(' ');
         }
@@ -7737,6 +7874,10 @@
         if (bladder.state === 'trabeculated') positives.push('Trabeculação difusa da bexiga.');
         if (bladder.state === 'stone') positives.push('Cálculo vesical.');
         if (bladder.state === 'vegetation') positives.push('Lesão vegetante vesical a caracterizar.');
+        if (bladder.state === 'wallThickening') positives.push('Espessamento parietal vesical.');
+        if (bladder.state === 'sediment') positives.push('Sedimento intravesical.');
+        if (bladder.state === 'clots') positives.push('Conteúdo ecogênico intravesical, podendo corresponder a coágulos.');
+        if (bladder.state === 'diverticulum') positives.push('Divertículo vesical.');
         if (bladder.state === 'underfilled') positives.push('Repleção vesical insuficiente para avaliação completa.');
         if (bladder.state === 'empty') positives.push('Bexiga vazia, inviabilizando a avaliação de suas paredes e conteúdo.');
         if (bladder.foley) positives.push('Sonda vesical de Foley presente.');
@@ -8302,9 +8443,51 @@
                 direct: 'hérnia inguinal direta',
                 spigelian: 'hérnia de Spiegel'
             };
-            const contentNames = {fat: 'tecido adiposo', bowel: 'alças intestinais'};
+            const contentNames = {fat: 'tecido adiposo', bowel: 'alças intestinais', fatAndBowel: 'tecido adiposo e alças intestinais'};
+            const cleanNote = value => String(value || '').trim().replace(/[.\s]+$/, '');
+            if (v('surgicalMesh')) {
+                parts.push(`Pele e tecido subcutâneo sem alterações, exceto pela presença de tela cirúrgica na região inguinal ${sideLabel}.`);
+            } else if (v('skinStatus') === 'normal') {
+                parts.push('Pele e tecido subcutâneo sem alterações.');
+            } else if (v('skinStatus') === 'altered') {
+                parts.push('Alteração da pele e do tecido subcutâneo' + (cleanNote(v('skinNote')) ? ': ' + cleanNote(v('skinNote')) : '') + '.');
+            }
+            if (v('muscleStatus') === 'normal') {
+                parts.push('Musculatura apresentando arranjo fibrilar característico.');
+            } else if (v('muscleStatus') === 'postoperative' || (v('surgicalMesh') && v('muscleStatus') === 'normal')) {
+                parts.push('Musculatura apresentando arranjo fibrilar pós-cirúrgico característico.');
+            } else if (v('muscleStatus') === 'altered') {
+                parts.push('Alteração da musculatura regional' + (cleanNote(v('muscleNote')) ? ': ' + cleanNote(v('muscleNote')) : '') + '.');
+            }
+            if (v('internalRingState') && v('internalRingState') !== 'absent') {
+                const degree = v('internalRingState') === 'moderate' ? 'Moderada' : 'Leve';
+                const details = [];
+                if (v('internalRingDiameter')) details.push(`com colo de cerca de ${v('internalRingDiameter')} cm`);
+                const ringContent = {fat:'insinuação de tecido adiposo pelo canal inguinal',bowel:'insinuação de alça intestinal pelo canal inguinal',none:'sem conteúdo identificado no canal'}[v('internalRingContent')];
+                if (ringContent) details.push(ringContent);
+                parts.push(`${degree} dilatação do anel inguinal interno${details.length ? ', ' + details.join(' e ') : ''} à ${sideLabel}.`);
+            }
+            if (v('testicleState') === 'ectopic') {
+                const third = {proximal:'terço proximal',middle:'terço médio',distal:'terço distal'}[v('testicleThird')];
+                const dims = [v('testicleLength'),v('testicleAP'),v('testicleTransverse')].filter(Boolean);
+                let line = `Testículo ${o.id === 'right' ? 'direito' : 'esquerdo'} ectópico, localizado no interior do canal inguinal` + (third ? ` (${third})` : '');
+                if (dims.length === 3) line += `, medindo ${dims.join(' x ')} cm`;
+                if (v('testicleMorphology') === 'normal') line += ', com dimensões e contornos preservados e textura homogênea';
+                else if (v('testicleMorphology') === 'altered') line += ', com alterações morfológicas';
+                if (v('testicleVolume')) line += `; volume estimado em ${v('testicleVolume')} cm³`;
+                if (cleanNote(v('testicleNote'))) line += '; ' + cleanNote(v('testicleNote'));
+                parts.push(line + '.');
+            } else if (v('testicleState') === 'notIdentified') {
+                parts.push(`Testículo não identificado na região inguinal ${sideLabel} ao exame` + (cleanNote(v('testicleNote')) ? ': ' + cleanNote(v('testicleNote')) : '') + '.');
+            }
+            if (v('collectionStatus') === 'absent') parts.push('Não se identificam coleções organizadas.');
+            else if (v('collectionStatus') === 'present') parts.push('Coleção organizada na região inguinal' + (cleanNote(v('collectionNote')) ? ': ' + cleanNote(v('collectionNote')) : '') + '.');
             if (hernia === 'absent') {
-                parts.push(`Não se identificam hérnias na região inguinal ${sideLabel} ao repouso ou às manobras dinâmicas.`);
+                if (v('internalRingState') && v('internalRingState') !== 'absent') {
+                    parts.push(`Não se identificam coleções organizadas ou herniação de alças intestinais através do canal inguinal, na região ${sideLabel}.`);
+                } else {
+                    parts.push(`Não se identificam hérnias na região inguinal ${sideLabel} ao repouso ou às manobras dinâmicas.`);
+                }
             } else if (herniaNames[hernia]) {
                 const details = [];
                 if (v('herniaContent')) details.push('com conteúdo constituído por ' + contentNames[v('herniaContent')]);
@@ -8313,10 +8496,17 @@
                     if (v('sacLength')) details.push(`comprimento do saco herniário de ${v('sacLength')} mm`);
                     if (v('sacWidth')) details.push(`largura do saco herniário de ${v('sacWidth')} mm`);
                 }
-                if (v('neckDiameter')) details.push(`colo medindo ${v('neckDiameter')} mm`);
+                if (v('neckDiameter') && v('neckWidth')) details.push(`colo herniário medindo ${v('neckDiameter')} x ${v('neckWidth')} mm`);
+                else if (v('neckDiameter')) details.push(`colo medindo ${v('neckDiameter')} mm`);
+                const dynamic = {valsava:'identificada durante a manobra de Valsalva',restAndValsalva:'identificada ao repouso e durante a manobra de Valsalva'}[v('herniaDynamic')];
+                if (dynamic) details.push(dynamic);
+                const reducibility = {reducible:'com redução ao repouso',partiallyReducible:'com redução parcial ao repouso',irreducible:'sem redução ao repouso'}[v('herniaReducibility')];
+                if (reducibility) details.push(reducibility);
                 const herniaSentence = `Identifica-se ${herniaNames[hernia]} à ${sideLabel}`;
                 parts.push(details.length ? `${herniaSentence}, ${details.join('; ')}.` : `${herniaSentence}.`);
             }
+            if (v('regionalDoppler') === 'normal') parts.push('Ao estudo Doppler, não houve alteração do mapa vascular regional.');
+            else if (v('regionalDoppler') === 'abnormal') parts.push('Ao estudo Doppler, observa-se alteração do mapa vascular regional' + (cleanNote(v('regionalDopplerNote')) ? ': ' + cleanNote(v('regionalDopplerNote')) : '') + '.');
             if (lymph === 'absent') {
                 parts.push(`Não se identificam linfonodos inguinais aumentados à ${sideLabel}.`);
             } else if (lymph === 'single') {
@@ -8331,7 +8521,8 @@
                 if (echo) details.push(`ecogenicidade ${echo}`);
                 const margins = {regular: 'regulares', irregular: 'irregulares'}[v('nodeMargins')];
                 if (margins) details.push(`contornos ${margins}`);
-                const nodeSentence = `Identifica-se linfonodo inguinal aumentado à ${sideLabel}`;
+                const appearance = {numerous:'Linfonodo inguinal numericamente proeminente',reactive:'Linfonodo inguinal de aspecto reacional',preserved:'Linfonodo inguinal com morfologia e dimensões preservadas',suspicious:'Linfonodo inguinal com características suspeitas'}[v('nodeAppearance')];
+                const nodeSentence = (appearance || 'Linfonodo inguinal aumentado') + ` à ${sideLabel}`;
                 parts.push(details.length ? `${nodeSentence}, ${details.join('; ')}.` : `${nodeSentence}.`);
             } else if (lymph === 'multiple') {
                 const details = [];
@@ -8342,7 +8533,8 @@
                 if (echo) details.push(`ecogenicidade ${echo}`);
                 const margins = {regular: 'regulares', irregular: 'irregulares'}[v('nodeMargins')];
                 if (margins) details.push(`contornos ${margins}`);
-                const nodesSentence = `Identificam-se múltiplos linfonodos inguinais à ${sideLabel}`;
+                const pluralAppearance = {numerous:'Linfonodos numericamente proeminentes',reactive:'Linfonodos de aspecto reacional',preserved:'Linfonodos com morfologia e dimensões preservadas',suspicious:'Linfonodos com características suspeitas'}[v('nodeAppearance')];
+                const nodesSentence = (pluralAppearance || 'Identificam-se múltiplos linfonodos inguinais') + ` à ${sideLabel}`;
                 parts.push(details.length ? `${nodesSentence}, ${details.join('; ')}.` : `${nodesSentence}.`);
             }
             return parts.join(' ');
@@ -8357,15 +8549,31 @@
             const sides = selectedInguinalSides();
             const herniaLines = [];
             const lymphLines = [];
+            const additionalLines = [];
             const herniaNames = {unspecified: 'Hérnia inguinal de tipo não especificado', indirect: 'Hérnia inguinal indireta', direct: 'Hérnia inguinal direta', spigelian: 'Hérnia de Spiegel'};
             for (const side of sides) {
                 const state = values.inguinal[side];
                 const sideText = side === 'right' ? 'à direita' : 'à esquerda';
                 if (herniaNames[state.herniaState]) herniaLines.push(`${herniaNames[state.herniaState]} ${sideText}.`);
-                if (state.lymphState === 'single') lymphLines.push(`Linfonodomegalia inguinal ${sideText}.`);
-                if (state.lymphState === 'multiple') lymphLines.push(`Linfonodomegalias inguinais ${sideText}.`);
+                if (state.lymphState === 'single' || state.lymphState === 'multiple') {
+                    const nodeConclusion = {numerous:'Linfonodos inguinais numericamente proeminentes',reactive:'Linfonodos inguinais de aspecto reacional',preserved:'Linfonodos inguinais com morfologia e dimensões preservadas',suspicious:'Linfonodos inguinais com características suspeitas'}[state.nodeAppearance];
+                    if (nodeConclusion) lymphLines.push(`${nodeConclusion} ${sideText}.`);
+                    else lymphLines.push(`${state.lymphState === 'single' ? 'Linfonodomegalia inguinal' : 'Linfonodomegalias inguinais'} ${sideText}.`);
+                }
+                if (state.internalRingState && state.internalRingState !== 'absent') additionalLines.push(`${state.internalRingState === 'moderate' ? 'Dilatação moderada' : 'Leve dilatação'} do anel inguinal interno ${sideText}${state.internalRingContent === 'fat' ? ', com insinuação de tecido adiposo pelo canal inguinal' : state.internalRingContent === 'bowel' ? ', com insinuação de alça intestinal pelo canal inguinal' : ''}.`);
+                if (state.surgicalMesh) additionalLines.push(`Tela cirúrgica na região inguinal ${sideText}.`);
+                if (state.testicleState === 'ectopic') additionalLines.push(`Testículo ectópico no canal inguinal ${sideText}.`);
+                if (state.testicleState === 'notIdentified') additionalLines.push(`Testículo não identificado na região inguinal ${sideText}.`);
+                if (state.collectionStatus === 'present') additionalLines.push(`Coleção organizada na região inguinal ${sideText}.`);
+                if (state.regionalDoppler === 'abnormal') additionalLines.push(`Alteração do mapa vascular regional ao Doppler ${sideText}.`);
+                else if (state.regionalDoppler === 'normal') additionalLines.push('Ao estudo Doppler, não houve alteração do mapa vascular regional.');
             }
-            const positive = [...herniaLines, ...lymphLines];
+            if (sides.length === 2 && sides.every(side => values.inguinal[side].testicleState === 'ectopic')) {
+                const idx = additionalLines.findIndex(line => line.startsWith('Testículo ectópico no canal inguinal à direita.'));
+                const idxLeft = additionalLines.findIndex(line => line.startsWith('Testículo ectópico no canal inguinal à esquerda.'));
+                if (idx >= 0 && idxLeft >= 0) { additionalLines.splice(Math.max(idx, idxLeft), 1); additionalLines.splice(Math.min(idx, idxLeft), 1, 'Criptorquidia bilateral.'); }
+            }
+            const positive = [...herniaLines, ...lymphLines, ...additionalLines];
             if (positive.length) return positive.join('\n');
             const lines = [];
             if (sides.every(side => values.inguinal[side].herniaState === 'absent')) lines.push('Sem evidências ultrassonográficas de hérnia nas regiões inguinais avaliadas.');
@@ -8717,11 +8925,51 @@
                 }
             }
             values = defaults;
+            // Compatibilidade: dados do antigo exame separado “Rins e vias” passam para o único subtipo urinário abdominal.
+            const legacyKidneys = draft.values?.kidneys;
+            if (legacyKidneys && draft.current === 'kidneys') {
+                values.abdomen.__general = {...values.abdomen.__general, subtype:'urinary'};
+                const target = values.abdomen.kidneys;
+                const mapSide = (oldSide, prefix, statusKey) => {
+                    const old = legacyKidneys[oldSide] || {};
+                    if (old.length || old.corticomedullaryThickness) {
+                        target.measurementsEnabled = true;
+                        target[prefix + 'Length'] = old.length || '';
+                        target[prefix + 'CorticomedullaryThickness'] = old.corticomedullaryThickness || '';
+                    }
+                    if (old.state === 'small') target.additionalText = (target.additionalText ? target.additionalText + ' ' : '') + `Rim ${oldSide === 'right' ? 'direito' : 'esquerdo'} com dimensões reduzidas.`;
+                    if (old.state === 'parenchymal') { target.chronicNephropathy = true; target.textureAltered = true; }
+                    if (old.state === 'hydro') target.additionalText = (target.additionalText ? target.additionalText + ' ' : '') + `Dilatação do sistema pielocalicial à ${oldSide === 'right' ? 'direita' : 'esquerda'}, de grau não especificado.`;
+                    if (old.state === 'stone' || old.state === 'cyst') {
+                        const row = oldSide === 'right' ? 1 : 2;
+                        if (old.state === 'stone') {
+                            target[`stone${row}Enabled`] = true; target.stoneType = 'calculi'; target[`stone${row}Side`] = oldSide;
+                            if (old.lesionSize) target[`stone${row}Size`] = String(Number(String(old.lesionSize).replace(',','.')) * 10);
+                            if (old.location) target[`stone${row}Location`] = old.location;
+                        } else {
+                            target[`cyst${row}Enabled`] = true; target[`cyst${row}Side`] = oldSide;
+                            if (old.lesionSize) target[`cyst${row}X`] = String(Number(String(old.lesionSize).replace(',','.')) * 10);
+                            if (old.location) target.additionalText = (target.additionalText ? target.additionalText + ' ' : '') + `Cisto no rim ${oldSide === 'right' ? 'direito' : 'esquerdo'}, em ${old.location}.`;
+                        }
+                    }
+                };
+                mapSide('right', 'r', 'rightStatus');
+                mapSide('left', 'l', 'leftStatus');
+                const oldBladder = legacyKidneys.bladder || {};
+                if (oldBladder.state === 'underfilled') values.abdomen.bladder.state = 'underfilled';
+                if (oldBladder.state === 'debris') values.abdomen.bladder.state = 'sediment';
+                if (oldBladder.state === 'wall') { values.abdomen.bladder.state = 'wallThickening'; values.abdomen.bladder.wallThickness = oldBladder.wallSize || ''; }
+                if (oldBladder.wallSize) values.abdomen.bladder.wallThickness = oldBladder.wallSize;
+                const oldResidual = legacyKidneys.residual || {};
+                if (oldResidual.pre) values.abdomen.volumes.preManualVolume = oldResidual.pre;
+                if (oldResidual.post) values.abdomen.volumes.residualManualVolume = oldResidual.post;
+            }
             Object.entries(draft.fields).forEach(([id, value]) => {
                 if (id === 'comparisonStatus' || id === 'abdomenLimitations') { const radio = document.querySelector(`input[name="${id}"][value="${value}"]`); if (radio) radio.checked = true; }
                 else { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = value === true || value === 'true'; else el.value = value; } }
             });
-            current = exams[draft.current] ? draft.current : current;
+            current = draft.current === 'kidneys' ? 'abdomen' : (exams[draft.current] ? draft.current : current);
+            if (draft.current === 'kidneys') values.abdomen.__general.subtype = 'urinary';
             reportTouched = !!draft.reportTouched;
             setTimeout(() => updateComparisonFields(), 0);
             restoredReportText = draft.fields.reportText || '';
@@ -8779,6 +9027,7 @@
             }
             if (values.abdomen.__general?.urgent) out += 'Nota: exame realizado em contexto de urgência.\n\n';
         }
+        if (current === 'cervical' && values.cervical.examNote?.urgent) out += 'Exame realizado em contexto de urgência.\n\n';
         const reportOrgans = current === 'abdomen' ? abdomenOrgansForSubtype() : e.organs;
         for (const o of reportOrgans) {
             const t = organText(o);
@@ -9050,6 +9299,52 @@
         generateReport();
         saveDraft();
         showToast('Modelo de joelho aplicado. Revise o laudo antes de finalizar.');
+    });
+
+    $('#applyInguinalQuickTemplate').addEventListener('click', () => {
+        if (current !== 'inguinal') return;
+        const preset = $('#inguinalQuickTemplate').value;
+        if (!preset) { showToast('Selecione um modelo inguinal.'); return; }
+        const currentSide = values.inguinal.__general?.side || 'bilateral';
+        const configs = {
+            inguinalNormal: {label:'exame inguinal normal', side:currentSide, values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'absent',lymphState:'absent',internalRingState:'absent',regionalDoppler:'notPerformed'}},
+            inguinalMeshRight: {label:'tela cirúrgica à direita', side:'right', values:{skinStatus:'normal',muscleStatus:'postoperative',surgicalMesh:true,collectionStatus:'absent',herniaState:'absent',lymphState:'absent',regionalDoppler:'notPerformed'}},
+            inguinalRingDilation: {label:'dilatação do anel inguinal interno', side:currentSide, requiresUnilateral:true, values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'omit',herniaState:'absent',lymphState:'absent',internalRingState:'mild',internalRingContent:'fat',regionalDoppler:'notPerformed'}},
+            inguinalProminentNodesLeft: {label:'linfonodos numericamente proeminentes à esquerda', side:'left', values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'absent',lymphState:'multiple',nodeAppearance:'numerous',internalRingState:'absent',regionalDoppler:'notPerformed'}},
+            inguinalReactiveNodes: {label:'linfonodos de aspecto reacional', side:currentSide, values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'absent',lymphState:'multiple',nodeAppearance:'reactive',internalRingState:'absent',regionalDoppler:'notPerformed'}},
+            inguinalCryptorchidismBilateral: {label:'criptorquidia bilateral', side:'bilateral', values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'absent',lymphState:'absent',testicleState:'ectopic',testicleMorphology:'normal',internalRingState:'absent',regionalDoppler:'notPerformed'}},
+            inguinalIndirectHerniaLeftDoppler: {label:'hérnia inguinal indireta com Doppler à esquerda', side:'left', values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'indirect',herniaContent:'fatAndBowel',neckDiameter:'31',neckWidth:'15',herniaDynamic:'valsava',herniaReducibility:'reducible',lymphState:'absent',regionalDoppler:'normal',internalRingState:'absent'}},
+            inguinalFatHerniaDynamic: {label:'hérnia inguinal com conteúdo adiposo e redução parcial', side:currentSide, requiresUnilateral:true, values:{skinStatus:'normal',muscleStatus:'normal',collectionStatus:'absent',herniaState:'unspecified',herniaContent:'fat',herniaDynamic:'valsava',herniaReducibility:'partiallyReducible',lymphState:'absent',internalRingState:'absent',regionalDoppler:'normal'}}
+        };
+        const config = configs[preset];
+        if (!config) return;
+        if (config.requiresUnilateral && config.side === 'bilateral') {
+            showToast('Selecione direito ou esquerdo no campo “Lado examinado” antes de aplicar este modelo.');
+            return;
+        }
+        if (!confirm(`Aplicar o modelo “${config.label}”? Os campos das regiões selecionadas serão reiniciados e preenchidos com o modelo escolhido. Confira todos os dados antes de finalizar.`)) return;
+        const sides = config.side === 'right' ? ['right'] : config.side === 'left' ? ['left'] : ['right','left'];
+        for (const side of sides) {
+            const organ = exams.inguinal.organs.find(item => item.id === side);
+            const nextState = {};
+            for (const field of organ.fields) {
+                if (field.type === 'multiCheck') nextState[field.id] = Array.isArray(field.default) ? [...field.default] : (field.default !== undefined ? [field.default] : []);
+                else if (field.type === 'select' || field.type === 'radio') nextState[field.id] = field.default !== undefined ? field.default : field.options[0][0];
+                else if (field.type === 'checkbox') nextState[field.id] = field.default !== undefined ? !!field.default : false;
+                else nextState[field.id] = field.default !== undefined ? field.default : '';
+            }
+            Object.assign(nextState, config.values);
+            values.inguinal[side] = nextState;
+        }
+        values.inguinal.__general.side = config.side;
+        $('#inguinalSide').value = config.side;
+        $('#inguinalQuickTemplate').value = '';
+        reportTouched = false;
+        $('#examTitle').textContent = currentExamTitle();
+        renderOrgans();
+        generateReport();
+        saveDraft();
+        showToast('Modelo inguinal aplicado. Revise o laudo e complete as medidas em branco.');
     });
 
     $('#inguinalSide').addEventListener('change', e => {
