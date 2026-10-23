@@ -1299,6 +1299,22 @@
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo substitui os achados mamários atuais; não inventa dimensões ausentes. Confira lateralidade, localização, medidas, BI-RADS e recomendação antes de concluir.</p>
                 </div>
+                <div id="wallQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de parede abdominal">
+                    <div class="field-group-title">Modelos rápidos de parede abdominal</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="wallQuickTemplate" style="flex:1 1 300px;min-width:0">
+                            <option value="">Selecionar modelo de parede abdominal…</option>
+                            <option value="wallNormal">Parede abdominal normal</option>
+                            <option value="wallDiastasis">Diástase retoabdominal</option>
+                            <option value="wallDiastasisHernia">Diástase + hérnias supraumbilical e umbilical</option>
+                            <option value="wallHerniaDiastasis">Hérnia(s) + diástase — medidas a completar</option>
+                            <option value="wallHerniaOnly">Hérnias sem diástase</option>
+                            <option value="wallPreop">Avaliação pré-operatória — espessura do panículo adiposo</option>
+                        </select>
+                        <button class="btn primary" id="applyWallQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">Os modelos preenchem os campos estruturados. Revise as topografias e confirme ou substitua todas as medidas antes de finalizar.</p>
+                </div>
                 <div class="metadata-panel hidden" id="mammaryScopeNote" style="margin:10px 0;padding:10px 14px;font-size:12px" role="note">Nota: quando houver avaliação axilar formal, registre a lateralidade e utilize também o exame específico de axilas.</div>
                 <div class="progress">
                     <span id="progressBar"></span>
@@ -2430,59 +2446,70 @@
         wall: {
             title: 'Ultrassonografia da parede abdominal',
             short: 'Parede abdominal',
-            desc: 'Informe topografia e medidas do defeito ou da coleção. Avaliação dinâmica pode ser descrita no campo próprio.',
+            desc: 'Selecione um modelo rápido ou descreva os achados da parede abdominal. O formulário clássico permanece disponível; o modo estruturado permite combinar diástases, hérnias e medidas pré-operatórias.',
             organs: [{
                 id: 'wall',
                 title: 'Parede abdominal',
-                normal: 'Planos musculares e subcutâneos sem alterações significativas. Não se identifica defeito herniário nas áreas avaliadas.',
+                normal: 'Pele e tecido subcutâneo sem alterações.\nMusculatura apresentando arranjo fibrilar característico.\nNão se identificam hérnias na região de estudo.\nNão se identificam coleções nesta topografia.',
                 fields: [{
-                    id: 'site',
-                    label: 'Topografia',
-                    type: 'text',
-                    placeholder: 'Ex.: região umbilical',
-                    full: true
+                    id: 'site', label: 'Topografia', type: 'text', placeholder: 'Ex.: região umbilical', full: true
                 }, {
-                    id: 'state',
-                    label: 'Achado',
-                    type: 'select',
-                    options: [['normal', 'Sem alterações'], ['hernia', 'Hérnia'], ['diastasis', 'Diástase dos retos'], ['collection', 'Coleção / hematoma'], ['nodule', 'Nódulo superficial']]
+                    id: 'state', label: 'Achado / modo de preenchimento', type: 'select',
+                    options: [['normal', 'Sem alterações'], ['hernia', 'Hérnia'], ['diastasis', 'Diástase dos retos'], ['collection', 'Coleção / hematoma'], ['nodule', 'Nódulo superficial'], ['structured', 'Modo estruturado — hérnias, diástase e pré-operatório']]
                 }, {
-                    id: 'defect',
-                    label: 'Defeito herniário (mm)',
-                    type: 'number',
-                    placeholder: 'Medida',
-                    show: ['hernia']
+                    id: 'defect', label: 'Defeito herniário (mm)', type: 'number', placeholder: 'Medida', show: ['hernia']
                 }, {
-                    id: 'content',
-                    label: 'Conteúdo herniário',
-                    type: 'select',
-                    options: [['fat', 'Gordura'], ['bowel', 'Alça intestinal'], ['other', 'Outro']],
-                    show: ['hernia']
+                    id: 'content', label: 'Conteúdo herniário', type: 'select',
+                    options: [['fat', 'Gordura'], ['bowel', 'Alça intestinal'], ['other', 'Outro']], show: ['hernia']
                 }, {
-                    id: 'dynamic',
-                    label: 'Manobra dinâmica',
-                    type: 'select',
-                    options: [['reducible', 'Redutível'], ['notreducible', 'Não redutível'], ['none', 'Não avaliada']],
-                    show: ['hernia']
+                    id: 'dynamic', label: 'Manobra dinâmica', type: 'select',
+                    options: [['reducible', 'Redutível'], ['notreducible', 'Não redutível'], ['none', 'Não avaliada']], show: ['hernia']
                 }, {
-                    id: 'size',
-                    label: 'Coleção/nódulo (cm)',
-                    type: 'text',
-                    placeholder: 'Medidas',
-                    show: ['collection', 'nodule']
+                    id: 'size', label: 'Coleção/nódulo (cm)', type: 'text', placeholder: 'Medidas', show: ['collection', 'nodule']
                 }, {
-                    id: 'diastasis',
-                    label: 'Afastamento (mm)',
-                    type: 'number',
-                    placeholder: 'Medida',
-                    show: ['diastasis']
+                    id: 'diastasis', label: 'Afastamento (mm)', type: 'number', placeholder: 'Medida', show: ['diastasis']
                 }, {
-                    id: 'note',
-                    label: 'Observações',
-                    type: 'text',
-                    placeholder: 'Opcional',
-                    full: true
-                }]
+                    id: 'note', label: 'Observações', type: 'text', placeholder: 'Opcional', full: true
+                },
+                {id:'diastasis1Enabled',label:'Incluir diástase 1',type:'checkbox',default:false,full:true,group:'Diástase dos retos abdominais',showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'diastasis1Site',label:'Topografia da diástase 1',type:'select',default:'supraumbilical',group:'Diástase dos retos abdominais',options:[['epigastric','Região epigástrica'],['supraumbilical','Região supraumbilical'],['umbilical','Ao nível da cicatriz umbilical'],['infraumbilical','Região infraumbilical']],showWhenAll:[{field:'state',values:['structured']},{field:'diastasis1Enabled',values:[true]}]},
+                {id:'diastasis1SizeCm',label:'Afastamento máximo (cm)',type:'number',step:'any',default:'',group:'Diástase dos retos abdominais',showWhenAll:[{field:'state',values:['structured']},{field:'diastasis1Enabled',values:[true]}]},
+                {id:'diastasis2Enabled',label:'Incluir uma segunda diástase',type:'checkbox',default:false,full:true,group:'Diástase dos retos abdominais',showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'diastasis2Site',label:'Topografia da diástase 2',type:'select',default:'umbilical',group:'Diástase dos retos abdominais',options:[['epigastric','Região epigástrica'],['supraumbilical','Região supraumbilical'],['umbilical','Região umbilical'],['infraumbilical','Região infraumbilical']],showWhenAll:[{field:'state',values:['structured']},{field:'diastasis2Enabled',values:[true]}]},
+                {id:'diastasis2SizeCm',label:'Afastamento máximo (cm)',type:'number',step:'any',default:'',group:'Diástase dos retos abdominais',showWhenAll:[{field:'state',values:['structured']},{field:'diastasis2Enabled',values:[true]}]},
+
+                {id:'hernia1Enabled',label:'Incluir hérnia 1',type:'checkbox',default:false,full:true,group:'Hérnia 1',showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'hernia1Site',label:'Topografia',type:'select',default:'umbilical',group:'Hérnia 1',options:[['supraumbilical','Supraumbilical'],['epigastric','Epigástrica'],['supraumbilicalEpigastric','Supraumbilical / epigástrica na linha média'],['umbilical','Umbilical'],['infraumbilical','Infraumbilical'],['incisional','Incisional'],['other','Outra topografia']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+                {id:'hernia1SiteOther',label:'Outra topografia',type:'text',default:'',group:'Hérnia 1',showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]},{field:'hernia1Site',values:['other']}]},
+                {id:'hernia1Defect',label:'Colo herniário (cm)',type:'text',default:'',placeholder:'Ex.: 1,5 × 1,5',group:'Hérnia 1',showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+                {id:'hernia1Content',label:'Conteúdo',type:'select',default:'fat',group:'Hérnia 1',options:[['fat','Tecido adiposo'],['bowel','Alças intestinais'],['fatAndBowel','Tecido adiposo e alças intestinais'],['other','Outro conteúdo'],['unspecified','Não especificado']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+                {id:'hernia1SacDimensions',label:'Dimensões do saco herniário (cm)',type:'text',default:'',placeholder:'Ex.: 3,1 × 1,1 × 2,0',group:'Hérnia 1',showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+                {id:'hernia1SacVolume',label:'Volume do saco (cm³)',type:'number',step:'any',default:'',group:'Hérnia 1',showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+                {id:'hernia1Reducibility',label:'Comportamento dinâmico',type:'select',default:'notAssessed',group:'Hérnia 1',options:[['notAssessed','Não descrito'],['reducible','Reduz ao repouso'],['partial','Reduz parcialmente ao repouso'],['notReducible','Não redutível']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia1Enabled',values:[true]}]},
+
+                {id:'hernia2Enabled',label:'Incluir hérnia 2',type:'checkbox',default:false,full:true,group:'Hérnia 2',showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'hernia2Site',label:'Topografia',type:'select',default:'umbilical',group:'Hérnia 2',options:[['supraumbilical','Supraumbilical'],['epigastric','Epigástrica'],['supraumbilicalEpigastric','Supraumbilical / epigástrica na linha média'],['umbilical','Umbilical'],['infraumbilical','Infraumbilical'],['incisional','Incisional'],['other','Outra topografia']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+                {id:'hernia2SiteOther',label:'Outra topografia',type:'text',default:'',group:'Hérnia 2',showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]},{field:'hernia2Site',values:['other']}]},
+                {id:'hernia2Defect',label:'Colo herniário (cm)',type:'text',default:'',placeholder:'Ex.: 0,8 × 0,7',group:'Hérnia 2',showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+                {id:'hernia2Content',label:'Conteúdo',type:'select',default:'fat',group:'Hérnia 2',options:[['fat','Tecido adiposo'],['bowel','Alças intestinais'],['fatAndBowel','Tecido adiposo e alças intestinais'],['other','Outro conteúdo'],['unspecified','Não especificado']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+                {id:'hernia2SacDimensions',label:'Dimensões do saco herniário (cm)',type:'text',default:'',placeholder:'Ex.: 3,1 × 1,1 × 2,0',group:'Hérnia 2',showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+                {id:'hernia2SacVolume',label:'Volume do saco (cm³)',type:'number',step:'any',default:'',group:'Hérnia 2',showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+                {id:'hernia2Reducibility',label:'Comportamento dinâmico',type:'select',default:'notAssessed',group:'Hérnia 2',options:[['notAssessed','Não descrito'],['reducible','Reduz ao repouso'],['partial','Reduz parcialmente ao repouso'],['notReducible','Não redutível']],showWhenAll:[{field:'state',values:['structured']},{field:'hernia2Enabled',values:[true]}]},
+
+                {id:'inguinalRingsState',label:'Anéis inguinais internos',type:'select',default:'none',group:'Achados complementares',options:[['none','Sem alargamento descrito'],['leftMore','Alargados, sobretudo à esquerda'],['bilateral','Alargados bilateralmente'],['rightMore','Alargados, sobretudo à direita']],showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'wallCollectionState',label:'Coleção na topografia examinada',type:'select',default:'absent',group:'Achados complementares',options:[['absent','Ausente'],['present','Presente']],showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'wallCollectionSite',label:'Topografia da coleção',type:'text',default:'',group:'Achados complementares',showWhenAll:[{field:'state',values:['structured']},{field:'wallCollectionState',values:['present']}]},
+                {id:'wallCollectionSize',label:'Dimensões da coleção (cm)',type:'text',default:'',group:'Achados complementares',showWhenAll:[{field:'state',values:['structured']},{field:'wallCollectionState',values:['present']}]},
+                {id:'preopThicknessEnabled',label:'Incluir medidas de espessura do panículo adiposo (pré-operatório)',type:'checkbox',default:false,full:true,group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']}]},
+                {id:'preopEpigastrium',label:'Epigástrio — linha alba (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopMesogastrium',label:'Mesogástrio — linha alba (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopHypogastrium',label:'Hipogástrio — linha alba (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopRightFlank',label:'Flanco direito — linha axilar anterior (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopLeftFlank',label:'Flanco esquerdo — linha axilar anterior (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopLeftIliacFossa',label:'Fossa ilíaca esquerda — linha hemiclavicular (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'preopRightIliacFossa',label:'Fossa ilíaca direita — linha hemiclavicular (cm)',type:'number',step:'any',default:'',group:'Avaliação pré-operatória',showWhenAll:[{field:'state',values:['structured']},{field:'preopThicknessEnabled',values:[true]}]},
+                {id:'wallStructuredNote',label:'Observações complementares',type:'textarea',default:'',full:true,group:'Achados complementares',placeholder:'Descrição adicional específica, sem substituir os campos estruturados.',showWhenAll:[{field:'state',values:['structured']}]}
+                ]
             }]
         },
         inguinal: {
@@ -7222,7 +7249,8 @@
         const condition = f.showWhen;
         const conditionValue = condition ? organState[condition.field] : undefined;
         const dependentVisible = !condition || matches(conditionValue, condition.values);
-        return basicVisible && dependentVisible;
+        const allConditionsVisible = !Array.isArray(f.showWhenAll) || f.showWhenAll.every(c => matches(organState[c.field], c.values));
+        return basicVisible && dependentVisible && allConditionsVisible;
     }
     function updateSideVisibility() {
         const grid = $('#organGrid');
@@ -7306,6 +7334,7 @@
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
         $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
         $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
+        $('#wallQuickTemplateField').classList.toggle('hidden', current !== 'wall');
         if (current === 'abdomen') {
             $('#abdomenSubtype').value = values.abdomen.__general?.subtype || 'total';
             $('#abdomenUrgent').checked = !!values.abdomen.__general?.urgent;
@@ -8773,21 +8802,70 @@
             return appendDetail(base, [v('site') ? 'Localização: ' + v('site') : '', v('size') ? 'Dimensões: ' + v('size') + ' cm' : '', v('note')])
         }
         if (current === 'wall') {
-            if (s === 'normal')
-                return appendDetail(o.normal, [v('site') ? 'Topografia examinada: ' + v('site') : '']);
+            if (s === 'structured') {
+                const state = values.wall.wall;
+                const clean = x => String(x ?? '').trim();
+                const fmt = x => clean(x).replace(/\.(?=\d)/g, ',');
+                const lines = ['Pele e tecido subcutâneo sem alterações.'];
+                if (state.preopThicknessEnabled) {
+                    lines.push('Espessura do panículo adiposo subcutâneo:');
+                    const preop = [
+                        ['Epigástrio', state.preopEpigastrium, 'a nível da linha alba'],
+                        ['Mesogástrio', state.preopMesogastrium, 'a nível da linha alba'],
+                        ['Hipogástrio', state.preopHypogastrium, 'a nível da linha alba'],
+                        ['Flanco direito', state.preopRightFlank, 'a nível da linha axilar anterior'],
+                        ['Flanco esquerdo', state.preopLeftFlank, 'a nível da linha axilar anterior'],
+                        ['Fossa ilíaca esquerda', state.preopLeftIliacFossa, 'a nível da linha hemiclavicular'],
+                        ['Fossa ilíaca direita', state.preopRightIliacFossa, 'a nível da linha hemiclavicular']
+                    ];
+                    preop.forEach(([label, value, loc]) => lines.push(`${label}: ${clean(value) ? 'até ' + fmt(value) : '____'} cm ${loc};`));
+                }
+                const regionNames = {epigastric:'na região epigástrica',supraumbilical:'na região supraumbilical',umbilical:'ao nível da cicatriz umbilical',infraumbilical:'na região infraumbilical'};
+                for (const i of [1,2]) {
+                    if (state[`diastasis${i}Enabled`]) {
+                        const loc = regionNames[state[`diastasis${i}Site`]] || '';
+                        const size = clean(state[`diastasis${i}SizeCm`]);
+                        lines.push(`Diástase dos retos abdominais${size ? ' estimada em até ' + fmt(size) + ' cm' : ''} ${loc}.`.replace(/\s+\./g,'.'));
+                    }
+                }
+                const siteNames = {supraumbilical:'supraumbilical',epigastric:'epigástrica',supraumbilicalEpigastric:'supraumbilical / epigástrica na linha média',umbilical:'umbilical',infraumbilical:'infraumbilical',incisional:'incisional'};
+                const contentNames = {fat:'conteúdo adiposo',bowel:'alças intestinais',fatAndBowel:'conteúdo adiposo e alças intestinais',other:'outro conteúdo',unspecified:''};
+                for (const i of [1,2]) {
+                    if (!state[`hernia${i}Enabled`]) continue;
+                    const code = state[`hernia${i}Site`];
+                    const site = code === 'other' ? clean(state[`hernia${i}SiteOther`]) : (siteNames[code] || 'a caracterizar');
+                    const details = [];
+                    if (clean(state[`hernia${i}Defect`])) details.push('colo de ' + fmt(state[`hernia${i}Defect`]) + ' cm');
+                    const contents = contentNames[state[`hernia${i}Content`]];
+                    if (contents) details.push('insinuação de ' + contents);
+                    if (clean(state[`hernia${i}SacDimensions`])) details.push('saco herniário medindo ' + fmt(state[`hernia${i}SacDimensions`]) + ' cm');
+                    if (clean(state[`hernia${i}SacVolume`])) details.push('volume do saco de ' + fmt(state[`hernia${i}SacVolume`]) + ' cm³');
+                    const dynamic = {reducible:'reduz ao repouso',partial:'reduz parcialmente ao repouso',notReducible:'não redutível'}[state[`hernia${i}Reducibility`]];
+                    if (dynamic) details.push(dynamic);
+                    lines.push('Hérnia ' + site + (details.length ? ', com ' + details.join('; ') : '') + '.');
+                }
+                lines.push('Musculatura apresentando arranjo fibrilar característico.');
+                if (!state.hernia1Enabled && !state.hernia2Enabled) lines.push('Não se identificam hérnias na região de estudo.');
+                if (state.inguinalRingsState && state.inguinalRingsState !== 'none') {
+                    const rings = {leftMore:'Alargamento dos anéis inguinais internos, sobretudo o esquerdo, sem insinuação de alças intestinais pelos canais inguinais.',bilateral:'Alargamento dos anéis inguinais internos bilateralmente, sem insinuação de alças intestinais pelos canais inguinais.',rightMore:'Alargamento dos anéis inguinais internos, sobretudo o direito, sem insinuação de alças intestinais pelos canais inguinais.'};
+                    lines.push(rings[state.inguinalRingsState]);
+                }
+                if (state.wallCollectionState === 'present') {
+                    const loc = clean(state.wallCollectionSite) ? ' na topografia ' + clean(state.wallCollectionSite) : '';
+                    const size = clean(state.wallCollectionSize) ? ', medindo ' + fmt(state.wallCollectionSize) + ' cm' : '';
+                    lines.push('Coleção nesta topografia' + loc + size + '.');
+                } else {
+                    lines.push('Não se identificam coleções nesta topografia.');
+                }
+                if (clean(state.wallStructuredNote)) lines.push(clean(state.wallStructuredNote));
+                return lines.join('\n');
+            }
+            if (s === 'normal') return o.normal;
             if (s === 'hernia')
-                return appendDetail('Defeito herniário na parede abdominal.', [v('site') ? 'Topografia: ' + v('site') : '', v('defect') ? 'Colo medindo ' + v('defect') + ' mm' : '', v('content') ? 'Conteúdo: ' + opt(o.id, 'content', {
-                    'fat': 'gordura',
-                    'bowel': 'alça intestinal',
-                    'other': 'outro'
-                }) : '', v('dynamic') ? 'Manobra dinâmica: ' + opt(o.id, 'dynamic', {
-                    'reducible': 'redutível',
-                    'notreducible': 'não redutível',
-                    'none': 'não avaliada'
-                }) : '']);
+                return appendDetail('Defeito herniário na parede abdominal.', [v('site') ? 'Topografia: ' + v('site') : '', v('defect') ? 'Colo medindo ' + v('defect') + ' mm' : '', v('content') ? 'Conteúdo: ' + opt(o.id, 'content', {'fat':'gordura','bowel':'alça intestinal','other':'outro'}) : '', v('dynamic') ? 'Manobra dinâmica: ' + opt(o.id, 'dynamic', {'reducible':'redutível','notreducible':'não redutível','none':'não avaliada'}) : '', v('note')]);
             if (s === 'diastasis')
-                return appendDetail('Diástase dos músculos retos abdominais.', [v('site') ? 'Topografia: ' + v('site') : '', v('diastasis') ? 'Afastamento de ' + v('diastasis') + ' mm' : '']);
-            return appendDetail(s === 'collection' ? 'Coleção/hematoma nos planos da parede abdominal.' : 'Nódulo superficial na parede abdominal.', [v('site') ? 'Topografia: ' + v('site') : '', v('size') ? 'Dimensões: ' + v('size') + ' cm' : '', v('note')])
+                return appendDetail('Diástase dos músculos retos abdominais.', [v('site') ? 'Topografia: ' + v('site') : '', v('diastasis') ? 'Afastamento de ' + v('diastasis') + ' mm' : '', v('note')]);
+            return appendDetail(s === 'collection' ? 'Coleção/hematoma nos planos da parede abdominal.' : 'Nódulo superficial na parede abdominal.', [v('site') ? 'Topografia: ' + v('site') : '', v('size') ? 'Dimensões: ' + v('size') + ' cm' : '', v('note')]);
         }
         if (current === 'inguinal') {
             if (!selectedInguinalSides().includes(o.id)) return '';
@@ -8904,6 +8982,35 @@
         if (current === 'mammary') return mammaryConclusion();
         if (current === 'axilla') return axillaConclusion();
         if (current === 'cervical') return cervicalConclusion();
+        if (current === 'wall') {
+            const state = values.wall.wall;
+            if (state.state === 'normal') return 'Exame dentro dos limites da normalidade.';
+            if (state.state === 'structured') {
+                const lines = [];
+                const regionNames = {epigastric:'na região epigástrica',supraumbilical:'na região supraumbilical',umbilical:'ao nível da cicatriz umbilical',infraumbilical:'na região infraumbilical'};
+                for (const i of [1,2]) {
+                    if (state[`diastasis${i}Enabled`]) {
+                        const loc = regionNames[state[`diastasis${i}Site`]] || '';
+                        lines.push(('Diástase dos retos abdominais' + (loc ? ' ' + loc : '') + (state[`diastasis${i}SizeCm`] ? ', com afastamento de até ' + String(state[`diastasis${i}SizeCm`]).replace(/\.(?=\d)/g, ',') + ' cm' : '') + '.').replace(/\s+\./g,'.'));
+                    }
+                }
+                const siteNames = {supraumbilical:'supraumbilical',epigastric:'epigástrica',supraumbilicalEpigastric:'supraumbilical / epigástrica na linha média',umbilical:'umbilical',infraumbilical:'infraumbilical',incisional:'incisional'};
+                const contentNames = {fat:'conteúdo adiposo, sem alças intestinais',bowel:'alças intestinais',fatAndBowel:'conteúdo adiposo e alças intestinais',other:'outro conteúdo',unspecified:'conteúdo a caracterizar'};
+                for (const i of [1,2]) {
+                    if (!state[`hernia${i}Enabled`]) continue;
+                    const code = state[`hernia${i}Site`];
+                    const site = code === 'other' ? (String(state[`hernia${i}SiteOther`] || '').trim() || 'a caracterizar') : (siteNames[code] || 'a caracterizar');
+                    const content = contentNames[state[`hernia${i}Content`]] || 'conteúdo a caracterizar';
+                    lines.push(`Hérnia ${site}, com insinuação de ${content}.`);
+                }
+                const rings = {leftMore:'Alargamento dos anéis inguinais internos, sobretudo à esquerda, sem insinuação de alças intestinais.',bilateral:'Alargamento dos anéis inguinais internos bilateralmente, sem insinuação de alças intestinais.',rightMore:'Alargamento dos anéis inguinais internos, sobretudo à direita, sem insinuação de alças intestinais.'};
+                if (rings[state.inguinalRingsState]) lines.push(rings[state.inguinalRingsState]);
+                if (state.wallCollectionState === 'present') lines.push('Coleção da parede abdominal' + (state.wallCollectionSite ? ' em ' + state.wallCollectionSite : '') + (state.wallCollectionSize ? ', medindo ' + state.wallCollectionSize + ' cm' : '') + '.');
+                if (state.preopThicknessEnabled && !lines.length) lines.push('Exame dentro dos limites da normalidade.');
+                if (state.wallStructuredNote && state.wallStructuredNote.trim()) lines.push(state.wallStructuredNote.trim());
+                return lines.length ? lines.join('\n') : 'Exame dentro dos limites da normalidade.';
+            }
+        }
         if (current === 'inguinal') {
             const sides = selectedInguinalSides();
             const herniaLines = [];
@@ -9706,6 +9813,36 @@
         generateReport();
         saveDraft();
         showToast('Modelo de joelho aplicado. Revise o laudo antes de finalizar.');
+    });
+
+    const wallQuickModels = {
+        wallNormal: {values:{state:'normal'}},
+        wallDiastasis: {values:{state:'structured',diastasis1Enabled:true,diastasis1Site:'umbilical',diastasis1SizeCm:'1.8'}},
+        wallDiastasisHernia: {values:{state:'structured',diastasis1Enabled:true,diastasis1Site:'supraumbilical',diastasis1SizeCm:'3.0',hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacDimensions:'3,1 × 1,1 × 2,0',hernia2SacVolume:'3.5'}},
+        wallHerniaDiastasis: {values:{state:'structured',diastasis1Enabled:true,diastasis1Site:'epigastric',diastasis1SizeCm:'',diastasis2Enabled:true,diastasis2Site:'umbilical',diastasis2SizeCm:'',hernia1Enabled:true,hernia1Site:'umbilical',hernia1Defect:'',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'',hernia2Content:'fat',hernia2SacDimensions:'',hernia2SacVolume:''}},
+        wallHerniaOnly: {values:{state:'structured',hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacDimensions:'3,1 × 1,1 × 2,0',hernia2SacVolume:'3.5'}},
+        wallPreop: {values:{state:'structured',preopThicknessEnabled:true}}
+    };
+    $('#applyWallQuickTemplate').addEventListener('click', () => {
+        const id = $('#wallQuickTemplate').value;
+        const model = wallQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de parede abdominal.'); return; }
+        const label = $('#wallQuickTemplate').selectedOptions[0]?.textContent || 'modelo de parede abdominal';
+        if (!confirm(`Aplicar “${label}” e substituir os achados atuais da parede abdominal? As medidas exemplificativas devem ser confirmadas ou substituídas.`)) return;
+        const organ = exams.wall.organs[0];
+        const state = {};
+        for (const f of organ.fields) {
+            if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
+            else if (f.type === 'select' || f.type === 'radio') state[f.id] = f.default !== undefined ? f.default : f.options[0][0];
+            else state[f.id] = f.default !== undefined ? f.default : '';
+        }
+        Object.assign(state, model.values || {});
+        values.wall.wall = state;
+        $('#wallQuickTemplate').value = '';
+        selectExam('wall');
+        reportTouched = false;
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de parede abdominal aplicado; confira as medidas antes de finalizar.');
     });
 
     $('#applyInguinalQuickTemplate').addEventListener('click', () => {
