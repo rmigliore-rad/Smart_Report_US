@@ -1287,10 +1287,10 @@
                             <option value="cystsBilateralB2">Cistos bilaterais (BI-RADS 2)</option>
                             <option value="lipomaB2">Lipoma intramamário (BI-RADS 2)</option>
                             <option value="microcystsB3">Microcistos agrupados (BI-RADS 3)</option>
-                            <option value="noduleB3">Nódulo provavelmente benigno (BI-RADS 3)</option>
-                            <option value="noduleB4">Nódulo suspeito (BI-RADS 4)</option>
+                            <option value="noduleB3">Nódulo — BI-RADS 3</option>
+                            <option value="noduleB4">Nódulo — BI-RADS 4</option>
                             <option value="mammaryDopplerNodules">Mamas com Doppler e múltiplos nódulos (BI-RADS 3)</option>
-                            <option value="noduleB5">Nódulo altamente suspeito (BI-RADS 5)</option>
+                            <option value="noduleB5">Nódulo — BI-RADS 5</option>
                             <option value="architecturalDistortionB4C">Distorção arquitetural (BI-RADS 4C)</option>
                             <option value="intramammaryNodeB2">Linfonodo intramamário (BI-RADS 2)</option>
                             <option value="mammaryStructured">Mamas e axilas — estruturado</option>
@@ -1298,6 +1298,22 @@
                         <button class="btn primary" id="applyMammaryQuickTemplate" type="button">Aplicar modelo</button>
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo substitui os achados mamários atuais; não inventa dimensões ausentes. Confira lateralidade, localização, medidas, BI-RADS e recomendação antes de concluir.</p>
+                </div>
+                <div id="pelvicAbdominalQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de pelve por via abdominal">
+                    <div class="field-group-title">Modelos rápidos de ultrassonografia pélvica por via abdominal</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="pelvicAbdominalQuickTemplate" style="flex:1 1 300px;min-width:0">
+                            <option value="">Selecionar modelo pélvico…</option>
+                            <option value="adultNormal">Pelve mulher — normal</option>
+                            <option value="adultMullerianHemorrhagicCyst">Variante mülleriana + cisto hemorrágico à direita</option>
+                            <option value="childNormal11">Pelve criança — proporção corpo-colo 1:1</option>
+                            <option value="childNormal15">Pelve criança — proporção corpo-colo 1,5:1</option>
+                            <option value="childAdvanced15">Pelve criança — proporção 1,5:1, dimensões aumentadas</option>
+                            <option value="childPuberty">Pelve criança — sinais de desenvolvimento puberal</option>
+                        </select>
+                        <button class="btn primary" id="applyPelvicAbdominalQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">Os modelos limpam os achados desse exame e preenchem o padrão selecionado. Medidas ausentes permanecem em branco; confira perfil etário e achados antes de concluir.</p>
                 </div>
                 <div id="softQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de partes moles">
                     <div class="field-group-title">Modelos rápidos de partes moles</div>
@@ -2168,6 +2184,55 @@
             }
             ]
         },
+        pelvicAbdominal: {
+            title: 'Ultrassonografia pélvica por via abdominal',
+            short: 'Pelve abdominal',
+            desc: 'Formulário para pelve feminina por via abdominal, com modelos para adultas e crianças. Preencha medidas e caracterização dos achados observados.',
+            organs: [
+                {id:'pelvicBladder',title:'Bexiga',normal:'Bexiga repleta, com paredes regulares e conteúdo anecoico.',fields:[
+                    {id:'state',label:'Aspecto vesical',type:'select',default:'normal',group:'Achados principais',options:[['normal','Repleta, sem alterações'],['underfilled','Pouco repleta'],['wall','Espessamento parietal'],['content','Conteúdo ecogênico / sedimento']]},
+                    {id:'note',label:'Descrição complementar',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['wall','content']},group:'Achados principais'}
+                ]},
+                {id:'uterus',title:'Útero',normal:'',fields:[
+                    {id:'profile',label:'Perfil do exame',type:'select',default:'adult',group:'Configuração e morfologia',options:[['adult','Mulher adulta'],['child','Criança / avaliação do desenvolvimento puberal']]},
+                    {id:'state',label:'Achado uterino',type:'select',default:'normal',group:'Configuração e morfologia',options:[['normal','Sem alteração focal'],['mullerianVariant','Indentação do fundo da cavidade / variante mülleriana'],['fibroids','Nódulos miometriais / miomas'],['enlarged','Aumento das dimensões uterinas']]},
+                    {id:'position',label:'Posição uterina',type:'select',default:'avf',group:'Configuração e morfologia',options:[['avf','Anteversoflexão (AVF)'],['anteversion','Anteversão'],['retroversion','Retroversão'],['other','Outra / não especificada']]},
+                    {id:'bodyCervixRatio',label:'Proporção corpo-colo',type:'select',default:'',group:'Avaliação pediátrica',options:[['','Não especificada'],['1:1','1:1'],['1.5:1','1,5:1'],['2:1','2:1'],['other','Outra']]},
+                    {id:'bodyCervixRatioOther',label:'Outra proporção corpo-colo',type:'text',default:'',showWhen:{field:'bodyCervixRatio',values:['other']},group:'Avaliação pediátrica'},
+                    {id:'development',label:'Desenvolvimento uterino (criança)',type:'select',default:'expected',group:'Avaliação pediátrica',options:[['expected','Dentro do esperado para a faixa etária'],['aboveExpected','Dimensões acima do habitual para a faixa etária'],['pubertal','Sinais de desenvolvimento puberal']]},
+                    {id:'long',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
+                    {id:'ap',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
+                    {id:'trans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
+                    {id:'volume',label:'Volume uterino (cm³), se já calculado',type:'number',default:'',step:'any',group:'Medidas uterinas'},
+                    {id:'note',label:'Descrição complementar do útero/cavidade',type:'textarea',default:'',full:true,group:'Descrição complementar'}
+                ]},
+                {id:'endometrium',title:'Cavidade uterina e endométrio',normal:'',fields:[
+                    {id:'state',label:'Aspecto endometrial',type:'select',default:'normal',group:'Achados principais',options:[['normal','Aspecto habitual'],['filiform','Filiforme — contexto pediátrico'],['thick','Espessado'],['polyp','Imagem focal / possível pólipo'],['fluid','Conteúdo líquido na cavidade']]},
+                    {id:'thickness',label:'Espessura endometrial (mm)',type:'number',default:'',step:'any',group:'Medidas'},
+                    {id:'note',label:'Descrição complementar',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['thick','polyp','fluid']},group:'Descrição complementar'}
+                ]},
+                {id:'ovaryR',title:'Ovário direito',normal:'',fields:[
+                    {id:'state',label:'Aspecto do ovário direito',type:'select',default:'normal',group:'Achados principais',options:[['normal','Morfologia habitual / volume esperado'],['enlarged','Volume aumentado para a faixa etária'],['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['pcos','Morfologia policística'],['notseen','Não visualizado'],['mass','Lesão focal a caracterizar']]},
+                    {id:'dimensions',label:'Dimensões ovarianas (cm)',type:'text',default:'',group:'Medidas',placeholder:'Ex.: 3,2 × 2,4 × 2,0'},
+                    {id:'volume',label:'Volume ovariano (cm³)',type:'number',default:'',step:'any',group:'Medidas'},
+                    {id:'lesionSize',label:'Maior dimensão da lesão (cm)',type:'number',default:'',step:'any',showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'},
+                    {id:'note',label:'Topografia / descrição da lesão',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'}
+                ]},
+                {id:'ovaryL',title:'Ovário esquerdo',normal:'',fields:[
+                    {id:'state',label:'Aspecto do ovário esquerdo',type:'select',default:'normal',group:'Achados principais',options:[['normal','Morfologia habitual / volume esperado'],['enlarged','Volume aumentado para a faixa etária'],['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['pcos','Morfologia policística'],['notseen','Não visualizado'],['mass','Lesão focal a caracterizar']]},
+                    {id:'dimensions',label:'Dimensões ovarianas (cm)',type:'text',default:'',group:'Medidas',placeholder:'Ex.: 3,2 × 2,4 × 2,0'},
+                    {id:'volume',label:'Volume ovariano (cm³)',type:'number',default:'',step:'any',group:'Medidas'},
+                    {id:'lesionSize',label:'Maior dimensão da lesão (cm)',type:'number',default:'',step:'any',showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'},
+                    {id:'note',label:'Topografia / descrição da lesão',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'}
+                ]},
+                {id:'culdesac',title:'Cavidade pélvica',normal:'Cavidade pélvica sem líquido livre significativo.',fields:[
+                    {id:'state',label:'Líquido livre',type:'select',default:'none',group:'Achados principais',options:[['none','Ausente / sem quantidade significativa'],['small','Pequena quantidade'],['moderate','Quantidade moderada'],['large','Grande quantidade']]}
+                ]},
+                {id:'pelvicMeta',title:'Recomendação complementar',normal:'',fields:[
+                    {id:'recommendation',label:'Recomendação',type:'select',default:'none',group:'Recomendação',options:[['none','Não acrescentar'],['controlCycles','Controle ecográfico em dois ciclos ou 60 dias'],['mriPelvis','Correlacionar com RM de pelve'],['controlAndMRI','Controle ecográfico em dois ciclos ou 60 dias e correlação com RM de pelve']]}
+                ]}
+            ]
+        },
         scrotum: {
             title: 'Ultrassonografia da bolsa escrotal com Doppler',
             short: 'Bolsa escrotal',
@@ -2437,7 +2502,7 @@
                 {id:'microcystsSkin',label:'Distância da pele (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
                 {id:'microcystsSize',label:'Dimensões do conjunto (cm)',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',placeholder:'Ex.: 0,8 × 0,4 × 0,7'},
                 {id:'distortionEnabled',label:'Incluir distorção arquitetural',type:'checkbox',default:false,full:true,group:'Distorção arquitetural'},
-                {id:'distortionBirads',label:'BI-RADS do achado',type:'select',default:'4c',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['2','B2 — pós-cirúrgica benigna'],['4a','B4A'],['4b','B4B'],['4c','B4C']]},
+                {id:'distortionBirads',label:'BI-RADS do achado',type:'select',default:'4c',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['2','BI-RADS 2'],['3','BI-RADS 3'],['4','BI-RADS 4'],['4a','BI-RADS 4A'],['4b','BI-RADS 4B'],['4c','BI-RADS 4C'],['5','BI-RADS 5']]},
                 {id:'distortionSide',label:'Mama',type:'select',default:'left',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['right','Direita'],['left','Esquerda']]},
                 {id:'distortionLocation',label:'Quadrante/topografia',type:'text',default:'',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
                 {id:'distortionClock',label:'Horas',type:'text',default:'',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural'},
@@ -2453,7 +2518,7 @@
                 {id:'dopplerNote',label:'Descrição Doppler',type:'textarea',default:'',full:true,showWhen:{field:'dopplerState',values:['abnormal']},group:'Doppler'},
                 {id:'mammographyCorrelation',label:'Incluir correlação com achado mamográfico BI-RADS 0',type:'checkbox',default:false,full:true,group:'Análise comparativa'},
                 {id:'mammographyDate',label:'Data da mamografia',type:'date',default:'',showWhen:{field:'mammographyCorrelation',values:[true]},group:'Análise comparativa'},
-                {id:'birads',label:'Classificação ACR BI-RADS',type:'select',default:'1',group:'Impressão e recomendação',options:[['none','Não aplicar BI-RADS'],['1','1 — Normal'],['2','2 — Benigno'],['3','3 — Provavelmente benigno'],['4','4 — Suspeito'],['4a','4A — Suspeição baixa'],['4b','4B — Suspeição intermediária'],['4c','4C — Suspeição moderada/alta'],['5','5 — Altamente suspeito']]},
+                {id:'birads',label:'Classificação ACR BI-RADS',type:'select',default:'1',group:'Impressão e recomendação',options:[['none','Não aplicar BI-RADS'],['1','BI-RADS 1'],['2','BI-RADS 2'],['3','BI-RADS 3'],['4','BI-RADS 4'],['4a','BI-RADS 4A'],['4b','BI-RADS 4B'],['4c','BI-RADS 4C'],['5','BI-RADS 5']]},
                 {id:'recommendation',label:'Recomendação',type:'select',default:'routine',group:'Impressão e recomendação',options:[['routine','Seguimento de rotina'],['sixMonths','Controle ultrassonográfico em 6 meses'],['histology','Correlação com estudo histopatológico'],['mammography','Correlacionar com mamografia'],['none','Não incluir recomendação']]},
                 {id:'impressionText',label:'Impressão diagnóstica complementar / personalizada',type:'textarea',default:'',full:true,group:'Impressão e recomendação',placeholder:'Opcional. Use para diagnóstico específico quando não houver classificação BI-RADS.'},
                 {id:'additionalFindings',label:'Outros achados (opcional)',type:'textarea',default:'',full:true,group:'Outros achados',placeholder:'Descreva somente achados observados que não estejam contemplados nos campos.'}
@@ -2464,7 +2529,7 @@
                 const cond = {field:`n${i}Enabled`,values:[true]};
                 fields.push(
                     {id:`n${i}Enabled`,label:`Incluir nódulo ${i}`,type:'checkbox',default:false,full:true,group:g},
-                    {id:`n${i}Category`,label:'Categoria do achado',type:'select',default:'B3',showWhen:cond,group:g,options:[['B3','B3 — provavelmente benigno'],['B4','B4 — suspeito'],['B4A','B4A'],['B4B','B4B'],['B4C','B4C'],['B5','B5 — altamente suspeito']]},
+                    {id:`n${i}Category`,label:'Classificação BI-RADS do nódulo',type:'select',default:'B3',showWhen:cond,group:g,options:[['B2','BI-RADS 2'],['B3','BI-RADS 3'],['B4','BI-RADS 4'],['B4A','BI-RADS 4A'],['B4B','BI-RADS 4B'],['B4C','BI-RADS 4C'],['B5','BI-RADS 5']]},
                     {id:`n${i}Side`,label:'Mama',type:'select',default:'left',showWhen:cond,group:g,options:[['right','Direita'],['left','Esquerda']]},
                     {id:`n${i}Quadrant`,label:'Quadrante/topografia',type:'select',default:'',showWhen:cond,group:g,options:quadrantOptions.map(x=>[...x])},
                     {id:`n${i}Clock`,label:'Horas',type:'text',default:'',showWhen:cond,group:g,placeholder:'Ex.: 10/11'},
@@ -7372,6 +7437,7 @@
         $('#abdomenGeneralPanel').classList.toggle('hidden', current !== 'abdomen');
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
         $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
+        $('#pelvicAbdominalQuickTemplateField').classList.toggle('hidden', current !== 'pelvicAbdominal');
         $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
         $('#wallQuickTemplateField').classList.toggle('hidden', current !== 'wall');
         $('#softQuickTemplateField').classList.toggle('hidden', current !== 'soft');
@@ -8352,7 +8418,7 @@
             if (clean(s.implantNote)) lines.push(clean(s.implantNote) + '.');
         }
         if (s.postSurgicalPattern && s.postSurgicalPattern !== 'none') {
-            const postText = {single:'Área de distorção arquitetural mamária em correspondência com sítio de manipulação cirúrgica prévia (B2).',multiple:'Áreas de distorção arquitetural mamária, em correspondência com relato de manipulação cirúrgica prévia, compatíveis com alterações pós-cirúrgicas (B2).',other:'Alterações pós-cirúrgicas mamárias'}[s.postSurgicalPattern];
+            const postText = {single:'Área de distorção arquitetural mamária em correspondência com sítio de manipulação cirúrgica prévia (BI-RADS 2).',multiple:'Áreas de distorção arquitetural mamária, em correspondência com relato de manipulação cirúrgica prévia, compatíveis com alterações pós-cirúrgicas (BI-RADS 2).',other:'Alterações pós-cirúrgicas mamárias'}[s.postSurgicalPattern];
             if (postText) lines.push(postText + (s.postSurgicalPattern === 'other' && clean(s.postSurgicalLocation) ? ': ' + clean(s.postSurgicalLocation) + '.' : ''));
             if (s.postSurgicalPattern !== 'other' && clean(s.postSurgicalLocation)) lines.push(clean(s.postSurgicalLocation) + '.');
         }
@@ -8366,7 +8432,7 @@
             if (side) cystLine += (loc ? ' da mama ' : ' na mama ') + side;
             else cystLine += ' (lateralidade a preencher)';
             if (s.cystSingleSize) cystLine += ', medindo ' + numberText(s.cystSingleSize) + ' cm';
-            lines.push(cystLine + ' (B2).');
+            lines.push(cystLine + ' (BI-RADS 2).');
             cystFinding = true;
         } else if (cystPattern !== 'none') {
             const bilateral = cystPattern === 'bilateral' || cystPattern === 'bilateralInframillimetric';
@@ -8381,11 +8447,11 @@
             const detail = [];
             if (right && (clean(s.cystRightLocation) || s.cystRightSize)) detail.push('o maior à direita' + (clean(s.cystRightLocation) ? ' no ' + clean(s.cystRightLocation) : '') + (s.cystRightSize ? ', medindo ' + numberText(s.cystRightSize) + ' cm' : ''));
             if (left && (clean(s.cystLeftLocation) || s.cystLeftSize)) detail.push('o maior à esquerda' + (clean(s.cystLeftLocation) ? ' no ' + clean(s.cystLeftLocation) : '') + (s.cystLeftSize ? ', medindo ' + numberText(s.cystLeftSize) + ' cm' : ''));
-            lines.push(description + (detail.length ? ', ' + detail.join(' e ') : '') + ' (B2).');
+            lines.push(description + (detail.length ? ', ' + detail.join(' e ') : '') + ' (BI-RADS 2).');
             cystFinding = true;
         }
         if (s.lipomaEnabled) {
-            lines.push(`Nódulo ecogênico homogêneo, de limites definidos, paralelo à pele, sem sombra acústica ou calcificações, compatível com lipoma intramamário${clean(s.lipomaLocation) ? ' localizado no ' + clean(s.lipomaLocation) : ''} da mama ${sideLabel(s.lipomaSide)}${s.lipomaSize ? ', medindo ' + numberText(s.lipomaSize) + ' cm' : ''} (B2).`);
+            lines.push(`Nódulo ecogênico homogêneo, de limites definidos, paralelo à pele, sem sombra acústica ou calcificações, compatível com lipoma intramamário${clean(s.lipomaLocation) ? ' localizado no ' + clean(s.lipomaLocation) : ''} da mama ${sideLabel(s.lipomaSide)}${s.lipomaSize ? ', medindo ' + numberText(s.lipomaSize) + ' cm' : ''} (BI-RADS 2).`);
             focalFinding = true;
         }
         if (s.microcystsEnabled) {
@@ -8394,7 +8460,7 @@
             const distances = [];
             if (s.microcystsPapilla) distances.push(`${numberText(s.microcystsPapilla)} cm da papila`);
             if (s.microcystsSkin) distances.push(`${numberText(s.microcystsSkin)} cm da pele`);
-            lines.push(`Microcistos agrupados (B3) localizados${loc}${distances.length ? ', distando ' + distances.join(' e ') : ''}${clean(s.microcystsSize) ? ': o conjunto medindo ' + clean(s.microcystsSize) + ' cm' : ''}.`);
+            lines.push(`Microcistos agrupados (BI-RADS 3) localizados${loc}${distances.length ? ', distando ' + distances.join(' e ') : ''}${clean(s.microcystsSize) ? ': o conjunto medindo ' + clean(s.microcystsSize) + ' cm' : ''}.`);
             focalFinding = true;
         }
         if (s.distortionEnabled) {
@@ -8406,13 +8472,13 @@
             if (s.distortionSkin) distances.push(`${numberText(s.distortionSkin)} cm da pele`);
             if (distances.length) detail += ', distando ' + distances.join(' e ');
             if (clean(s.distortionSize)) detail += `, medindo ${clean(s.distortionSize)} cm`;
-            lines.push(`Distorção arquitetural${location}${detail} (B${String(s.distortionBirads || '4c').replace(/^4([abc])$/i, '4$1').toUpperCase()}).`);
+            lines.push(`Distorção arquitetural${location}${detail} (BI-RADS ${String(s.distortionBirads || '4c').replace(/^4([abc])$/i, '4$1').toUpperCase()}).`);
             focalFinding = true;
         }
         if (s.intramammaryNodeEnabled) {
             const location = clean(s.intramammaryNodeLocation) ? ` no ${clean(s.intramammaryNodeLocation)}` : '';
             const clock = clean(s.intramammaryNodeClock) ? `, às ${clean(s.intramammaryNodeClock)} horas` : '';
-            lines.push(`Linfonodo intramamário${location}${clock} da mama ${sideLabel(s.intramammaryNodeSide)}${s.intramammaryNodeSize ? ', medindo ' + numberText(s.intramammaryNodeSize) + ' cm' : ''} (B2).`);
+            lines.push(`Linfonodo intramamário${location}${clock} da mama ${sideLabel(s.intramammaryNodeSide)}${s.intramammaryNodeSize ? ', medindo ' + numberText(s.intramammaryNodeSize) + ' cm' : ''} (BI-RADS 2).`);
             focalFinding = true;
         }
         for (let i=1;i<=3;i++) {
@@ -8426,14 +8492,14 @@
             if (s[`n${i}Papilla`]) distances.push(`${numberText(s[`n${i}Papilla`])} cm da papila`);
             if (s[`n${i}Skin`]) distances.push(`${numberText(s[`n${i}Skin`])} cm da pele`);
             if (distances.length) location += `, distando ${distances.join(' e ')}`;
-            const categories = {B3:'B3',B4:'B4',B4A:'B4A',B4B:'B4B',B4C:'B4C',B5:'B5'};
+            const categories = {B2:'BI-RADS 2',B3:'BI-RADS 3',B4:'BI-RADS 4',B4A:'BI-RADS 4A',B4B:'BI-RADS 4B',B4C:'BI-RADS 4C',B5:'BI-RADS 5'};
             const shapes = {oval:'oval',round:'redondo',irregular:'irregular'};
             const echoes = {hypoechoic:'hipoecoico',hyperechoic:'hiperecoico',isoechoic:'isoecoico',heterogeneous:'heterogêneo',complex:'sólido-cístico'};
             const margins = {circumscribed:'circunscritas',indistinct:'indistintas',angular:'anguladas',microlobulated:'microlobuladas',spiculated:'espiculadas'};
             const contours = {regular:'regulares',irregular:'irregulares'};
             const orientations = {parallel:'paralelo à pele',nonparallel:'não paralelo à pele'};
             const posterior = {none:'sem efeito acústico posterior',enhancement:'com leve reforço acústico posterior',shadow:'com sombra acústica posterior'};
-            let line = `N${i} (${categories[s[`n${i}Category`]] || 'B3'}) — localizado ${location}: imagem de feitio nodular, ${shapes[s[`n${i}Shape`]] || 'oval'}, ${echoes[s[`n${i}Echo`]] || 'hipoecoico'}, com margens ${margins[s[`n${i}Margins`]] || 'circunscritas'}, contornos ${contours[s[`n${i}Contours`]] || 'regulares'}, ${orientations[s[`n${i}Orientation`]] || 'paralelo à pele'}, ${posterior[s[`n${i}Posterior`]] || 'sem efeito acústico posterior'}`;
+            let line = `N${i} (${categories[s[`n${i}Category`]] || 'BI-RADS 3'}) — localizado ${location}: imagem de feitio nodular, ${shapes[s[`n${i}Shape`]] || 'oval'}, ${echoes[s[`n${i}Echo`]] || 'hipoecoico'}, com margens ${margins[s[`n${i}Margins`]] || 'circunscritas'}, contornos ${contours[s[`n${i}Contours`]] || 'regulares'}, ${orientations[s[`n${i}Orientation`]] || 'paralelo à pele'}, ${posterior[s[`n${i}Posterior`]] || 'sem efeito acústico posterior'}`;
             const dimensions = clean(s[`n${i}Dimensions`]);
             if (dimensions) line += `, medindo ${dimensions} cm`;
             else if (s[`n${i}Size`]) line += `, medindo ${numberText(s[`n${i}Size`])} cm`;
@@ -8474,14 +8540,14 @@
         const s = values.mammary?.breast || {};
         const birads = String(s.birads || '1').toUpperCase();
         const impressions = {
-            '1':'ACR BI-RADS 1 - Exame normal.',
-            '2':'ACR BI-RADS 2 - Achados benignos.',
-            '3':'ACR BI-RADS 3 - Achados provavelmente benignos.',
-            '4':'ACR BI-RADS 4 - Achados suspeitos.',
-            '4A':'ACR BI-RADS 4A - Achados suspeitos.',
-            '4B':'ACR BI-RADS 4B - Achados suspeitos.',
-            '4C':'ACR BI-RADS 4C - Achados suspeitos.',
-            '5':'ACR BI-RADS 5 - Achado altamente suspeito para malignidade.'
+            '1':'ACR BI-RADS 1.',
+            '2':'ACR BI-RADS 2.',
+            '3':'ACR BI-RADS 3.',
+            '4':'ACR BI-RADS 4.',
+            '4A':'ACR BI-RADS 4A.',
+            '4B':'ACR BI-RADS 4B.',
+            '4C':'ACR BI-RADS 4C.',
+            '5':'ACR BI-RADS 5.'
         };
         const lines = [];
         if (String(s.impressionText || '').trim()) lines.push(String(s.impressionText).trim());
@@ -8490,7 +8556,7 @@
             const gland = s.glandularPattern || 'none';
             if (gland.startsWith('gynecomastia')) lines.push('Ginecomastia ' + (gland === 'gynecomastiaBilateral' ? 'bilateral.' : gland === 'gynecomastiaRight' ? 'à direita.' : 'à esquerda.'));
             else if (gland.startsWith('lipomastia')) lines.push('Lipomastia ' + (gland === 'lipomastiaBilateral' ? 'bilateral.' : gland === 'lipomastiaRight' ? 'à direita.' : 'à esquerda.'));
-            else if (s.intramammaryNodeEnabled) lines.push('Linfonodo intramamário de aspecto benigno.');
+            else if (s.intramammaryNodeEnabled) lines.push('Linfonodo intramamário.');
             else lines.push('Achados mamários conforme descritos.');
         }
         const rec = {routine:'Recomenda-se seguimento de rotina.',sixMonths:'Recomenda-se controle ultrassonográfico em 06 meses.',histology:'Recomenda-se correlação com estudo histopatológico.',mammography:'Recomenda-se correlação com mamografia.'}[s.recommendation || 'routine'];
@@ -8806,6 +8872,75 @@
                 return `Volume vesical pré-miccional${v('pre') ? ' de ' + v('pre') + ' mL' : ''}${v('post') ? '; resíduo pós-miccional de ' + v('post') + ' mL' : ''}${s === 'increased' ? ' (aumentado)' : ''}.`
             }
         }
+        if (current === 'pelvicAbdominal') {
+            const state = values.pelvicAbdominal[o.id] || {};
+            const clean = x => String(x ?? '').trim();
+            const pretty = x => clean(x).replace(/\.(?=\d)/g, ',');
+            const num = x => { const n = Number(String(x ?? '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
+            if (o.id === 'pelvicBladder') {
+                if (state.state === 'underfilled') return 'Bexiga pouco repleta, limitando parcialmente sua avaliação.';
+                if (state.state === 'wall') return 'Bexiga com espessamento parietal' + (clean(state.note) ? ': ' + clean(state.note) : '') + '.';
+                if (state.state === 'content') return 'Bexiga com conteúdo ecogênico / sedimento' + (clean(state.note) ? ': ' + clean(state.note) : '') + '.';
+                return o.normal;
+            }
+            if (o.id === 'uterus') {
+                const pos = {avf:'anteversoflexão (AVF)',anteversion:'anteversão',retroversion:'retroversão',other:'posição não especificada'}[state.position] || 'anteversoflexão (AVF)';
+                let line = 'Útero em ' + pos + ', de contornos regulares';
+                if (state.state === 'fibroids') line += ', com nódulos miometriais compatíveis com miomas';
+                else if (state.state === 'enlarged') line += ', com dimensões aumentadas';
+                line += '.';
+                const dims = [state.long,state.ap,state.trans];
+                if (dims.every(x => clean(x))) {
+                    const n = dims.map(num);
+                    let vol = clean(state.volume) ? num(state.volume) : (n.every(Number.isFinite) ? n[0]*n[1]*n[2]*0.523 : NaN);
+                    line += ` Dimensões: ${dims.map(pretty).join(' × ')} cm` + (Number.isFinite(vol) ? `, com volume estimado em ${vol.toFixed(1).replace('.', ',')} cm³` : '') + '.';
+                } else {
+                    const entered = dims.filter(x => clean(x));
+                    if (entered.length) line += ' Medidas parciais: ' + entered.map(pretty).join(' × ') + ' cm.';
+                    if (clean(state.volume)) line += ' Volume estimado em ' + pretty(state.volume) + ' cm³.';
+                }
+                if (state.profile === 'child' && state.bodyCervixRatio) {
+                    const ratio = state.bodyCervixRatio === 'other' ? clean(state.bodyCervixRatioOther) : state.bodyCervixRatio;
+                    if (ratio) line += ' Proporção corpo-colo de ' + String(ratio).replace(/\.(?=\d)/g, ',') + (state.development === 'aboveExpected' ? ', acima do habitual para a faixa etária.' : '.');
+                }
+                if (state.state === 'mullerianVariant') line += ' Aspecto indentado do fundo da cavidade uterina, compatível com variante mülleriana (útero arqueado? septado? bicorno?).';
+                if (clean(state.note)) line += ' ' + clean(state.note).replace(/[.\s]+$/,'') + '.';
+                return line;
+            }
+            if (o.id === 'endometrium') {
+                let line;
+                if (state.state === 'filiform') line = 'Cavidade uterina sem alterações, exibindo endométrio filiforme, dentro da normalidade para a faixa etária.';
+                else if (state.state === 'thick') line = 'Endométrio espessado';
+                else if (state.state === 'polyp') line = 'Imagem focal endometrial, podendo corresponder a pólipo';
+                else if (state.state === 'fluid') line = 'Cavidade uterina exibindo conteúdo líquido';
+                else line = (state.profile === 'child' || values.pelvicAbdominal.uterus?.profile === 'child') && !clean(state.thickness) ? 'Cavidade uterina sem alterações, exibindo endométrio filiforme, dentro da normalidade para a faixa etária' : 'Cavidade uterina sem alterações, exibindo endométrio com espessura dentro da normalidade';
+                if (clean(state.thickness)) line += ` (${pretty(state.thickness)} mm)`;
+                if (clean(state.note)) line += ', ' + clean(state.note);
+                return line.replace(/[.\s]+$/,'') + '.';
+            }
+            if (o.id === 'ovaryR' || o.id === 'ovaryL') {
+                const right = o.id === 'ovaryR';
+                const side = right ? 'direito' : 'esquerdo';
+                if (state.state === 'notseen') return `Ovário ${side} não visualizado.`;
+                let line;
+                if (state.state === 'normal') line = `Ovário ${side} com contornos definidos e regulares, ecotextura normal do parênquima e volume esperado para a faixa etária`;
+                else if (state.state === 'enlarged') line = `Ovário ${side} de contornos definidos e regulares, com ecotextura normal do parênquima e volume aumentado para a faixa etária`;
+                else if (state.state === 'cyst') line = `Ovário ${side} com imagem cística de aspecto simples`;
+                else if (state.state === 'hemorrhagic') line = `Ovário ${side} com imagem cística exibindo ecos internos de aspecto rendilhado, podendo corresponder a cisto hemorrágico`;
+                else if (state.state === 'pcos') line = `Ovário ${side} com morfologia policística`;
+                else line = `Ovário ${side} com lesão focal a caracterizar`;
+                if (clean(state.dimensions)) line += ', medindo ' + clean(state.dimensions) + ' cm';
+                if (clean(state.volume)) line += ', com volume estimado em ' + pretty(state.volume) + ' cm³';
+                if (clean(state.lesionSize) && ['cyst','hemorrhagic','mass'].includes(state.state)) line += `, medindo até ${pretty(state.lesionSize)} cm`;
+                if (clean(state.note) && ['cyst','hemorrhagic','mass'].includes(state.state)) line += ', ' + clean(state.note).replace(/[.\s]+$/,'');
+                return line.replace(/[.\s]+$/,'') + '.';
+            }
+            if (o.id === 'culdesac') {
+                const map = {none:'Cavidade pélvica sem líquido livre significativo.',small:'Pequena quantidade de líquido livre na cavidade pélvica.',moderate:'Quantidade moderada de líquido livre na cavidade pélvica.',large:'Grande quantidade de líquido livre na cavidade pélvica.'};
+                return map[state.state] || o.normal;
+            }
+            if (o.id === 'pelvicMeta') return '';
+        }
         if (current === 'pelvic') {
             if (o.id === 'uterus') {
                 let base = s === 'normal' ? 'Útero de contornos preservados, com miométrio homogêneo.' : s === 'fibroids' ? 'Útero com nódulos miometriais compatíveis com miomas.' : s === 'adenomyosis' ? 'Miométrio com heterogeneidade difusa, podendo corresponder a adenomiose.' : s === 'retro' ? 'Útero em retroversoflexão, com contornos preservados.' : 'Útero aumentado de volume.';
@@ -9082,9 +9217,43 @@
         }
         return o.normal
     }
+    function pelvicAbdominalConclusion() {
+        const v = values.pelvicAbdominal || {};
+        const uterus = v.uterus || {}, endo = v.endometrium || {}, r = v.ovaryR || {}, l = v.ovaryL || {}, fluid = v.culdesac || {}, meta = v.pelvicMeta || {};
+        const lines = [];
+        if (uterus.state === 'mullerianVariant') lines.push('- Aspecto indentado do fundo da cavidade uterina, compatível com variante mülleriana (útero arqueado? septado? bicorno).');
+        if (uterus.state === 'fibroids') lines.push('- Miomatose uterina.');
+        if (uterus.state === 'enlarged' && !(uterus.profile === 'child' && uterus.development === 'aboveExpected')) lines.push('- Aumento das dimensões uterinas.');
+        if (uterus.profile === 'child' && uterus.development === 'aboveExpected') lines.push('- Aumento das dimensões do útero e ovários para a faixa etária, compatível com sinais ecográficos de puberdade precoce.');
+        else if (uterus.profile === 'child' && uterus.development === 'pubertal') lines.push('- Útero e ovários exibindo sinais de desenvolvimento puberal.');
+        for (const [state, side, label] of [[r,'direito','direito'],[l,'esquerdo','esquerdo']]) {
+            if (state.state === 'hemorrhagic') lines.push(`- Cisto hemorrágico no ovário ${side}.`);
+            else if (state.state === 'cyst') lines.push(`- Cisto simples no ovário ${side}.`);
+            else if (state.state === 'pcos') lines.push(`- Morfologia policística do ovário ${side}.`);
+            else if (state.state === 'mass') lines.push(`- Lesão focal no ovário ${side}, a caracterizar.`);
+            else if (state.state === 'enlarged' && !(uterus.profile === 'child' && ['aboveExpected','pubertal'].includes(uterus.development))) lines.push(`- Aumento do volume do ovário ${side}.`);
+        }
+        if (endo.state === 'thick') lines.push('- Espessamento endometrial.');
+        if (endo.state === 'polyp') lines.push('- Imagem focal endometrial, podendo corresponder a pólipo.');
+        if (endo.state === 'fluid') lines.push('- Conteúdo líquido na cavidade endometrial.');
+        if (v.pelvicBladder?.state === 'underfilled') lines.push('- Bexiga pouco repleta, limitando parcialmente a avaliação.');
+        if (['wall','content'].includes(v.pelvicBladder?.state)) lines.push('- Alteração vesical conforme descrita.');
+        if (String(uterus.note || '').trim()) lines.push('- Achado uterino complementar conforme descrito.');
+        if (String(endo.note || '').trim() && ['thick','polyp','fluid'].includes(endo.state)) lines.push('- Alteração endometrial conforme descrita.');
+        if (fluid.state === 'small') lines.push('- Pequena quantidade de líquido livre pélvico.');
+        if (fluid.state === 'moderate') lines.push('- Quantidade moderada de líquido livre pélvico.');
+        if (fluid.state === 'large') lines.push('- Grande quantidade de líquido livre pélvico.');
+        if (!lines.length) lines.push(uterus.profile === 'child' ? '- Exame ecográfico dentro do esperado para a faixa etária.' : '- Exame ecográfico normal.');
+        if (meta.recommendation === 'controlCycles') lines.push('- A critério, controle ecográfico em dois ciclos ou 60 dias.');
+        else if (meta.recommendation === 'mriPelvis') lines.push('- Correlacionar com RM de pelve.');
+        else if (meta.recommendation === 'controlAndMRI') lines.push('- A critério, controle ecográfico em dois ciclos ou 60 dias.\n- Correlacionar com RM de pelve.');
+        return lines.join('\n');
+    }
+
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
         if (current === 'mammary') return mammaryConclusion();
+        if (current === 'pelvicAbdominal') return pelvicAbdominalConclusion();
         if (current === 'axilla') return axillaConclusion();
         if (current === 'cervical') return cervicalConclusion();
         if (current === 'soft') {
@@ -9809,6 +9978,39 @@
         $('#cervicalQuickTemplate').value='';
         reportTouched=false; renderOrgans(); generateReport(); saveDraft(); showToast('Modelo cervical aplicado; revise e ajuste os achados.');
     });
+    const pelvicAbdominalQuickModels = {
+        adultNormal: {label:'pelve mulher — normal', values:{pelvicBladder:{state:'normal'},uterus:{profile:'adult',state:'normal',position:'avf'},endometrium:{state:'normal'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
+        adultMullerianHemorrhagicCyst: {label:'variante mülleriana e cisto hemorrágico à direita', values:{pelvicBladder:{state:'normal'},uterus:{profile:'adult',state:'mullerianVariant',position:'avf'},endometrium:{state:'normal'},ovaryR:{state:'hemorrhagic',lesionSize:'4.5'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'controlAndMRI'}}},
+        childNormal11: {label:'pelve criança — relação corpo-colo 1:1', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'normal',position:'anteversion',bodyCervixRatio:'1:1',development:'expected'},endometrium:{state:'filiform'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
+        childNormal15: {label:'pelve criança — relação corpo-colo 1,5:1', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'normal',position:'anteversion',bodyCervixRatio:'1.5:1',development:'expected'},endometrium:{state:'filiform'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
+        childAdvanced15: {label:'pelve criança — relação 1,5:1, dimensões aumentadas', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'enlarged',position:'anteversion',bodyCervixRatio:'1.5:1',development:'aboveExpected'},endometrium:{state:'filiform'},ovaryR:{state:'enlarged'},ovaryL:{state:'enlarged'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
+        childPuberty: {label:'pelve criança — sinais de desenvolvimento puberal', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'normal',position:'anteversion',bodyCervixRatio:'2:1',development:'pubertal'},endometrium:{state:'normal',thickness:'3.0'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}}
+    };
+    $('#applyPelvicAbdominalQuickTemplate').addEventListener('click', () => {
+        const id = $('#pelvicAbdominalQuickTemplate').value;
+        const model = pelvicAbdominalQuickModels[id];
+        if (!model) { showToast('Selecione um modelo pélvico.'); return; }
+        const label = $('#pelvicAbdominalQuickTemplate').selectedOptions[0]?.textContent || model.label;
+        if (!confirm(`Aplicar “${label}” e substituir os achados atuais da pelve por via abdominal? Medidas não especificadas permanecerão em branco.`)) return;
+        for (const organ of exams.pelvicAbdominal.organs) {
+            const state = {};
+            for (const f of organ.fields) {
+                if (f.type === 'checkbox') state[f.id] = !!f.default;
+                else if (f.type === 'select' || f.type === 'radio') state[f.id] = f.default !== undefined ? f.default : f.options[0][0];
+                else state[f.id] = f.default !== undefined ? f.default : '';
+            }
+            Object.assign(state, (model.values || {})[organ.id] || {});
+            values.pelvicAbdominal[organ.id] = state;
+        }
+        $('#pelvicAbdominalQuickTemplate').value = '';
+        const compare = document.querySelector('input[name="comparisonStatus"][value="none"]');
+        if (compare) compare.checked = true;
+        $('#comparisonDate').value = ''; $('#comparisonText').value = '';
+        selectExam('pelvicAbdominal');
+        reportTouched = false; renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo pélvico aplicado. Confira perfil etário e complete medidas em branco.');
+    });
+
     const mammaryQuickModels = {
         mammaryNormal: {label:'só mamas normal',comparison:'unavailable',values:{scope:'breastsOnly',indication:'screening',birads:'1',recommendation:'routine'}},
         mastectomyUnilateral: {label:'mastectomia unilateral',comparison:'unavailable',values:{scope:'breastsAndAxillae',indication:'screening',mastectomySide:'',birads:'1',recommendation:'routine'}},
