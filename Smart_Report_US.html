@@ -302,6 +302,14 @@
     .field.full {
         grid-column:1/-1
     }
+    .measurement-composite { grid-column:1/-1; min-width:0; }
+    .measurement-composite > .measurement-main-label { display:block; font-size:11px; color:var(--muted); font-weight:750; margin-bottom:6px; }
+    .measurement-input-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; min-width:0; }
+    .measurement-input-item { min-width:0; display:flex; flex-direction:column; gap:5px; }
+    .measurement-input-item label { font-size:10px; color:var(--muted); font-weight:650; }
+    .measurement-input-item input { width:100%; min-width:0; }
+    .computed-measure { background:var(--panel-soft, var(--panel)); }
+    @media (max-width:480px) { .measurement-input-row { gap:6px; } .measurement-input-item label { font-size:9px; } }
 
     .field label {
         font-size: 11px;
@@ -1299,6 +1307,21 @@
                     </div>
                     <p class="muted" style="margin:7px 0 0">O modelo substitui os achados mamários atuais; não inventa dimensões ausentes. Confira lateralidade, localização, medidas, BI-RADS e recomendação antes de concluir.</p>
                 </div>
+                <div id="prostateQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de ultrassonografia da próstata">
+                    <div class="field-group-title">Modelos rápidos de ultrassonografia da próstata — via abdominal</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <select id="prostateQuickTemplate" style="flex:1 1 300px;min-width:0">
+                            <option value="">Selecionar modelo prostático…</option>
+                            <option value="prostateNormal">Próstata — normal</option>
+                            <option value="prostateRasp">Pós-raspagem / manipulação cirúrgica (RASP)</option>
+                            <option value="prostateBorderline">Próstata com dimensões limítrofes</option>
+                            <option value="prostateEnlarged">Próstata aumentada</option>
+                            <option value="prostateEnlargedBx">Próstata aumentada + bexiga com espessamento parietal</option>
+                        </select>
+                        <button class="btn primary" id="applyProstateQuickTemplate" type="button">Aplicar modelo</button>
+                    </div>
+                    <p class="muted" style="margin:7px 0 0">O modelo preenche o padrão selecionado. Complete as medidas, a protrusão intravesical e o resíduo pós-miccional de acordo com o exame realizado.</p>
+                </div>
                 <div id="pelvicAbdominalQuickTemplateField" class="metadata-panel hidden" style="margin:10px 0;padding:12px 14px" aria-label="Modelos rápidos de pelve por via abdominal">
                     <div class="field-group-title">Modelos rápidos de ultrassonografia pélvica por via abdominal</div>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -1726,7 +1749,9 @@
                     label: 'Parede (mm)',
                     type: 'number',
                     placeholder: 'Medida',
-                    show: ['wall']
+                    show: ['wall','wallModerate']
+                }, {
+                    id:'note', label:'Observações vesicais', type:'textarea', default:'', full:true, show:['wall','wallModerate','trabeculated']
                 }]
             },
             {
@@ -1930,11 +1955,11 @@
                     placeholder: 'Ex.: terço médio',
                     show: ['solid', 'mixed', 'cyst']
                 }, {
-                    id: 'size',
-                    label: 'Dimensões (mm)',
-                    type: 'text',
-                    placeholder: 'Ex.: 12 × 8 × 7',
-                    show: ['solid', 'mixed', 'cyst']
+                    id:'size1',label:'Eixo 1 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 1'
+                }, {
+                    id:'size2',label:'Eixo 2 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 2'
+                }, {
+                    id:'size3',label:'Eixo 3 (mm)',type:'number',default:'',step:'any',show:['solid','mixed','cyst'],inlineGroup:'thyroidNoduleDimensions',inlineGroupLabel:'Dimensões do nódulo (mm)',inlinePartLabel:'Eixo 3'
                 }, {
                     id: 'echo',
                     label: 'Ecogenicidade',
@@ -1987,7 +2012,7 @@
             ]
         },
         prostate: {
-            title: 'Ultrassonografia da próstata',
+            title: 'Ultrassonografia da próstata – via abdominal',
             short: 'Próstata',
             desc: 'Preencha as três dimensões para estimar volume, além de protrusão intravesical e resíduo pós-miccional.',
             organs: [
@@ -1999,27 +2024,33 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Sem alterações focais'], ['enlarged', 'Aumentada de volume'], ['heterogeneous', 'Ecotextura heterogênea'], ['calcifications', 'Calcificações']]
+                    default: 'normal',
+                    options: [['normal', 'Dimensões habituais'], ['borderline', 'Dimensões limítrofes'], ['enlarged', 'Aumentada de volume'], ['postSurgery', 'Sinais de manipulação cirúrgica / pós-raspagem'], ['heterogeneous', 'Ecotextura heterogênea'], ['calcifications', 'Calcificações']]
                 }, {
                     id: 'ap',
-                    label: 'Diâmetro AP (cm)',
-                    type: 'number',
+                    label: 'Anteroposterior (cm)',
+                    type: 'number', default: '', step: 'any', inlineGroup:'prostateDimensions', inlineGroupLabel:'Dimensões prostáticas (cm)', inlinePartLabel:'Anteroposterior',
                     placeholder: 'Medida'
                 }, {
                     id: 'trans',
-                    label: 'Diâmetro transverso (cm)',
-                    type: 'number',
+                    label: 'Transversal (cm)',
+                    type: 'number', default: '', step: 'any', inlineGroup:'prostateDimensions', inlineGroupLabel:'Dimensões prostáticas (cm)', inlinePartLabel:'Transversal',
                     placeholder: 'Medida'
                 }, {
                     id: 'long',
-                    label: 'Diâmetro longitudinal (cm)',
-                    type: 'number',
+                    label: 'Longitudinal (cm)',
+                    type: 'number', default: '', step: 'any', inlineGroup:'prostateDimensions', inlineGroupLabel:'Dimensões prostáticas (cm)', inlinePartLabel:'Longitudinal',
                     placeholder: 'Medida'
                 }, {
-                    id: 'ipp',
-                    label: 'Protrusão intravesical (mm)',
-                    type: 'number',
-                    placeholder: 'Medida'
+                    id: 'ippStatus', label: 'Protrusão prostática intravesical', type: 'select', default: 'absent', group:'Protrusão intravesical', options:[['absent','Ausente'],['present','Presente']],
+                }, {
+                    id: 'ipp', label: 'Protrusão intravesical (cm)', type: 'number', default:'', step:'any', placeholder: 'Medida', group:'Protrusão intravesical', showWhen:{field:'ippStatus',values:['present']}
+                }, {
+                    id: 'ippGrade', label: 'Grau da protrusão', type: 'select', default:'', group:'Protrusão intravesical', options:[['','Selecionar grau…'],['I','Grau I'],['II','Grau II'],['III','Grau III']], showWhen:{field:'ippStatus',values:['present']}
+                }, {
+                    id: 'volume', label: 'Volume prostático calculado automaticamente (cm³)', type:'number', default:'', step:'any', readonly:true, group:'Medidas prostáticas'
+                }, {
+                    id: 'mass', label: 'Massa glandular estimada automaticamente (g)', type:'number', default:'', step:'any', readonly:true, group:'Medidas prostáticas'
                 }]
             },
             {
@@ -2030,7 +2061,7 @@
                     id: 'state',
                     label: 'Achado',
                     type: 'select',
-                    options: [['normal', 'Normal'], ['trabeculated', 'Trabeculação parietal'], ['wall', 'Espessamento parietal']]
+                    default:'normal', options: [['normal', 'Distendida, paredes regulares'], ['partial', 'Parcialmente distendida'], ['wallModerate', 'Moderadamente repleta, com paredes espessadas'], ['trabeculated', 'Trabeculação parietal'], ['wall', 'Espessamento parietal']]
                 }, {
                     id: 'wallSize',
                     label: 'Espessura (mm)',
@@ -2047,7 +2078,7 @@
                     id: 'state',
                     label: 'Avaliação',
                     type: 'select',
-                    options: [['notdone', 'Não avaliado'], ['normal', 'Não significativo'], ['increased', 'Aumentado']]
+                    default:'negligible', options: [['notdone', 'Não avaliado'], ['negligible', 'Desprezível (<30 mL)'], ['normal', 'Não significativo'], ['increased', 'Aumentado']]
                 }, {
                     id: 'pre',
                     label: 'Volume pré-miccional (mL)',
@@ -2058,8 +2089,16 @@
                     label: 'Resíduo (mL)',
                     type: 'number',
                     placeholder: 'Volume',
-                    show: ['normal', 'increased']
+                    show: ['normal', 'negligible', 'increased']
+                }, {
+                    id:'severity',label:'Grau do resíduo aumentado',type:'select',default:'',options:[['','Não especificado'],['small','Pequeno'],['moderate','Moderado'],['marked','Acentuado']],show:['increased']
                 }]
+            },
+            {
+                id:'seminalVesicles', title:'Vesículas seminais', normal:'Vesículas seminais de configuração e textura habituais e dimensões próprias.', fields:[
+                    {id:'state',label:'Aspecto',type:'select',default:'normal',options:[['normal','Habitual'],['altered','Alteradas']]},
+                    {id:'note',label:'Descrição',type:'textarea',default:'',full:true,show:['altered']}
+                ]
             }
             ]
         },
@@ -2085,17 +2124,17 @@
                 }, {
                     id: 'long',
                     label: 'Longitudinal (cm)',
-                    type: 'number',
+                    type: 'number', default:'', step:'any', inlineGroup:'tvUterusDimensions', inlineGroupLabel:'Dimensões uterinas (cm)', inlinePartLabel:'Longitudinal',
                     placeholder: 'Medida'
                 }, {
                     id: 'ap',
                     label: 'Anteroposterior (cm)',
-                    type: 'number',
+                    type: 'number', default:'', step:'any', inlineGroup:'tvUterusDimensions', inlineGroupLabel:'Dimensões uterinas (cm)', inlinePartLabel:'Anteroposterior',
                     placeholder: 'Medida'
                 }, {
                     id: 'trans',
                     label: 'Transversal (cm)',
-                    type: 'number',
+                    type: 'number', default:'', step:'any', inlineGroup:'tvUterusDimensions', inlineGroupLabel:'Dimensões uterinas (cm)', inlinePartLabel:'Transversal',
                     placeholder: 'Medida'
                 }, {
                     id: 'myoma',
@@ -2137,10 +2176,13 @@
                     type: 'select',
                     options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial']]
                 }, {
-                    id: 'size',
-                    label: 'Dimensões (cm)',
-                    type: 'text',
-                    placeholder: 'Ex.: 3,2 × 2,4 × 2,0'
+                    id: 'sizeLong', label:'Longitudinal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryRDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Longitudinal'
+                }, {
+                    id: 'sizeAP', label:'Anteroposterior (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryRDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Anteroposterior'
+                }, {
+                    id: 'sizeTrans', label:'Transversal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryRDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Transversal'
+                }, {
+                    id: 'volume', label:'Volume ovariano calculado automaticamente (cm³)', type:'number', default:'', step:'any', readonly:true
                 }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
@@ -2159,10 +2201,13 @@
                     type: 'select',
                     options: [['normal', 'Normal'], ['cyst', 'Cisto simples'], ['hemorrhagic', 'Cisto com ecos internos'], ['pcos', 'Morfologia policística'], ['notseen', 'Não visualizado'], ['mass', 'Lesão anexial']]
                 }, {
-                    id: 'size',
-                    label: 'Dimensões (cm)',
-                    type: 'text',
-                    placeholder: 'Ex.: 3,2 × 2,4 × 2,0'
+                    id: 'sizeLong', label:'Longitudinal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryLDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Longitudinal'
+                }, {
+                    id: 'sizeAP', label:'Anteroposterior (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryLDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Anteroposterior'
+                }, {
+                    id: 'sizeTrans', label:'Transversal (cm)', type:'number', default:'', step:'any', inlineGroup:'tvOvaryLDimensions', inlineGroupLabel:'Dimensões ovarianas (cm)', inlinePartLabel:'Transversal'
+                }, {
+                    id: 'volume', label:'Volume ovariano calculado automaticamente (cm³)', type:'number', default:'', step:'any', readonly:true
                 }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
@@ -2200,9 +2245,9 @@
                     {id:'bodyCervixRatio',label:'Proporção corpo-colo',type:'select',default:'',group:'Avaliação pediátrica',options:[['','Não especificada'],['1:1','1:1'],['1.5:1','1,5:1'],['2:1','2:1'],['other','Outra']]},
                     {id:'bodyCervixRatioOther',label:'Outra proporção corpo-colo',type:'text',default:'',showWhen:{field:'bodyCervixRatio',values:['other']},group:'Avaliação pediátrica'},
                     {id:'development',label:'Desenvolvimento uterino (criança)',type:'select',default:'expected',group:'Avaliação pediátrica',options:[['expected','Dentro do esperado para a faixa etária'],['aboveExpected','Dimensões acima do habitual para a faixa etária'],['pubertal','Sinais de desenvolvimento puberal']]},
-                    {id:'long',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
-                    {id:'ap',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
-                    {id:'trans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas'},
+                    {id:'long',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas',inlineGroup:'pelvicUterusDims',inlineGroupLabel:'Dimensões uterinas (cm)',inlinePartLabel:'Longitudinal'},
+                    {id:'ap',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas',inlineGroup:'pelvicUterusDims',inlineGroupLabel:'Dimensões uterinas (cm)',inlinePartLabel:'Anteroposterior'},
+                    {id:'trans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Medidas uterinas',inlineGroup:'pelvicUterusDims',inlineGroupLabel:'Dimensões uterinas (cm)',inlinePartLabel:'Transversal'},
                     {id:'volume',label:'Volume uterino (cm³), se já calculado',type:'number',default:'',step:'any',group:'Medidas uterinas'},
                     {id:'note',label:'Descrição complementar do útero/cavidade',type:'textarea',default:'',full:true,group:'Descrição complementar'}
                 ]},
@@ -2213,15 +2258,19 @@
                 ]},
                 {id:'ovaryR',title:'Ovário direito',normal:'',fields:[
                     {id:'state',label:'Aspecto do ovário direito',type:'select',default:'normal',group:'Achados principais',options:[['normal','Morfologia habitual / volume esperado'],['enlarged','Volume aumentado para a faixa etária'],['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['pcos','Morfologia policística'],['notseen','Não visualizado'],['mass','Lesão focal a caracterizar']]},
-                    {id:'dimensions',label:'Dimensões ovarianas (cm)',type:'text',default:'',group:'Medidas',placeholder:'Ex.: 3,2 × 2,4 × 2,0'},
-                    {id:'volume',label:'Volume ovariano (cm³)',type:'number',default:'',step:'any',group:'Medidas'},
+                    {id:'long',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryRDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Longitudinal'},
+                    {id:'ap',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryRDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Anteroposterior'},
+                    {id:'trans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryRDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Transversal'},
+                    {id:'volume',label:'Volume ovariano calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Medidas'},
                     {id:'lesionSize',label:'Maior dimensão da lesão (cm)',type:'number',default:'',step:'any',showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'},
                     {id:'note',label:'Topografia / descrição da lesão',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'}
                 ]},
                 {id:'ovaryL',title:'Ovário esquerdo',normal:'',fields:[
                     {id:'state',label:'Aspecto do ovário esquerdo',type:'select',default:'normal',group:'Achados principais',options:[['normal','Morfologia habitual / volume esperado'],['enlarged','Volume aumentado para a faixa etária'],['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['pcos','Morfologia policística'],['notseen','Não visualizado'],['mass','Lesão focal a caracterizar']]},
-                    {id:'dimensions',label:'Dimensões ovarianas (cm)',type:'text',default:'',group:'Medidas',placeholder:'Ex.: 3,2 × 2,4 × 2,0'},
-                    {id:'volume',label:'Volume ovariano (cm³)',type:'number',default:'',step:'any',group:'Medidas'},
+                    {id:'long',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryLDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Longitudinal'},
+                    {id:'ap',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryLDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Anteroposterior'},
+                    {id:'trans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Medidas',inlineGroup:'ovaryLDimensions',inlineGroupLabel:'Dimensões do ovário (cm)',inlinePartLabel:'Transversal'},
+                    {id:'volume',label:'Volume ovariano calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Medidas'},
                     {id:'lesionSize',label:'Maior dimensão da lesão (cm)',type:'number',default:'',step:'any',showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'},
                     {id:'note',label:'Topografia / descrição da lesão',type:'textarea',default:'',full:true,showWhen:{field:'state',values:['cyst','hemorrhagic','mass']},group:'Caracterização da lesão'}
                 ]},
@@ -2248,10 +2297,11 @@
                     type: 'select',
                     options: [['normal', 'Normal'], ['micro', 'Microlitíase'], ['lesion', 'Lesão focal'], ['hypovascular', 'Vascularização reduzida'], ['hypervascular', 'Hiperemia']]
                 }, {
-                    id: 'size',
-                    label: 'Dimensões (cm)',
-                    type: 'text',
-                    placeholder: 'Ex.: 4,5 × 2,5 × 3,0'
+                    id:'sizeLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumRDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Longitudinal'
+                }, {
+                    id:'sizeAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumRDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Anteroposterior'
+                }, {
+                    id:'sizeTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumRDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Transversal'
                 }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
@@ -2270,10 +2320,11 @@
                     type: 'select',
                     options: [['normal', 'Normal'], ['micro', 'Microlitíase'], ['lesion', 'Lesão focal'], ['hypovascular', 'Vascularização reduzida'], ['hypervascular', 'Hiperemia']]
                 }, {
-                    id: 'size',
-                    label: 'Dimensões (cm)',
-                    type: 'text',
-                    placeholder: 'Ex.: 4,5 × 2,5 × 3,0'
+                    id:'sizeLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumLDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Longitudinal'
+                }, {
+                    id:'sizeAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumLDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Anteroposterior'
+                }, {
+                    id:'sizeTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumLDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Transversal'
                 }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
@@ -2342,12 +2393,16 @@
 
                     {id:'inclusionCystEnabled',label:'Cisto de inclusão epidermoide presente',type:'checkbox',default:false,full:true,group:'Cisto de inclusão epidermoide'},
                     {id:'cystDepth',label:'Plano de localização',type:'select',default:'subcutaneous',group:'Cisto de inclusão epidermoide',options:[['subdermal','Subdérmico'],['subcutaneous','Subcutâneo']],showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
-                    {id:'cystDimensions',label:'Dimensões (cm)',type:'text',default:'',group:'Cisto de inclusão epidermoide',placeholder:'Ex.: 1,2 × 0,8 × 0,7',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
+                    {id:'cystMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Cisto de inclusão epidermoide',inlineGroup:'softCystDims',inlineGroupLabel:'Dimensões do cisto (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
+                    {id:'cystMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Cisto de inclusão epidermoide',inlineGroup:'softCystDims',inlineGroupLabel:'Dimensões do cisto (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
+                    {id:'cystMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Cisto de inclusão epidermoide',inlineGroup:'softCystDims',inlineGroupLabel:'Dimensões do cisto (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
                     {id:'cystVolume',label:'Volume estimado (cm³)',type:'number',step:'any',default:'',group:'Cisto de inclusão epidermoide',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
                     {id:'cystNote',label:'Características adicionais',type:'textarea',default:'',full:true,group:'Cisto de inclusão epidermoide',showWhenAll:[{field:'inclusionCystEnabled',values:[true]}]},
 
                     {id:'lipomaEnabled',label:'Formação com aspecto lipomatoso presente',type:'checkbox',default:false,full:true,group:'Lipoma'},
-                    {id:'lipomaDimensions',label:'Dimensões (cm)',type:'text',default:'',group:'Lipoma',placeholder:'Ex.: 4,3 × 1,1 × 4,0',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
+                    {id:'lipomaMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Lipoma',inlineGroup:'softLipomaDims',inlineGroupLabel:'Dimensões do lipoma (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
+                    {id:'lipomaMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Lipoma',inlineGroup:'softLipomaDims',inlineGroupLabel:'Dimensões do lipoma (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
+                    {id:'lipomaMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Lipoma',inlineGroup:'softLipomaDims',inlineGroupLabel:'Dimensões do lipoma (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
                     {id:'lipomaVolume',label:'Volume estimado (cm³)',type:'number',step:'any',default:'',group:'Lipoma',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
                     {id:'lipomaNote',label:'Observações',type:'textarea',default:'',full:true,group:'Lipoma',showWhenAll:[{field:'lipomaEnabled',values:[true]}]},
 
@@ -2357,7 +2412,9 @@
                     {id:'collectionEnabled',label:'Coleção organizada presente',type:'checkbox',default:false,full:true,group:'Coleção / abscesso'},
                     {id:'collectionType',label:'Aspecto da coleção',type:'select',default:'heterogeneous',group:'Coleção / abscesso',options:[['heterogeneous','Heterogênea'],['complex','Complexa, com septos/debris'],['abscess','Compatível com abscesso'],['simple','Predominantemente simples'],['other','Outro aspecto']],showWhenAll:[{field:'collectionEnabled',values:[true]}]},
                     {id:'collectionSite',label:'Topografia da coleção',type:'text',default:'',group:'Coleção / abscesso',placeholder:'Ex.: subcutâneo hipogástrico',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
-                    {id:'collectionDimensions',label:'Dimensões (cm)',type:'text',default:'',group:'Coleção / abscesso',placeholder:'Ex.: 20,0 × 8,0 × 6,4',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
+                    {id:'collectionMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Coleção / abscesso',inlineGroup:'softCollectionDims',inlineGroupLabel:'Dimensões da coleção (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
+                    {id:'collectionMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Coleção / abscesso',inlineGroup:'softCollectionDims',inlineGroupLabel:'Dimensões da coleção (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
+                    {id:'collectionMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Coleção / abscesso',inlineGroup:'softCollectionDims',inlineGroupLabel:'Dimensões da coleção (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
                     {id:'collectionVolume',label:'Volume estimado (cm³)',type:'number',step:'any',default:'',group:'Coleção / abscesso',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
                     {id:'collectionExtent',label:'Extensão / relação com cicatriz ou planos',type:'textarea',default:'',full:true,group:'Coleção / abscesso',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
                     {id:'collectionNote',label:'Outras características',type:'textarea',default:'',full:true,group:'Coleção / abscesso',showWhenAll:[{field:'collectionEnabled',values:[true]}]},
@@ -2370,7 +2427,9 @@
                     {id:'adjacentNote',label:'Estruturas adjacentes / observações regionais',type:'textarea',default:'',full:true,group:'Linfonodos',placeholder:'Opcional; ex.: glândulas parótidas e submandibulares sem particularidades.'},
 
                     {id:'solidEnabled',label:'Nódulo sólido superficial presente',type:'checkbox',default:false,full:true,group:'Outras lesões focais'},
-                    {id:'solidDimensions',label:'Dimensões do nódulo (cm)',type:'text',default:'',group:'Outras lesões focais',showWhenAll:[{field:'solidEnabled',values:[true]}]},
+                    {id:'solidMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Outras lesões focais',inlineGroup:'softSolidDims',inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'solidEnabled',values:[true]}]},
+                    {id:'solidMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Outras lesões focais',inlineGroup:'softSolidDims',inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'solidEnabled',values:[true]}]},
+                    {id:'solidMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Outras lesões focais',inlineGroup:'softSolidDims',inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'solidEnabled',values:[true]}]},
                     {id:'solidNote',label:'Características do nódulo',type:'textarea',default:'',full:true,group:'Outras lesões focais',showWhenAll:[{field:'solidEnabled',values:[true]}]},
                     {id:'foreignBodyEnabled',label:'Corpo estranho presente',type:'checkbox',default:false,full:true,group:'Outras lesões focais'},
                     {id:'foreignBodyNote',label:'Localização / descrição do corpo estranho',type:'textarea',default:'',full:true,group:'Outras lesões focais',showWhenAll:[{field:'foreignBodyEnabled',values:[true]}]},
@@ -2500,7 +2559,9 @@
                 {id:'microcystsClock',label:'Horas',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
                 {id:'microcystsPapilla',label:'Distância da papila (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
                 {id:'microcystsSkin',label:'Distância da pele (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)'},
-                {id:'microcystsSize',label:'Dimensões do conjunto (cm)',type:'text',default:'',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',placeholder:'Ex.: 0,8 × 0,4 × 0,7'},
+                {id:'microcystsMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',inlineGroup:'microcystsDims',inlineGroupLabel:'Dimensões do conjunto (cm)',inlinePartLabel:'Eixo 1'},
+                {id:'microcystsMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',inlineGroup:'microcystsDims',inlineGroupLabel:'Dimensões do conjunto (cm)',inlinePartLabel:'Eixo 2'},
+                {id:'microcystsMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',showWhen:{field:'microcystsEnabled',values:[true]},group:'Microcistos agrupados (B3)',inlineGroup:'microcystsDims',inlineGroupLabel:'Dimensões do conjunto (cm)',inlinePartLabel:'Eixo 3'},
                 {id:'distortionEnabled',label:'Incluir distorção arquitetural',type:'checkbox',default:false,full:true,group:'Distorção arquitetural'},
                 {id:'distortionBirads',label:'BI-RADS do achado',type:'select',default:'4c',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['2','BI-RADS 2'],['3','BI-RADS 3'],['4','BI-RADS 4'],['4a','BI-RADS 4A'],['4b','BI-RADS 4B'],['4c','BI-RADS 4C'],['5','BI-RADS 5']]},
                 {id:'distortionSide',label:'Mama',type:'select',default:'left',showWhen:{field:'distortionEnabled',values:[true]},group:'Distorção arquitetural',options:[['right','Direita'],['left','Esquerda']]},
@@ -2524,7 +2585,7 @@
                 {id:'additionalFindings',label:'Outros achados (opcional)',type:'textarea',default:'',full:true,group:'Outros achados',placeholder:'Descreva somente achados observados que não estejam contemplados nos campos.'}
             ];
             const quadrantOptions = [['','Selecionar…'],['QSE','QSE'],['QSI','QSI'],['QIE','QIE'],['QII','QII'],['QSM','QSM'],['QSL','QSL'],['QIM','QIM'],['QIL','QIL'],['UQL','UQL'],['RRA','Região retroareolar']];
-            for (let i=1;i<=3;i++) {
+            for (let i=1;i<=6;i++) {
                 const g = `Nódulo ${i}`;
                 const cond = {field:`n${i}Enabled`,values:[true]};
                 fields.push(
@@ -2541,8 +2602,10 @@
                     {id:`n${i}Contours`,label:'Contornos',type:'select',default:'regular',showWhen:cond,group:g,options:[['regular','Regulares'],['irregular','Irregulares']]},
                     {id:`n${i}Orientation`,label:'Orientação',type:'select',default:'parallel',showWhen:cond,group:g,options:[['parallel','Paralela à pele'],['nonparallel','Não paralela à pele']]},
                     {id:`n${i}Posterior`,label:'Efeito acústico posterior',type:'select',default:'none',showWhen:cond,group:g,options:[['none','Sem efeito acústico posterior'],['enhancement','Leve reforço acústico posterior'],['shadow','Sombra acústica posterior']]},
-                    {id:`n${i}Dimensions`,label:'Dimensões (cm)',type:'text',default:'',showWhen:cond,group:g,placeholder:'Ex.: 1,5 × 0,8 × 1,4'},
-                    {id:`n${i}Size`,label:'Maior dimensão (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g},
+                    {id:`n${i}Measure1`,label:'Eixo 1 (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g,inlineGroup:`n${i}Dimensions`,inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 1'},
+                    {id:`n${i}Measure2`,label:'Eixo 2 (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g,inlineGroup:`n${i}Dimensions`,inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 2'},
+                    {id:`n${i}Measure3`,label:'Eixo 3 (cm)',type:'number',default:'',step:'any',showWhen:cond,group:g,inlineGroup:`n${i}Dimensions`,inlineGroupLabel:'Dimensões do nódulo (cm)',inlinePartLabel:'Eixo 3'},
+                    {id:`n${i}Size`,label:'Maior dimensão (cm), se necessário',type:'number',default:'',step:'any',showWhen:cond,group:g},
                     {id:`n${i}Volume`,label:'Volume (cm³)',type:'number',default:'',step:'any',showWhen:cond,group:g},
                     {id:`n${i}Doppler`,label:'Vascularização ao Doppler',type:'select',default:'notAssessed',showWhen:cond,group:g,options:[['notAssessed','Não avaliada'],['absent','Sem vascularização detectável'],['present','Vascularização detectável']]},
                     {id:`n${i}Differential`,label:'Nota / diagnóstico diferencial',type:'select',default:'none',showWhen:cond,group:g,options:[['none','Não acrescentar'],['thickCyst','Diferencial inclui cisto de conteúdo espesso ou nódulo verdadeiro'],['fatIsland','O diferencial principal se faz com ilhota de gordura, sem afastar completamente nódulo verdadeiro']]}
@@ -2575,7 +2638,9 @@
                     {id:'hernia1SiteOther',label:'Outra topografia',type:'text',default:'',group:'Hérnia 1',showWhenAll:[{field:'hernia1Enabled',values:[true]},{field:'hernia1Site',values:['other']}]},
                     {id:'hernia1Defect',label:'Colo herniário (cm)',type:'text',default:'',placeholder:'Ex.: 1,5 × 1,5',group:'Hérnia 1',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
                     {id:'hernia1Content',label:'Conteúdo',type:'select',default:'fat',group:'Hérnia 1',options:[['fat','Tecido adiposo'],['bowel','Alças intestinais'],['fatAndBowel','Tecido adiposo e alças intestinais'],['other','Outro conteúdo'],['unspecified','Não especificado']],showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
-                    {id:'hernia1SacDimensions',label:'Dimensões do saco herniário (cm)',type:'text',default:'',placeholder:'Ex.: 3,1 × 1,1 × 2,0',group:'Hérnia 1',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
+                    {id:'hernia1SacMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Hérnia 1',inlineGroup:'wallHernia1SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
+                    {id:'hernia1SacMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Hérnia 1',inlineGroup:'wallHernia1SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
+                    {id:'hernia1SacMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Hérnia 1',inlineGroup:'wallHernia1SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
                     {id:'hernia1SacVolume',label:'Volume do saco (cm³)',type:'number',step:'any',default:'',group:'Hérnia 1',showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
                     {id:'hernia1Reducibility',label:'Comportamento dinâmico',type:'select',default:'notAssessed',group:'Hérnia 1',options:[['notAssessed','Não descrito'],['reducible','Reduz ao repouso'],['partial','Reduz parcialmente ao repouso'],['notReducible','Não redutível']],showWhenAll:[{field:'hernia1Enabled',values:[true]}]},
 
@@ -2584,7 +2649,9 @@
                     {id:'hernia2SiteOther',label:'Outra topografia',type:'text',default:'',group:'Hérnia 2',showWhenAll:[{field:'hernia2Enabled',values:[true]},{field:'hernia2Site',values:['other']}]},
                     {id:'hernia2Defect',label:'Colo herniário (cm)',type:'text',default:'',placeholder:'Ex.: 0,8 × 0,7',group:'Hérnia 2',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
                     {id:'hernia2Content',label:'Conteúdo',type:'select',default:'fat',group:'Hérnia 2',options:[['fat','Tecido adiposo'],['bowel','Alças intestinais'],['fatAndBowel','Tecido adiposo e alças intestinais'],['other','Outro conteúdo'],['unspecified','Não especificado']],showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
-                    {id:'hernia2SacDimensions',label:'Dimensões do saco herniário (cm)',type:'text',default:'',placeholder:'Ex.: 3,1 × 1,1 × 2,0',group:'Hérnia 2',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
+                    {id:'hernia2SacMeasure1',label:'Eixo 1 (cm)',type:'number',default:'',step:'any',group:'Hérnia 2',inlineGroup:'wallHernia2SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 1',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
+                    {id:'hernia2SacMeasure2',label:'Eixo 2 (cm)',type:'number',default:'',step:'any',group:'Hérnia 2',inlineGroup:'wallHernia2SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 2',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
+                    {id:'hernia2SacMeasure3',label:'Eixo 3 (cm)',type:'number',default:'',step:'any',group:'Hérnia 2',inlineGroup:'wallHernia2SacDimensions',inlineGroupLabel:'Dimensões do saco herniário (cm)',inlinePartLabel:'Eixo 3',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
                     {id:'hernia2SacVolume',label:'Volume do saco (cm³)',type:'number',step:'any',default:'',group:'Hérnia 2',showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
                     {id:'hernia2Reducibility',label:'Comportamento dinâmico',type:'select',default:'notAssessed',group:'Hérnia 2',options:[['notAssessed','Não descrito'],['reducible','Reduz ao repouso'],['partial','Reduz parcialmente ao repouso'],['notReducible','Não redutível']],showWhenAll:[{field:'hernia2Enabled',values:[true]}]},
 
@@ -7318,6 +7385,7 @@
         buildNav();
         $('#examTitle').textContent = currentExamTitle();
         $('#examDesc').textContent = exams[id].desc;
+        updateDerivedMeasurements();
         renderOrgans();
         generateReport();
         saveDraft()
@@ -7355,8 +7423,27 @@
             card.classList.toggle('hidden', SIDE_EXAMS.includes(current) && !activeSides.includes(card.dataset.organ));
         });
     }
+    function renderFieldCollection(o, state, fields) {
+        let html = '';
+        for (let i = 0; i < fields.length; i++) {
+            const f = fields[i];
+            if (!f.inlineGroup) { html += renderField(o, f, state[f.id]); continue; }
+            const group = [f];
+            while (i + 1 < fields.length && fields[i + 1].inlineGroup === f.inlineGroup) group.push(fields[++i]);
+            const items = group.map(item => {
+                const shown = isFieldVisible(o, item);
+                const value = state[item.id];
+                const type = ['number','date','text'].includes(item.type) ? item.type : 'text';
+                const readonly = item.readonly ? 'readonly aria-readonly="true"' : '';
+                const safeFieldLabel = escapeHtml(item.inlinePartLabel || item.label);
+                return `<div class="measurement-input-item field ${shown ? '' : 'hidden'}" data-for="${o.id}.${item.id}"><label>${safeFieldLabel}</label><input data-organ="${o.id}" data-field="${item.id}" type="${type}" step="${escapeHtml(item.step || 'any')}" value="${escapeHtml(value)}" placeholder="${escapeHtml(item.placeholder || '')}" ${readonly}></div>`;
+            }).join('');
+            html += `<div class="field full measurement-composite" data-measure-composite="${escapeHtml(f.inlineGroup)}"><label class="measurement-main-label">${escapeHtml(f.inlineGroupLabel || f.label)}</label><div class="measurement-input-row">${items}</div></div>`;
+        }
+        return html;
+    }
     function renderFieldGroup(o, state, groupName, fields) {
-        const html = fields.map(f => renderField(o, f, state[f.id])).join('');
+        const html = renderFieldCollection(o, state, fields);
         if (current === 'hands') {
             return `<details class="finding-accordion"><summary>${escapeHtml(groupName)}</summary><div class="fields accordion-fields">${html}</div></details>`;
         }
@@ -7394,7 +7481,7 @@
             const grouped = new Map();
             o.fields.forEach(f => { const k = f.group || 'Achados'; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
             return [...grouped.entries()].map(([name, fields]) => {
-                const html = fields.map(f => renderField(o, f, state[f.id])).join('');
+                const html = renderFieldCollection(o, state, fields);
                 return `<section class="field-section ${current}-field-group" data-field-group="${escapeHtml(name)}"><div class="field-group-title">${escapeHtml(name)}</div><div class="fields">${html}</div></section>`;
             }).join('');
         }
@@ -7405,10 +7492,24 @@
         }
         if (current === 'mammary') {
             const grouped = new Map();
-            o.fields.forEach(f => { const k = f.group || 'Achados'; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
-            return [...grouped.entries()].map(([name, fields]) => {
-                const html = fields.map(f => renderField(o, f, state[f.id])).join('');
-                if (name.startsWith('Nódulo ')) return `<details class="finding-accordion mammary-nodule-group"><summary>${escapeHtml(name)}</summary><div class="fields accordion-fields">${html}</div></details>`;
+            o.fields.forEach(f => { const originalGroup = f.group || 'Achados'; const k = /^Nódulo \d+$/.test(originalGroup) ? 'Nódulos' : originalGroup; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
+            const groupRank = name => {
+                const match = /^Nódulo (\d+)$/.exec(name);
+                if (match) return 10 + Number(match[1]);
+                if (name === 'Nódulos') return 10;
+                if (name === 'Outros achados') return 30;
+                if (name === 'Análise comparativa') return 31;
+                if (name === 'Impressão e recomendação') return 32;
+                return 0;
+            };
+            return [...grouped.entries()].sort((a,b) => groupRank(a[0]) - groupRank(b[0])).map(([name, fields]) => {
+                const html = renderFieldCollection(o, state, fields);
+                if (name === 'Nódulos') {
+                    const nested = new Map();
+                    fields.forEach(f => { const groupName=f.group || 'Nódulo'; if(!nested.has(groupName)) nested.set(groupName,[]); nested.get(groupName).push(f); });
+                    const noduleHtml=[...nested.entries()].sort((a,b)=>Number((a[0].match(/\d+/)||[0])[0])-Number((b[0].match(/\d+/)||[0])[0])).map(([noduleName,noduleFields]) => `<details class="finding-accordion mammary-nodule-group"><summary>${escapeHtml(noduleName)}</summary><div class="fields accordion-fields">${renderFieldCollection(o,state,noduleFields)}</div></details>`).join('');
+                    return `<section class="field-section mammary-field-group mammary-nodules-category"><div class="field-group-title">Nódulos</div><div class="mammary-nodules-list">${noduleHtml}</div></section>`;
+                }
                 return `<section class="field-section mammary-field-group"><div class="field-group-title">${escapeHtml(name)}</div><div class="fields">${html}</div></section>`;
             }).join('');
         }
@@ -7422,11 +7523,24 @@
             }).join('');
         }
         let previousGroup = '';
-        const fields = o.fields.map(f => {
-            const heading = f.group && f.group !== previousGroup ? `<div class="field-group-title">${escapeHtml(f.group)}</div>` : '';
-            previousGroup = f.group || '';
-            return heading + renderField(o, f, state[f.id]);
-        }).join('');
+        const fields = (() => {
+            const parts = [];
+            for (let i=0;i<o.fields.length;) {
+                const f=o.fields[i];
+                if (f.inlineGroup) {
+                    const group=[]; const groupName=f.group || '';
+                    while (i<o.fields.length && o.fields[i].inlineGroup===f.inlineGroup) group.push(o.fields[i++]);
+                    const heading=groupName && groupName!==previousGroup ? `<div class="field-group-title">${escapeHtml(groupName)}</div>` : '';
+                    previousGroup=groupName;
+                    parts.push(heading + renderFieldCollection(o,state,group));
+                } else {
+                    const heading = f.group && f.group !== previousGroup ? `<div class="field-group-title">${escapeHtml(f.group)}</div>` : '';
+                    previousGroup = f.group || '';
+                    parts.push(heading + renderField(o, f, state[f.id])); i++;
+                }
+            }
+            return parts.join('');
+        })();
         return `<div class="fields">${fields}</div>`;
     }
     function renderOrgans() {
@@ -7437,6 +7551,7 @@
         $('#abdomenGeneralPanel').classList.toggle('hidden', current !== 'abdomen');
         $('#cervicalQuickTemplateField').classList.toggle('hidden', current !== 'cervical');
         $('#mammaryQuickTemplateField').classList.toggle('hidden', current !== 'mammary');
+        $('#prostateQuickTemplateField').classList.toggle('hidden', current !== 'prostate');
         $('#pelvicAbdominalQuickTemplateField').classList.toggle('hidden', current !== 'pelvicAbdominal');
         $('#mammaryScopeNote').classList.toggle('hidden', current !== 'mammary');
         $('#wallQuickTemplateField').classList.toggle('hidden', current !== 'wall');
@@ -7536,9 +7651,36 @@
             control = `<textarea data-organ="${o.id}" data-field="${f.id}" rows="2" placeholder="${escapeHtml(f.placeholder || '')}">${escapeHtml(val)}</textarea>`;
         } else {
             const type = ['number','date','text'].includes(f.type) ? f.type : 'text';
-            control = `<input data-organ="${o.id}" data-field="${f.id}" type="${type}" step="${escapeHtml(f.step || 'any')}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" />`;
+            const readonly = f.readonly ? 'readonly aria-readonly="true"' : '';
+            control = `<input data-organ="${o.id}" data-field="${f.id}" type="${type}" step="${escapeHtml(f.step || 'any')}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" ${readonly} />`;
         }
         return `<div class="${commonClass}" data-for="${o.id}.${f.id}"><label>${safeLabel}</label>${control}</div>`;
+    }
+    function computeTripletVolume(a,b,c,factor=0.523) {
+        const raw=[a,b,c];
+        if (!raw.every(x => String(x ?? '').trim() !== '')) return '';
+        const nums=raw.map(x => Number(String(x).trim().replace(',','.')));
+        if (!nums.every(Number.isFinite) || nums.some(x => x <= 0)) return '';
+        return (nums[0]*nums[1]*nums[2]*factor).toFixed(1);
+    }
+    function updateDerivedMeasurements() {
+        const update = (eid, oid, dims, outId, factor=0.523) => {
+            const state=values[eid]?.[oid]; if(!state) return;
+            const result=computeTripletVolume(...dims.map(id=>state[id]),factor);
+            state[outId]=result;
+            if (current===eid) { const input=document.querySelector(`[data-organ="${oid}"][data-field="${outId}"]`); if(input) input.value=result; }
+            return result;
+        };
+        update('pelvicAbdominal','ovaryR',['long','ap','trans'],'volume',0.523);
+        update('pelvicAbdominal','ovaryL',['long','ap','trans'],'volume',0.523);
+        update('pelvic','ovaryR',['sizeLong','sizeAP','sizeTrans'],'volume',0.523);
+        update('pelvic','ovaryL',['sizeLong','sizeAP','sizeTrans'],'volume',0.523);
+        const prostateVolume=update('prostate','prostate',['ap','trans','long'],'volume',0.52);
+        const pstate=values.prostate?.prostate;
+        if (pstate) {
+            pstate.mass=prostateVolume ? String(Math.round(Number(prostateVolume)*1.05)) : '';
+            if (current==='prostate') { const massInput=document.querySelector('[data-organ="prostate"][data-field="mass"]'); if(massInput) massInput.value=pstate.mass; }
+        }
     }
     function onFieldChange(e) {
         const el = e.target,
@@ -7588,6 +7730,7 @@
             }
         }
         reportTouched = false;
+        updateDerivedMeasurements();
         updateConditionalFields();
         generateReport();
         updateProgress();
@@ -7602,6 +7745,10 @@
                 node.classList.toggle('hidden', !isFieldVisible(o, f));
             }
         }
+        document.querySelectorAll('#organGrid .measurement-composite').forEach(group => {
+            const visible = Array.from(group.querySelectorAll('.measurement-input-item')).some(item => !item.classList.contains('hidden'));
+            group.classList.toggle('hidden', !visible);
+        });
         // Oculta somente os títulos de grupos cujos campos ainda não se aplicam ao achado escolhido.
         // Isso evita cabeçalhos vazios e faz a caracterização de nódulos/cistos aparecer automaticamente.
         if (current === 'abdomen') {
@@ -8460,7 +8607,9 @@
             const distances = [];
             if (s.microcystsPapilla) distances.push(`${numberText(s.microcystsPapilla)} cm da papila`);
             if (s.microcystsSkin) distances.push(`${numberText(s.microcystsSkin)} cm da pele`);
-            lines.push(`Microcistos agrupados (BI-RADS 3) localizados${loc}${distances.length ? ', distando ' + distances.join(' e ') : ''}${clean(s.microcystsSize) ? ': o conjunto medindo ' + clean(s.microcystsSize) + ' cm' : ''}.`);
+            const newDims=[s.microcystsMeasure1,s.microcystsMeasure2,s.microcystsMeasure3].map(clean).filter(Boolean);
+            const sizeText=newDims.length ? newDims.join(' × ') : clean(s.microcystsSize);
+            lines.push(`Microcistos agrupados (BI-RADS 3) localizados${loc}${distances.length ? ', distando ' + distances.join(' e ') : ''}${sizeText ? ': o conjunto medindo ' + sizeText + ' cm' : ''}.`);
             focalFinding = true;
         }
         if (s.distortionEnabled) {
@@ -8481,7 +8630,8 @@
             lines.push(`Linfonodo intramamário${location}${clock} da mama ${sideLabel(s.intramammaryNodeSide)}${s.intramammaryNodeSize ? ', medindo ' + numberText(s.intramammaryNodeSize) + ' cm' : ''} (BI-RADS 2).`);
             focalFinding = true;
         }
-        for (let i=1;i<=3;i++) {
+        if ([1,2,3,4,5,6].some(i => s[`n${i}Enabled`])) lines.push('', 'Nódulos:');
+        for (let i=1;i<=6;i++) {
             if (!s[`n${i}Enabled`]) continue;
             focalFinding = true;
             const side = sideLabel(s[`n${i}Side`]);
@@ -8500,8 +8650,12 @@
             const orientations = {parallel:'paralelo à pele',nonparallel:'não paralelo à pele'};
             const posterior = {none:'sem efeito acústico posterior',enhancement:'com leve reforço acústico posterior',shadow:'com sombra acústica posterior'};
             let line = `N${i} (${categories[s[`n${i}Category`]] || 'BI-RADS 3'}) — localizado ${location}: imagem de feitio nodular, ${shapes[s[`n${i}Shape`]] || 'oval'}, ${echoes[s[`n${i}Echo`]] || 'hipoecoico'}, com margens ${margins[s[`n${i}Margins`]] || 'circunscritas'}, contornos ${contours[s[`n${i}Contours`]] || 'regulares'}, ${orientations[s[`n${i}Orientation`]] || 'paralelo à pele'}, ${posterior[s[`n${i}Posterior`]] || 'sem efeito acústico posterior'}`;
-            const dimensions = clean(s[`n${i}Dimensions`]);
-            if (dimensions) line += `, medindo ${dimensions} cm`;
+            const measures = [1,2,3].map(j => clean(s[`n${i}Measure${j}`]));
+            const legacyDimensions = clean(s[`n${i}Dimensions`]);
+            const legacyParts = legacyDimensions ? legacyDimensions.split(/[×xX]/).map(x => clean(x)).filter(Boolean) : [];
+            const effectiveMeasures = measures.every(Boolean) ? measures : (measures.every(x => !x) && legacyParts.length === 3 ? legacyParts : measures.filter(Boolean));
+            if (effectiveMeasures.length === 3) line += `, medindo ${effectiveMeasures.map(numberText).join(' × ')} cm`;
+            else if (effectiveMeasures.length) line += `, com medidas parciais de ${effectiveMeasures.map(numberText).join(' × ')} cm`;
             else if (s[`n${i}Size`]) line += `, medindo ${numberText(s[`n${i}Size`])} cm`;
             if (s[`n${i}Volume`]) line += ` (vol. ${numberText(s[`n${i}Volume`])} cm³)`;
             lines.push(line + '.');
@@ -8838,7 +8992,7 @@
             if (o.id === 'nodule') {
                 if (s === 'normal')
                     return o.normal;
-                return `Nódulo ${opt(o.id, 'echo', {'iso': 'isoecogênico','hypo': 'hipoecogênico','veryhypo': 'muito hipoecogênico','hyper': 'hiperecogênico'}) || ''} ${opt(o.id, 'side', {'right': 'no lobo direito','left': 'no lobo esquerdo','isthmus': 'no istmo'}) || ''}${v('location') ? ', ' + v('location') : ''}${v('size') ? ', medindo ' + v('size') + ' mm' : ''}${opt(o.id, 'shape', {'wider': ', mais largo que alto','taller': ', mais alto que largo'}) || ''}${opt(o.id, 'margin', {'smooth': ', margens regulares','ill': ', margens mal definidas','lobulated': ', margens lobuladas/irregulares'}) || ''}${opt(o.id, 'foci', {'macro': ', com macrocalcificações','punctate': ', com focos ecogênicos puntiformes','none': ', sem focos ecogênicos suspeitos'}) || ''}${v('tirads') ? ', classificado como ACR TI-RADS ' + v('tirads') + ' (confirmar pontuação)' : ''}.`
+                return `Nódulo ${opt(o.id, 'echo', {'iso': 'isoecogênico','hypo': 'hipoecogênico','veryhypo': 'muito hipoecogênico','hyper': 'hiperecogênico'}) || ''} ${opt(o.id, 'side', {'right': 'no lobo direito','left': 'no lobo esquerdo','isthmus': 'no istmo'}) || ''}${v('location') ? ', ' + v('location') : ''}${[v('size1'),v('size2'),v('size3')].some(Boolean) ? ', medindo ' + [v('size1'),v('size2'),v('size3')].filter(Boolean).join(' × ') + ' mm' : ''}${opt(o.id, 'shape', {'wider': ', mais largo que alto','taller': ', mais alto que largo'}) || ''}${opt(o.id, 'margin', {'smooth': ', margens regulares','ill': ', margens mal definidas','lobulated': ', margens lobuladas/irregulares'}) || ''}${opt(o.id, 'foci', {'macro': ', com macrocalcificações','punctate': ', com focos ecogênicos puntiformes','none': ', sem focos ecogênicos suspeitos'}) || ''}${v('tirads') ? ', classificado como ACR TI-RADS ' + v('tirads') + ' (confirmar pontuação)' : ''}.`
             }
             if (o.id === 'nodes') {
                 if (s === 'normal')
@@ -8848,28 +9002,53 @@
         }
         if (current === 'prostate') {
             if (o.id === 'prostate') {
-                let dims = [];
-                if (v('ap'))
-                    dims.push(v('ap'));
-                if (v('trans'))
-                    dims.push(v('trans'));
-                if (v('long'))
-                    dims.push(v('long'));
-                let vol = dims.length === 3 ? (Number(v('ap').replace(',', '.')) * Number(v('trans').replace(',', '.')) * Number(v('long').replace(',', '.')) * 0.52).toFixed(1).replace('.', ',') : '';
-                let desc = s === 'normal' ? 'Próstata com contornos regulares e ecotextura homogênea.' : s === 'enlarged' ? 'Próstata aumentada de volume.' : s === 'heterogeneous' ? 'Próstata com ecotextura heterogênea.' : 'Próstata com calcificações parenquimatosas.';
-                return appendDetail(desc, [dims.length === 3 ? 'Dimensões: ' + dims.join(' × ') + ' cm' + (vol ? ' (volume estimado ' + vol + ' cm³)' : '') : dims.length ? 'Medidas parciais: ' + dims.join(' × ') + ' cm' : '', v('ipp') ? 'Protrusão prostática intravesical de ' + v('ipp') + ' mm' : ''])
+                const clean = x => String(x ?? '').trim();
+                const pretty = x => clean(x).replace(/\.(?=\d)/g, ',');
+                const dims = [v('ap'),v('trans'),v('long')];
+                const n = dims.map(x => Number(String(x ?? '').replace(',','.')));
+                const volume = clean(v('volume')) ? Number(String(v('volume')).replace(',','.')) : (dims.every(x => clean(x)) && n.every(Number.isFinite) ? n[0]*n[1]*n[2]*0.52 : NaN);
+                const mass = clean(v('mass')) ? Number(String(v('mass')).replace(',','.')) : (Number.isFinite(volume) ? Math.round(volume*1.05) : NaN);
+                let line;
+                if (s === 'postSurgery') line = 'Glândula prostática em situação mediana na pelve, exibindo sinais de manipulação cirúrgica e ecotextura homogênea';
+                else if (s === 'borderline') line = 'Glândula prostática simétrica, em situação mediana na pelve, de contornos regulares e bem definidos, com ecotextura homogênea e dimensões limítrofes';
+                else if (s === 'enlarged') line = 'Glândula prostática de contornos bem definidos, apresentando aumento volumétrico difuso';
+                else if (s === 'heterogeneous') line = 'Glândula prostática com ecotextura heterogênea';
+                else if (s === 'calcifications') line = 'Glândula prostática com calcificações parenquimatosas';
+                else line = 'Glândula prostática simétrica, em situação mediana na pelve, de contornos regulares e bem definidos, apresentando ecotextura homogênea';
+                if (dims.every(x => clean(x))) line += ', com dimensões estimadas em ' + dims.map(pretty).join(' × ') + ' cm';
+                else if (dims.some(x => clean(x))) line += ', com medidas parciais de ' + dims.filter(x => clean(x)).map(pretty).join(' × ') + ' cm';
+                const measureDetails = [];
+                if (Number.isFinite(volume)) measureDetails.push('volume estimado em ' + volume.toFixed(1).replace('.', ',') + ' cm³');
+                if (Number.isFinite(mass)) measureDetails.push('massa glandular estimada em ' + mass.toFixed(0).replace('.', ',') + ' g');
+                if (measureDetails.length) line += ' (' + measureDetails.join('; ') + ')';
+                line += '.';
+                const ippStatus = v('ippStatus') || (clean(v('ipp')) ? 'present' : 'absent');
+                if (ippStatus === 'present') line += ' Protrusão prostática intravesical presente' + (clean(v('ipp')) ? ', de ' + pretty(v('ipp')) + ' cm' : '') + (clean(v('ippGrade')) ? ' (grau ' + v('ippGrade') + ')' : '') + '.';
+                else line += ' Protrusão prostática intravesical ausente.';
+                return line;
             }
             if (o.id === 'bladder') {
-                if (s === 'trabeculated')
-                    return 'Bexiga com trabeculação parietal.';
-                if (s === 'wall')
-                    return `Bexiga com espessamento parietal${v('wallSize') ? ', medindo ' + v('wallSize') + ' mm' : ''}.`;
-                return o.normal
+                if (s === 'partial') return 'Bexiga parcialmente distendida, com conteúdo anecoico e paredes regulares.';
+                if (s === 'wallModerate') return 'Bexiga moderadamente repleta, com paredes espessadas para o grau de repleção e conteúdo anecoico.' + (v('note') ? ' ' + String(v('note')).trim().replace(/[.\s]+$/,'') + '.' : '');
+                if (s === 'trabeculated') return 'Bexiga com trabeculação parietal, com conteúdo anecoico.' + (v('note') ? ' ' + String(v('note')).trim().replace(/[.\s]+$/,'') + '.' : '');
+                if (s === 'wall') return 'Bexiga com espessamento parietal' + (v('wallSize') ? ', medindo ' + v('wallSize') + ' mm' : '') + ', com conteúdo anecoico.' + (v('note') ? ' ' + String(v('note')).trim().replace(/[.\s]+$/,'') + '.' : '');
+                return 'Bexiga distendida, com paredes regulares e lisas e conteúdo anecoico.';
             }
             if (o.id === 'residual') {
-                if (s === 'notdone')
-                    return '';
-                return `Volume vesical pré-miccional${v('pre') ? ' de ' + v('pre') + ' mL' : ''}${v('post') ? '; resíduo pós-miccional de ' + v('post') + ' mL' : ''}${s === 'increased' ? ' (aumentado)' : ''}.`
+                if (s === 'notdone') return v('pre') ? 'Volume vesical pré-miccional estimado em ' + v('pre') + ' mL.' : '';
+                const lines = [];
+                if (v('pre')) lines.push('Volume vesical pré-miccional estimado em ' + v('pre') + ' mL.');
+                if (s === 'negligible') lines.push('Resíduo vesical pós-miccional desprezível (<30 mL).');
+                else if (s === 'normal') lines.push('Resíduo vesical pós-miccional não significativo' + (v('post') ? ', estimado em ' + v('post') + ' mL' : '') + '.');
+                else if (s === 'increased') {
+                    const severities = {small:'pequeno',moderate:'moderado',marked:'acentuado'};
+                    lines.push('Resíduo vesical pós-miccional aumentado' + (v('post') ? ', estimado em ' + v('post') + ' mL' : '') + (severities[v('severity')] ? ' (' + severities[v('severity')] + ')' : '') + '.');
+                }
+                return lines.join(' ');
+            }
+            if (o.id === 'seminalVesicles') {
+                if (s === 'altered') return 'Vesículas seminais alteradas' + (v('note') ? ': ' + String(v('note')).trim().replace(/[.\s]+$/,'') : '') + '.';
+                return o.normal;
             }
         }
         if (current === 'pelvicAbdominal') {
@@ -8901,7 +9080,7 @@
                 }
                 if (state.profile === 'child' && state.bodyCervixRatio) {
                     const ratio = state.bodyCervixRatio === 'other' ? clean(state.bodyCervixRatioOther) : state.bodyCervixRatio;
-                    if (ratio) line += ' Proporção corpo-colo de ' + String(ratio).replace(/\.(?=\d)/g, ',') + (state.development === 'aboveExpected' ? ', acima do habitual para a faixa etária.' : '.');
+                    if (ratio) line += ' Proporção corpo-colo de ' + ratio + (state.development === 'aboveExpected' ? ', acima do habitual para a faixa etária.' : '.');
                 }
                 if (state.state === 'mullerianVariant') line += ' Aspecto indentado do fundo da cavidade uterina, compatível com variante mülleriana (útero arqueado? septado? bicorno?).';
                 if (clean(state.note)) line += ' ' + clean(state.note).replace(/[.\s]+$/,'') + '.';
@@ -8929,7 +9108,9 @@
                 else if (state.state === 'hemorrhagic') line = `Ovário ${side} com imagem cística exibindo ecos internos de aspecto rendilhado, podendo corresponder a cisto hemorrágico`;
                 else if (state.state === 'pcos') line = `Ovário ${side} com morfologia policística`;
                 else line = `Ovário ${side} com lesão focal a caracterizar`;
-                if (clean(state.dimensions)) line += ', medindo ' + clean(state.dimensions) + ' cm';
+                const ovaryDims = [state.long,state.ap,state.trans].map(pretty).filter(Boolean);
+                if (ovaryDims.length === 3) line += ', medindo ' + ovaryDims.join(' × ') + ' cm';
+                else if (ovaryDims.length) line += ', com medidas parciais de ' + ovaryDims.join(' × ') + ' cm';
                 if (clean(state.volume)) line += ', com volume estimado em ' + pretty(state.volume) + ' cm³';
                 if (clean(state.lesionSize) && ['cyst','hemorrhagic','mass'].includes(state.state)) line += `, medindo até ${pretty(state.lesionSize)} cm`;
                 if (clean(state.note) && ['cyst','hemorrhagic','mass'].includes(state.state)) line += ', ' + clean(state.note).replace(/[.\s]+$/,'');
@@ -8962,7 +9143,8 @@
                 if (s === 'notseen')
                     return `Ovário ${side} não visualizado.`;
                 let base = s === 'normal' ? `Ovário ${side} de morfologia habitual.` : s === 'cyst' ? `Ovário ${side} com cisto de aspecto simples.` : s === 'hemorrhagic' ? `Ovário ${side} com cisto contendo ecos internos, podendo corresponder a cisto hemorrágico.` : s === 'pcos' ? `Ovário ${side} com morfologia policística.` : `Lesão anexial à ${side === 'direito' ? 'direita' : 'esquerda'}, a caracterizar.`;
-                return appendDetail(base, [v('size') ? 'Dimensões ovarianas: ' + v('size') + ' cm' : '', v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : ''])
+                const dims=[v('sizeLong'),v('sizeAP'),v('sizeTrans')].filter(Boolean);
+                return appendDetail(base, [dims.length ? 'Dimensões ovarianas: ' + dims.join(' × ') + ' cm' : '', v('volume') ? 'Volume ovariano estimado em ' + v('volume') + ' cm³' : '', v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : ''])
             }
             if (o.id === 'culdesac') {
                 if (s === 'normal')
@@ -8973,9 +9155,10 @@
         if (current === 'scrotum') {
             if (o.id === 'testisR' || o.id === 'testisL') {
                 const side = o.id === 'testisR' ? 'direito' : 'esquerdo';
-                if (s === 'normal')
-                    return appendDetail(o.normal, [v('size') ? 'Dimensões: ' + v('size') + ' cm' : '']);
-                return appendDetail(`Testículo ${side} ${s === 'micro' ? 'com microlitíase' : s === 'lesion' ? 'com lesão focal a caracterizar' : s === 'hypovascular' ? 'com redução da vascularização ao Doppler' : 'com aumento da vascularização ao Doppler'}.`, [v('size') ? 'Dimensões: ' + v('size') + ' cm' : '', v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : ''])
+                const dimVals = [v('sizeLong'),v('sizeAP'),v('sizeTrans')].filter(Boolean);
+                const dimText = dimVals.length ? 'Dimensões: ' + dimVals.join(' × ') + ' cm' : '';
+                if (s === 'normal') return appendDetail(o.normal, [dimText]);
+                return appendDetail(`Testículo ${side} ${s === 'micro' ? 'com microlitíase' : s === 'lesion' ? 'com lesão focal a caracterizar' : s === 'hypovascular' ? 'com redução da vascularização ao Doppler' : 'com aumento da vascularização ao Doppler'}.`, [dimText, v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : '']);
             }
             if (o.id === 'epididymis') {
                 if (s === 'normal')
@@ -9005,6 +9188,11 @@
             const state = values.soft.region || {};
             const clean = x => String(x ?? '').trim().replace(/[.\s]+$/, '');
             const fmt = x => clean(x).replace(/\.(?=\d)/g, ',');
+            const triplet = (prefix,legacy='') => {
+                const vals=[state[prefix+'Measure1'],state[prefix+'Measure2'],state[prefix+'Measure3']].map(clean);
+                if(vals.some(Boolean)) return vals.filter(Boolean).map(fmt).join(' × ');
+                const old=clean(state[legacy]); return old ? old.split(/[×xX]/).map(x=>fmt(x.trim())).filter(Boolean).join(' × ') : '';
+            };
             const lines = [];
             if (clean(state.site)) lines.push('Região analisada: ' + clean(state.site) + '.');
             if (state.skinStatus === 'normal' && !state.cellulitisEnabled) lines.push('Pele e tecido subcutâneo sem alterações.');
@@ -9021,22 +9209,22 @@
             if (state.inclusionCystEnabled) {
                 const depth = {subdermal:'subdérmica',subcutaneous:'subcutânea'}[state.cystDepth] || 'superficial';
                 const details = [];
-                if (clean(state.cystDimensions)) details.push('medindo ' + fmt(state.cystDimensions) + ' cm');
+                if (triplet('cyst','cystDimensions')) details.push('medindo ' + triplet('cyst','cystDimensions') + ' cm');
                 if (clean(state.cystVolume)) details.push('volume estimado em ' + fmt(state.cystVolume) + ' cm³');
                 lines.push('Imagem oval, hipoecoica, em situação ' + depth + ' na região de interesse' + (details.length ? ', ' + details.join(', ') : '') + ', compatível com cisto de inclusão epidermoide' + (clean(state.cystNote) ? '; ' + clean(state.cystNote) : '') + '.');
             }
             if (state.lipomaEnabled) {
                 const details = [];
-                if (clean(state.lipomaDimensions)) details.push('medindo ' + fmt(state.lipomaDimensions) + ' cm');
+                if (triplet('lipoma','lipomaDimensions')) details.push('medindo ' + triplet('lipoma','lipomaDimensions') + ' cm');
                 if (clean(state.lipomaVolume)) details.push('volume estimado em ' + fmt(state.lipomaVolume) + ' cm³');
                 lines.push('Imagem oval com ecogenicidade semelhante à da gordura subcutânea na região de interesse' + (details.length ? ', ' + details.join(', ') : '') + (clean(state.lipomaNote) ? '; ' + clean(state.lipomaNote) : '') + ', compatível com lipoma.');
             }
-            if (state.solidEnabled) lines.push('Nódulo sólido superficial' + (clean(state.solidDimensions) ? ', medindo ' + fmt(state.solidDimensions) + ' cm' : '') + (clean(state.solidNote) ? '; ' + clean(state.solidNote) : '') + '.');
+            if (state.solidEnabled) lines.push('Nódulo sólido superficial' + (triplet('solid','solidDimensions') ? ', medindo ' + triplet('solid','solidDimensions') + ' cm' : '') + (clean(state.solidNote) ? '; ' + clean(state.solidNote) : '') + '.');
             if (state.collectionEnabled) {
                 const type = {heterogeneous:'heterogênea',complex:'complexa, com septos e/ou debris',abscess:'heterogênea, compatível com abscesso',simple:'predominantemente simples',other:'de aspecto a caracterizar'}[state.collectionType] || 'de aspecto a caracterizar';
                 const where = clean(state.collectionSite);
                 const details = [];
-                if (clean(state.collectionDimensions)) details.push('medidas estimadas em ' + fmt(state.collectionDimensions) + ' cm');
+                if (triplet('collection','collectionDimensions')) details.push('medidas estimadas em ' + triplet('collection','collectionDimensions') + ' cm');
                 if (clean(state.collectionVolume)) details.push('volume estimado em ' + fmt(state.collectionVolume) + ' cm³');
                 lines.push('Coleção ' + type + (where ? ', localizada na topografia ' + where : ', localizada no subcutâneo da região de estudo') + (details.length ? ', com ' + details.join(' e ') : '') + (clean(state.collectionExtent) ? '. Extensão: ' + clean(state.collectionExtent) : '') + (clean(state.collectionNote) ? '. ' + clean(state.collectionNote) : '') + '.');
             } else lines.push('Coleção organizada: ausente.');
@@ -9078,7 +9266,10 @@
                 const details = [];
                 if (clean(state[`hernia${i}Defect`])) details.push('colo de ' + fmt(state[`hernia${i}Defect`]) + ' cm');
                 details.push('insinuação de ' + (contentNames[state[`hernia${i}Content`]] || 'conteúdo a caracterizar'));
-                if (clean(state[`hernia${i}SacDimensions`])) details.push('saco herniário medindo ' + fmt(state[`hernia${i}SacDimensions`]) + ' cm');
+                const sacDims = [1,2,3].map(j => clean(state[`hernia${i}SacMeasure${j}`]));
+                const legacySacDims = clean(state[`hernia${i}SacDimensions`]);
+                const sacText = sacDims.some(Boolean) ? sacDims.filter(Boolean).map(fmt).join(' × ') : legacySacDims.split(/[×xX]/).map(x=>fmt(x.trim())).filter(Boolean).join(' × ');
+                if (sacText) details.push('saco herniário medindo ' + sacText + ' cm');
                 if (clean(state[`hernia${i}SacVolume`])) details.push('volume estimado em ' + fmt(state[`hernia${i}SacVolume`]) + ' cm³');
                 const dynamic = {reducible:'reduz ao repouso',partial:'reduz parcialmente ao repouso',notReducible:'não redutível'}[state[`hernia${i}Reducibility`]];
                 if (dynamic) details.push(dynamic);
@@ -9250,8 +9441,30 @@
         return lines.join('\n');
     }
 
+    function prostateConclusion() {
+        const p=values.prostate?.prostate||{}, b=values.prostate?.bladder||{}, r=values.prostate?.residual||{}, sv=values.prostate?.seminalVesicles||{};
+        const lines=[];
+        if(p.state==='postSurgery') lines.push('- Sinais de manipulação cirúrgica da próstata.');
+        else if(p.state==='borderline') lines.push('- Próstata com dimensões limítrofes.');
+        else if(p.state==='enlarged') lines.push('- Aumento do volume prostático.');
+        else if(p.state==='heterogeneous') lines.push('- Ecotextura prostática heterogênea.');
+        else if(p.state==='calcifications') lines.push('- Calcificações parenquimatosas prostáticas.');
+        else lines.push('- Próstata com dimensões habituais.');
+        const ippStatus=p.ippStatus || (p.ipp ? 'present' : 'absent');
+        if(ippStatus==='present') lines.push('- Protrusão prostática intravesical' + (p.ippGrade ? ' grau ' + p.ippGrade : '') + '.');
+        else lines.push('- Protrusão prostática intravesical ausente.');
+        if(r.state==='negligible') lines.push('- Resíduo vesical pós-miccional desprezível.');
+        else if(r.state==='normal') lines.push('- Resíduo vesical pós-miccional não significativo.');
+        else if(r.state==='increased') lines.push('- Resíduo vesical pós-miccional aumentado' + (r.severity==='small'?' (pequeno)':r.severity==='moderate'?' (moderado)':r.severity==='marked'?' (acentuado)':'') + '.');
+        if(b.state==='wallModerate') lines.push('- Leve espessamento das paredes da bexiga, podendo representar esforço.');
+        else if(b.state==='wall') lines.push('- Espessamento parietal vesical.');
+        else if(b.state==='trabeculated') lines.push('- Trabeculação parietal vesical.');
+        if(sv.state==='altered') lines.push('- Alteração das vesículas seminais, conforme descrito.');
+        return lines.join('\n');
+    }
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
+        if (current === 'prostate') return prostateConclusion();
         if (current === 'mammary') return mammaryConclusion();
         if (current === 'pelvicAbdominal') return pelvicAbdominalConclusion();
         if (current === 'axilla') return axillaConclusion();
@@ -9634,6 +9847,31 @@
                     }
                 }
             }
+            // Migra campos antigos de dimensões escritas em uma só caixa para os três campos numéricos.
+            const splitLegacyDimensions = (state, oldKey, newKeys) => {
+                if (!state || !state[oldKey] || newKeys.some(k => String(state[k] || '').trim())) return;
+                const parts=String(state[oldKey]).split(/[×xX]/).map(x=>x.trim()).filter(Boolean);
+                if(parts.length===3) newKeys.forEach((k,i)=>state[k]=parts[i]);
+            };
+            for(let i=1;i<=6;i++) splitLegacyDimensions(defaults.mammary?.breast,`n${i}Dimensions`,[`n${i}Measure1`,`n${i}Measure2`,`n${i}Measure3`]);
+            splitLegacyDimensions(defaults.thyroid?.nodule,'size',['size1','size2','size3']);
+            splitLegacyDimensions(defaults.soft?.region,'cystDimensions',['cystMeasure1','cystMeasure2','cystMeasure3']);
+            splitLegacyDimensions(defaults.soft?.region,'lipomaDimensions',['lipomaMeasure1','lipomaMeasure2','lipomaMeasure3']);
+            splitLegacyDimensions(defaults.soft?.region,'collectionDimensions',['collectionMeasure1','collectionMeasure2','collectionMeasure3']);
+            splitLegacyDimensions(defaults.soft?.region,'solidDimensions',['solidMeasure1','solidMeasure2','solidMeasure3']);
+            splitLegacyDimensions(defaults.mammary?.breast,'microcystsSize',['microcystsMeasure1','microcystsMeasure2','microcystsMeasure3']);
+            splitLegacyDimensions(defaults.pelvic?.ovaryR,'size',['sizeLong','sizeAP','sizeTrans']);
+            splitLegacyDimensions(defaults.pelvic?.ovaryL,'size',['sizeLong','sizeAP','sizeTrans']);
+            splitLegacyDimensions(defaults.pelvicAbdominal?.ovaryR,'dimensions',['long','ap','trans']);
+            splitLegacyDimensions(defaults.pelvicAbdominal?.ovaryL,'dimensions',['long','ap','trans']);
+            splitLegacyDimensions(defaults.scrotum?.testisR,'size',['sizeLong','sizeAP','sizeTrans']);
+            splitLegacyDimensions(defaults.scrotum?.testisL,'size',['sizeLong','sizeAP','sizeTrans']);
+            splitLegacyDimensions(defaults.wall?.wall,'hernia1SacDimensions',['hernia1SacMeasure1','hernia1SacMeasure2','hernia1SacMeasure3']);
+            splitLegacyDimensions(defaults.wall?.wall,'hernia2SacDimensions',['hernia2SacMeasure1','hernia2SacMeasure2','hernia2SacMeasure3']);
+            for (const organId of ['ovaryR','ovaryL']) {
+                const oldState=defaults.pelvic?.[organId];
+                if(oldState && !oldState.volume) oldState.volume='';
+            }
             // Migração de rascunhos antigos do Abdome Total para os campos independentes.
             const oldKidneys = defaults.abdomen?.kidneys;
             if (oldKidneys) {
@@ -9978,6 +10216,32 @@
         $('#cervicalQuickTemplate').value='';
         reportTouched=false; renderOrgans(); generateReport(); saveDraft(); showToast('Modelo cervical aplicado; revise e ajuste os achados.');
     });
+    const prostateQuickModels = {
+        prostateNormal: {label:'próstata normal', values:{prostate:{state:'normal',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'normal',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}},
+        prostateRasp: {label:'manipulação cirúrgica / RASP', values:{prostate:{state:'postSurgery',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'normal',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}},
+        prostateBorderline: {label:'próstata com dimensões limítrofes', values:{prostate:{state:'borderline',ippStatus:'absent',ipp:'',ippGrade:'',ap:'4.2',trans:'3.9',long:'3.8'},bladder:{state:'normal',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}},
+        prostateEnlarged: {label:'próstata aumentada', values:{prostate:{state:'enlarged',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'partial',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}},
+        prostateEnlargedBx: {label:'próstata aumentada com espessamento parietal vesical', values:{prostate:{state:'enlarged',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'wallModerate',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}}
+    };
+    $('#applyProstateQuickTemplate').addEventListener('click', () => {
+        const id=$('#prostateQuickTemplate').value, model=prostateQuickModels[id];
+        if(!model){showToast('Selecione um modelo de próstata.');return;}
+        if(!confirm(`Aplicar “${model.label}” e substituir os achados atuais da próstata? As medidas e os graus não especificados permanecerão em branco.`)) return;
+        for(const organ of exams.prostate.organs){
+            const next={};
+            for(const field of organ.fields){
+                if(field.type==='checkbox') next[field.id]=!!field.default;
+                else if(field.type==='select'||field.type==='radio') next[field.id]=field.default!==undefined?field.default:field.options[0][0];
+                else next[field.id]=field.default!==undefined?field.default:'';
+            }
+            Object.assign(next,model.values[organ.id]||{});
+            values.prostate[organ.id]=next;
+        }
+        $('#prostateQuickTemplate').value='';
+        selectExam('prostate'); updateDerivedMeasurements(); renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo prostático aplicado. Complete as medidas e revise o laudo.');
+    });
+
     const pelvicAbdominalQuickModels = {
         adultNormal: {label:'pelve mulher — normal', values:{pelvicBladder:{state:'normal'},uterus:{profile:'adult',state:'normal',position:'avf'},endometrium:{state:'normal'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
         adultMullerianHemorrhagicCyst: {label:'variante mülleriana e cisto hemorrágico à direita', values:{pelvicBladder:{state:'normal'},uterus:{profile:'adult',state:'mullerianVariant',position:'avf'},endometrium:{state:'normal'},ovaryR:{state:'hemorrhagic',lesionSize:'4.5'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'controlAndMRI'}}},
@@ -10171,9 +10435,9 @@
     const wallQuickModels = {
         wallNormal: {values:{}},
         wallDiastasis: {values:{diastasis1Enabled:true,diastasis1Site:'umbilical',diastasis1SizeCm:'1.8'}},
-        wallDiastasisHernia: {values:{diastasis1Enabled:true,diastasis1Site:'supraumbilical',diastasis1SizeCm:'3.0',hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacDimensions:'3,1 × 1,1 × 2,0',hernia2SacVolume:'3.5'}},
-        wallHerniaDiastasis: {values:{diastasis1Enabled:true,diastasis1Site:'epigastric',diastasis1SizeCm:'',diastasis2Enabled:true,diastasis2Site:'umbilical',diastasis2SizeCm:'',hernia1Enabled:true,hernia1Site:'umbilical',hernia1Defect:'',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'',hernia2Content:'fat',hernia2SacDimensions:'',hernia2SacVolume:''}},
-        wallHerniaOnly: {values:{wallDiastasisAbsent:true,hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacDimensions:'3,1 × 1,1 × 2,0',hernia2SacVolume:'3.5'}},
+        wallDiastasisHernia: {values:{diastasis1Enabled:true,diastasis1Site:'supraumbilical',diastasis1SizeCm:'3.0',hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacMeasure1:'3,1',hernia2SacMeasure2:'1,1',hernia2SacMeasure3:'2,0',hernia2SacVolume:'3.5'}},
+        wallHerniaDiastasis: {values:{diastasis1Enabled:true,diastasis1Site:'epigastric',diastasis1SizeCm:'',diastasis2Enabled:true,diastasis2Site:'umbilical',diastasis2SizeCm:'',hernia1Enabled:true,hernia1Site:'umbilical',hernia1Defect:'',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'',hernia2Content:'fat',hernia2SacMeasure1:'',hernia2SacMeasure2:'',hernia2SacMeasure3:'',hernia2SacVolume:''}},
+        wallHerniaOnly: {values:{wallDiastasisAbsent:true,hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacMeasure1:'3,1',hernia2SacMeasure2:'1,1',hernia2SacMeasure3:'2,0',hernia2SacVolume:'3.5'}},
         wallPreop: {values:{preopThicknessEnabled:true}}
     };
     $('#applyWallQuickTemplate').addEventListener('click', () => {
@@ -10285,6 +10549,7 @@
         showToast('Arquivo TXT gerado')
     };
     const restored = restoreDraft();
+    updateDerivedMeasurements();
     buildNav();
     selectExam(current);
     updateAgeLabel();
