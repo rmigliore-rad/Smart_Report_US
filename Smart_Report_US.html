@@ -1182,6 +1182,14 @@
     .abdomen-field-group[data-group-name="Sistema porta"] > summary::-webkit-details-marker { display:none; }
     .abdomen-field-group[data-group-name="Sistema porta"] > summary::after { content:"＋"; float:right; }
     .abdomen-field-group[data-group-name="Sistema porta"][open] > summary::after { content:"−"; }
+
+    /* Espaçamento visual extra nos formulários de ombro: mais respiro e separadores mais claros. */
+    .organ-grid.shoulder-layout .organ-card { padding: 17px; margin-bottom: 9px; }
+    .organ-grid.shoulder-layout .fields { gap: 14px 12px; }
+    .organ-grid.shoulder-layout .field-group-title { margin-top: 10px; padding: 11px 0 9px; border-bottom-width: 2px; border-bottom-color: #a7cdb4; }
+    .organ-grid.shoulder-layout .finding-accordion { margin-bottom: 12px; }
+    .organ-grid.shoulder-layout .field { gap: 6px; }
+
 </style>
 
 <style id="multiselect-findings-fix">
@@ -1417,6 +1425,7 @@
                             </optgroup>
                             <optgroup label="Outros achados, Doppler e gestação">
                                 <option value="tvBartholin">Cisto de Bartholin</option>
+                                <option value="tvRetentionCyst">Cisto de retenção no colo uterino (Naboth)</option>
                                 <option value="tvGartner">Cisto de Gartner</option>
                                 <option value="tvDopplerNormal">Doppler pélvico normal</option>
                                 <option value="tvEctopicRight">Massa anexial direita — avaliação de possível ectópica</option>
@@ -1627,6 +1636,59 @@
                             <button class="btn" id="applyKneeQuickTemplate" type="button">Aplicar</button>
                         </div>
                         <small class="field-hint">O modelo reinicia apenas o lado correspondente. Revise e complete as medidas antes de finalizar.</small>
+                    </div>
+                    <div class="field inguinal-side-field hidden" id="shoulderQuickTemplateField">
+                        <label for="shoulderQuickTemplate">Modelos rápidos de ultrassonografia dos ombros</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="shoulderQuickTemplate">
+                                <option value="">Selecionar modelo de ombro…</option>
+                                <optgroup label="Normal e achados isolados">
+                                    <option value="shoulderNormal">Normal</option>
+                                    <option value="subscapularOnly">Tendinopatia leve do subescapular</option>
+                                    <option value="supraOnly">Tendinopatia do supraespinhal</option>
+                                    <option value="supraDeg">Tendinopatia do supraespinhal + degeneração acromioclavicular</option>
+                                    <option value="supraInfra">Tendinopatia leve do supra e infraespinhal</option>
+                                    <option value="supraInfraDeg">Tendinopatia do supra e infraespinhal + degeneração acromioclavicular</option>
+                                    <option value="onlyBursa">Leve distensão líquida da bursa</option>
+                                    <option value="bursitisOnly">Bursite subacromial-subdeltoideana</option>
+                                    <option value="calcificSupra">Tendinopatia calcárea do supraespinhal</option>
+                                </optgroup>
+                                <optgroup label="Tendinopatias combinadas">
+                                    <option value="supraInfraSub">Tendinopatia leve do supra, infra e subescapular</option>
+                                    <option value="supraInfraSubDeg">Tendinopatia do supra, infra e subescapular + degeneração</option>
+                                    <option value="supraInfraBursa">Tendinopatia do supra e infra + bursa</option>
+                                    <option value="supraInfraDegBursa">Tendinopatia do supra e infra + degeneração + bursa</option>
+                                    <option value="allTendBicepsBursaDeg">Tendinopatia do manguito e bíceps + bursa + degeneração</option>
+                                    <option value="allTendBicepsFluidDeg">Tendinopatia do manguito e bíceps + líquido na bainha + degeneração</option>
+                                    <option value="supraInfraSubBicepsBursaDeg">Tendinopatia do supra, infra e subescapular + bainha do bíceps + bursa + degeneração</option>
+                                    <option value="supraInfraSubDegBursa">Tendinopatia do supra, infra e subescapular + degeneração + bursa</option>
+                                </optgroup>
+                                <optgroup label="Roturas">
+                                    <option value="bicepsRupture">Rotura total/subtotal do tendão da cabeça longa do bíceps</option>
+                                    <option value="partialSupra">Rotura parcial do supraespinhal + alterações associadas</option>
+                                    <option value="transfixingSupra">Rotura transfixante do supraespinhal</option>
+                                    <option value="transfixingSupraInfra">Rotura transfixante do supra e infraespinhal</option>
+                                </optgroup>
+                            </select>
+                            <button class="btn" id="applyShoulderQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">O modelo é aplicado ao lado selecionado (ou a ambos, se bilateral). Medidas não fornecidas permanecem em branco.</small>
+                    </div>
+                    <div class="field inguinal-side-field hidden" id="elbowQuickTemplateField">
+                        <label for="elbowQuickTemplate">Modelos rápidos de ultrassonografia dos cotovelos</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="elbowQuickTemplate">
+                                <option value="">Selecionar modelo de cotovelo…</option>
+                                <optgroup label="Normalidade e tendinopatias">
+                                    <option value="elbowNormal">Normal</option>
+                                    <option value="elbowFlexorExtensor">Tendinopatia dos tendões comuns flexor e extensor</option>
+                                    <option value="elbowLateralEpicondylitis">Epicondilite lateral / tendinopatia do extensor comum</option>
+                                    <option value="elbowExtensorPartialTear">Tendinopatia do extensor comum com rotura intrassubstancial</option>
+                                </optgroup>
+                            </select>
+                            <button class="btn" id="applyElbowQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">O modelo é aplicado ao cotovelo selecionado ou a ambos, se bilateral. Complete as medidas e revise os achados.</small>
                     </div>
                     <div class="field inguinal-side-field hidden" id="inguinalQuickTemplateField">
                         <label for="inguinalQuickTemplate">Modelos rápidos de região inguinal</label>
@@ -2310,43 +2372,47 @@
                 }, {
                     id: 'myometriumNote', label: 'Descrição complementar do miométrio', type: 'textarea', default: '', full: true, group: 'Caracterização miometrial', placeholder: 'Descreva a distribuição, extensão e outros sinais observados.'
                 }, {
-                    id: 'variantType', label: 'Variante mülleriana considerada', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Não especificada'],['arcuate','Útero arqueado'],['septate','Útero septado'],['bicornuate','Útero bicorno'],['indeterminate','Indeterminada no estudo 2D']], show: ['mullerianVariant']
+                    id: 'mullerianVariantEnabled', label: 'Caracterizar variante mülleriana', type: 'checkbox', default: false, group: 'Variante mülleriana'
                 }, {
-                    id: 'variant3D', label: 'Correlação para caracterização da variante', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Não especificada'],['mri','RM de pelve'],['us3d','USG transvaginal 3D'],['mriOrUs3d','RM de pelve ou USG transvaginal 3D']], show: ['mullerianVariant']
+                    id: 'variantType', label: 'Variante mülleriana considerada', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Selecionar variante…'],['arcuate','Útero arqueado'],['septate','Útero septado'],['bicornuate','Útero bicorno'],['indeterminate','Indeterminada no estudo 2D']], showWhen: {field:'mullerianVariantEnabled', values:[true]}
                 }, {
-                    id: 'variantNote', label: 'Descrição da variante mülleriana', type: 'textarea', default: '', full: true, group: 'Variante mülleriana', show: ['mullerianVariant']
+                    id: 'variant3D', label: 'Correlação para caracterização da variante', type: 'select', default: '', group: 'Variante mülleriana', options: [['','Não especificada'],['mri','RM de pelve'],['us3d','USG transvaginal 3D'],['mriOrUs3d','RM de pelve ou USG transvaginal 3D']], showWhen: {field:'mullerianVariantEnabled', values:[true]}
                 }, {
-                    id: 'myomaCount', label: 'Quantidade de miomas a descrever', type: 'select', default: '1', group: 'Caracterização de miomas', options: [['1','1 mioma'],['2','2 miomas'],['3','3 miomas'],['4','4 miomas'],['5','5 miomas'],['6','6 miomas'],['7','7 miomas'],['8','8 miomas'],['9','9 miomas']], show: ['fibroids']
+                    id: 'variantNote', label: 'Descrição da variante mülleriana', type: 'textarea', default: '', full: true, group: 'Variante mülleriana', showWhen: {field:'mullerianVariantEnabled', values:[true]}
+                }, {
+                    id: 'myomaCount', label: 'Quantidade de miomas a caracterizar', type: 'select', default: '0', group: 'Caracterização de miomas', options: [['0','Nenhum mioma selecionado'],['1','1 mioma'],['2','2 miomas'],['3','3 miomas'],['4','4 miomas'],['5','5 miomas'],['6','6 miomas'],['7','7 miomas'],['8','8 miomas'],['9','9 miomas']]
                 }, {
                     id: 'myoma',
                     label: 'Descrição complementar dos miomas',
                     type: 'textarea',
                     full: true,
                     placeholder: 'Opcional; use para detalhes não cobertos pelos campos abaixo.',
-                    show: ['fibroids']
+                    showWhen: {field:'myomaCount', values:['1','2','3','4','5','6','7','8','9']}
                 },
                 ...Array.from({length:9}, (_, idx) => {
                     const n = idx + 1;
                     const countValues = Array.from({length:9-idx}, (_, j) => String(n+j));
                     const cond = {field:'myomaCount', values:countValues};
                     return [
-                        {id:`myoma${n}Location`,label:`M${n} — parede / topografia`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['anterior','Anterior'],['posterior','Posterior'],['fundo','Fúndica'],['lateralDireita','Lateral direita'],['lateralEsquerda','Lateral esquerda'],['colo','Colo uterino'],['outra','Outra']],show:['fibroids'],showWhen:cond},
-                        {id:`myoma${n}Figo`,label:`M${n} — classificação FIGO`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['0','FIGO 0 — submucoso pediculado'],['1','FIGO 1 — submucoso predominante'],['2','FIGO 2 — intramural com componente submucoso'],['3','FIGO 3 — intramural tocando o endométrio'],['4','FIGO 4 — intramural'],['5','FIGO 5 — intramural com componente subseroso'],['6','FIGO 6 — subseroso predominante'],['7','FIGO 7 — subseroso pediculado'],['2-5','FIGO 2–5 — transmural']],show:['fibroids'],showWhen:cond},
-                        {id:`myoma${n}Long`,label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Longitudinal',show:['fibroids'],showWhen:cond},
-                        {id:`myoma${n}AP`,label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Anteroposterior',show:['fibroids'],showWhen:cond},
-                        {id:`myoma${n}Trans`,label:'Transversal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Transversal',show:['fibroids'],showWhen:cond},
-                        {id:`myoma${n}Volume`,label:`Volume M${n} calculado automaticamente (cm³)`,type:'number',default:'',step:'any',readonly:true,group:`Mioma M${n} — dimensões (cm)`,show:['fibroids'],showWhen:cond}
+                        {id:`myoma${n}Location`,label:`M${n} — parede / topografia`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['anterior','Anterior'],['posterior','Posterior'],['fundo','Fúndica'],['lateralDireita','Lateral direita'],['lateralEsquerda','Lateral esquerda'],['colo','Colo uterino'],['outra','Outra']],showWhen:cond},
+                        {id:`myoma${n}Figo`,label:`M${n} — classificação FIGO`,type:'select',default:'',group:`Mioma M${n}`,options:[['','Selecionar…'],['0','FIGO 0 — submucoso pediculado'],['1','FIGO 1 — submucoso predominante'],['2','FIGO 2 — intramural com componente submucoso'],['3','FIGO 3 — intramural tocando o endométrio'],['4','FIGO 4 — intramural'],['5','FIGO 5 — intramural com componente subseroso'],['6','FIGO 6 — subseroso predominante'],['7','FIGO 7 — subseroso pediculado'],['2-5','FIGO 2–5 — transmural']],showWhen:cond},
+                        {id:`myoma${n}Long`,label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Longitudinal',showWhen:cond},
+                        {id:`myoma${n}AP`,label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Anteroposterior',showWhen:cond},
+                        {id:`myoma${n}Trans`,label:'Transversal (cm)',type:'number',default:'',step:'any',group:`Mioma M${n} — dimensões (cm)`,inlineGroup:`tvMyoma${n}Dims`,inlineGroupLabel:`M${n} dimensões (cm)`,inlinePartLabel:'Transversal',showWhen:cond},
+                        {id:`myoma${n}Volume`,label:`Volume M${n} calculado automaticamente (cm³)`,type:'number',default:'',step:'any',readonly:true,group:`Mioma M${n} — dimensões (cm)`,showWhen:cond}
                     ];
                 }).flat(),
-                {id:'isthmoceleLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Longitudinal',show:['isthmocele']},
-                {id:'isthmoceleAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Anteroposterior',show:['isthmocele']},
-                {id:'isthmoceleTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Istmocele — dimensões (cm)',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Transversal',show:['isthmocele']},
-                {id:'isthmoceleVolume',label:'Volume da istmocele calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Istmocele — dimensões (cm)',show:['isthmocele']},
-                {id:'residualMyometrium',label:'Miométrio residual (mm)',type:'number',default:'',step:'any',group:'Istmocele',show:['isthmocele']},
-                {id:'cervicalStumpLong',label:'Longitudinal do colo (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Longitudinal',show:['partialHysterectomy']},
-                {id:'cervicalStumpAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Anteroposterior',show:['partialHysterectomy']},
-                {id:'cervicalStumpTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Transversal',show:['partialHysterectomy']},
-                {id:'cervicalStumpVolume',label:'Volume do colo remanescente calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Colo uterino remanescente',show:['partialHysterectomy']},
+                {id:'isthmoceleEnabled',label:'Incluir / caracterizar istmocele',type:'checkbox',default:false,group:'Istmocele'},
+                {id:'isthmoceleLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Istmocele',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'isthmoceleEnabled',values:[true]}},
+                {id:'isthmoceleAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Istmocele',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'isthmoceleEnabled',values:[true]}},
+                {id:'isthmoceleTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Istmocele',inlineGroup:'tvIstmoceleDims',inlineGroupLabel:'Dimensões da istmocele (cm)',inlinePartLabel:'Transversal',showWhen:{field:'isthmoceleEnabled',values:[true]}},
+                {id:'isthmoceleVolume',label:'Volume da istmocele calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Istmocele',showWhen:{field:'isthmoceleEnabled',values:[true]}},
+                {id:'residualMyometrium',label:'Miométrio residual (mm)',type:'number',default:'',step:'any',group:'Istmocele',showWhen:{field:'isthmoceleEnabled',values:[true]}},
+                {id:'cervicalStumpEnabled',label:'Incluir caracterização do colo uterino remanescente',type:'checkbox',default:false,group:'Colo uterino remanescente'},
+                {id:'cervicalStumpLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'cervicalStumpEnabled',values:[true]}},
+                {id:'cervicalStumpAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'cervicalStumpEnabled',values:[true]}},
+                {id:'cervicalStumpTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Colo uterino remanescente',inlineGroup:'tvCervicalStump',inlineGroupLabel:'Dimensões do colo (cm)',inlinePartLabel:'Transversal',showWhen:{field:'cervicalStumpEnabled',values:[true]}},
+                {id:'cervicalStumpVolume',label:'Volume do colo remanescente calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Colo uterino remanescente',showWhen:{field:'cervicalStumpEnabled',values:[true]}},
                 {id:'uterusVolumeNote',label:'Observações uterinas adicionais',type:'textarea',default:'',full:true,group:'Achados complementares'}]
             },
             {
@@ -2389,23 +2455,25 @@
                 }, {
                     id: 'volume', label:'Volume ovariano calculado automaticamente (cm³)', type:'number', default:'', step:'any', readonly:true
                 }, {
-                    id: 'lesionSize',
-                    label: 'Lesão (cm)',
-                    type: 'number',
-                    placeholder: 'Maior eixo (cm)',
-                    show: ['cyst', 'hemorrhagic', 'mass', 'endometrioma', 'dermoid', 'corpusLuteum', 'paraovarianCyst', 'abscess']
+                    id:'lesionEnabled',label:'Incluir caracterização da lesão ovariana / anexial',type:'checkbox',default:false,group:'Caracterização da lesão'
                 }, {
-                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionType',label:'Caracterização da lesão',type:'select',default:'cyst',group:'Caracterização da lesão',options:[['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['endometrioma','Endometrioma'],['dermoid','Lesão sugestiva de dermoide'],['corpusLuteum','Corpo lúteo'],['paraovarianCyst','Cisto paraovariano'],['mass','Lesão sólida / massa anexial a caracterizar'],['abscess','Coleções / possível abscesso tubo-ovariano']],showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionSize',label:'Maior eixo da lesão (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Dimensões da lesão (cm)',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'note',label:'Descrição complementar / topografia',type:'textarea',default:'',full:true,group:'Caracterização da lesão',show:['cyst','hemorrhagic','mass','pcos','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess','medialized','enlarged','reduced']
+                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'lesionNote',label:'Topografia / descrição complementar da lesão',type:'textarea',default:'',full:true,group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'note',label:'Descrição complementar do ovário',type:'textarea',default:'',full:true,group:'Achados complementares',show:['pcos','medialized','enlarged','reduced']
                 }]
             },
             {
@@ -2426,23 +2494,25 @@
                 }, {
                     id: 'volume', label:'Volume ovariano calculado automaticamente (cm³)', type:'number', default:'', step:'any', readonly:true
                 }, {
-                    id: 'lesionSize',
-                    label: 'Lesão (cm)',
-                    type: 'number',
-                    placeholder: 'Maior eixo (cm)',
-                    show: ['cyst', 'hemorrhagic', 'mass', 'endometrioma', 'dermoid', 'corpusLuteum', 'paraovarianCyst', 'abscess']
+                    id:'lesionEnabled',label:'Incluir caracterização da lesão ovariana / anexial',type:'checkbox',default:false,group:'Caracterização da lesão'
                 }, {
-                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionType',label:'Caracterização da lesão',type:'select',default:'cyst',group:'Caracterização da lesão',options:[['cyst','Cisto simples'],['hemorrhagic','Cisto com ecos internos / possível cisto hemorrágico'],['endometrioma','Endometrioma'],['dermoid','Lesão sugestiva de dermoide'],['corpusLuteum','Corpo lúteo'],['paraovarianCyst','Cisto paraovariano'],['mass','Lesão sólida / massa anexial a caracterizar'],['abscess','Coleções / possível abscesso tubo-ovariano']],showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionSize',label:'Maior eixo da lesão (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Dimensões da lesão (cm)',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionLong',label:'Longitudinal (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Dimensões da lesão (cm)',show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],show:['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess']
+                    id:'lesionTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',group:'Caracterização da lesão',inlineGroup:'tvLesionDimensions',inlineGroupLabel:'Dimensões da lesão (cm)',inlinePartLabel:'Transversal',showWhen:{field:'lesionEnabled',values:[true]}
                 }, {
-                    id:'note',label:'Descrição complementar / topografia',type:'textarea',default:'',full:true,group:'Caracterização da lesão',show:['cyst','hemorrhagic','mass','pcos','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess','medialized','enlarged','reduced']
+                    id:'lesionVolume',label:'Volume da lesão calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true,group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'orads',label:'O-RADS',type:'select',default:'',group:'Caracterização da lesão',options:[['','Não especificado'],['1','O-RADS 1'],['2','O-RADS 2'],['3','O-RADS 3'],['4','O-RADS 4'],['5','O-RADS 5']],showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'lesionNote',label:'Topografia / descrição complementar da lesão',type:'textarea',default:'',full:true,group:'Caracterização da lesão',showWhen:{field:'lesionEnabled',values:[true]}
+                }, {
+                    id:'note',label:'Descrição complementar do ovário',type:'textarea',default:'',full:true,group:'Achados complementares',show:['pcos','medialized','enlarged','reduced']
                 }]
             },
             {
@@ -2463,10 +2533,14 @@
                     {id:'possibleCystRupture',label:'Líquido livre podendo corresponder à rotura de cisto hemorrágico',type:'checkbox',default:false,group:'Achados adicionais'},
                     {id:'iudStatus',label:'Dispositivo intrauterino (DIU)',type:'select',default:'none',group:'DIU',options:[['none','Não descrito'],['normal','Normoposicionado'],['suboptimal','Posição subótima']]},
                     {id:'iudDistance',label:'Distância da extremidade superior do DIU ao fundo uterino (cm)',type:'number',default:'',step:'any',showWhen:{field:'iudStatus',values:['suboptimal']},group:'DIU'},
-                    {id:'bartholinEnabled',label:'Incluir cisto de Bartholin',type:'checkbox',default:false,group:'Cistos vaginais'},
+                    {id:'bartholinEnabled',label:'Incluir cisto de Bartholin',type:'checkbox',default:false,group:'Cisto de Bartholin'},
                     {id:'bartholinSide',label:'Lateralidade',type:'select',default:'left',options:[['left','Esquerda'],['right','Direita'],['bilateral','Bilateral']],showWhen:{field:'bartholinEnabled',values:[true]},group:'Cisto de Bartholin'},
                     {id:'bartholinSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'bartholinEnabled',values:[true]},group:'Cisto de Bartholin'},
-                    {id:'gartnerEnabled',label:'Incluir cisto de Gartner',type:'checkbox',default:false,group:'Cistos vaginais'},
+                    {id:'retentionCystEnabled',label:'Cisto de retenção no colo uterino (cisto de Naboth)',type:'checkbox',default:false,group:'Colo uterino — cisto de retenção'},
+                    {id:'retentionCystMultiplicity',label:'Quantidade',type:'select',default:'single',showWhen:{field:'retentionCystEnabled',values:[true]},group:'Colo uterino — cisto de retenção',options:[['single','Único'],['multiple','Múltiplos']]},
+                    {id:'retentionCystSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'retentionCystEnabled',values:[true]},group:'Colo uterino — cisto de retenção'},
+                    {id:'retentionCystNote',label:'Localização / descrição complementar',type:'textarea',default:'',full:true,showWhen:{field:'retentionCystEnabled',values:[true]},group:'Colo uterino — cisto de retenção'},
+                    {id:'gartnerEnabled',label:'Incluir cisto de Gartner',type:'checkbox',default:false,group:'Cisto de Gartner'},
                     {id:'gartnerSide',label:'Lateralidade / parede vaginal',type:'select',default:'anteriorLateral',options:[['anteriorLateral','Parede anterolateral'],['right','Direita'],['left','Esquerda']],showWhen:{field:'gartnerEnabled',values:[true]},group:'Cisto de Gartner'},
                     {id:'gartnerSize',label:'Maior eixo (cm)',type:'number',default:'',step:'any',showWhen:{field:'gartnerEnabled',values:[true]},group:'Cisto de Gartner'},
                     {id:'pelvicDoppler',label:'Estudo Doppler',type:'select',default:'notPerformed',group:'Doppler',options:[['notPerformed','Não realizado'],['normal','Sem vascularização anômala'],['abnormal','Alteração vascular a descrever']]},
@@ -3207,6 +3281,67 @@
         }))
     };
 
+
+
+    function createShoulderFields() {
+        return [
+            {id:'supraStatus',group:'Manguito rotador',label:'Tendão supraespinhal',type:'select',default:'normal',full:true,options:[['normal','Normal'],['mildTendinopathy','Levemente espessado e heterogêneo, sem rotura'],['tendinopathy','Espessado e hipoecoico/heterogêneo, sem rotura'],['partialRupture','Rotura parcial'],['fullRupture','Rotura completa'],['transfixingRupture','Rotura transfixante'],['calcificTendinopathy','Tendinopatia calcárea'] ]},
+            {id:'supraTearLong',group:'Rotura parcial do supraespinhal',label:'Longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraTearDims',inlineGroupLabel:'Dimensões da rotura parcial (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'supraStatus',values:['partialRupture']}},
+            {id:'supraTearAP',group:'Rotura parcial do supraespinhal',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraTearDims',inlineGroupLabel:'Dimensões da rotura parcial (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'supraStatus',values:['partialRupture']}},
+            {id:'supraTearTrans',group:'Rotura parcial do supraespinhal',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraTearDims',inlineGroupLabel:'Dimensões da rotura parcial (cm)',inlinePartLabel:'Transversal',showWhen:{field:'supraStatus',values:['partialRupture']}},
+            {id:'supraRetraction',group:'Rotura completa / transfixante do supraespinhal',label:'Retração do coto (cm)',type:'number',default:'',step:'any',showWhen:{field:'supraStatus',values:['fullRupture','transfixingRupture']}},
+            {id:'supraCalcLong',group:'Tendinopatia calcárea',label:'Longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraCalcDims',inlineGroupLabel:'Dimensões das calcificações (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'supraStatus',values:['calcificTendinopathy']}},
+            {id:'supraCalcAP',group:'Tendinopatia calcárea',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraCalcDims',inlineGroupLabel:'Dimensões das calcificações (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'supraStatus',values:['calcificTendinopathy']}},
+            {id:'supraCalcTrans',group:'Tendinopatia calcárea',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'shoulderSupraCalcDims',inlineGroupLabel:'Dimensões das calcificações (cm)',inlinePartLabel:'Transversal',showWhen:{field:'supraStatus',values:['calcificTendinopathy']}},
+            {id:'infraStatus',group:'Manguito rotador',label:'Tendão infraespinhal',type:'select',default:'normal',full:true,options:[['normal','Normal'],['mildTendinopathy','Levemente espessado e heterogêneo, sem rotura'],['tendinopathy','Espessado e heterogêneo, sem rotura'],['transfixingRupture','Rotura transfixante']]},
+            {id:'subscapularStatus',group:'Manguito rotador',label:'Tendão subescapular',type:'select',default:'normal',full:true,options:[['normal','Normal'],['mildTendinopathy','Levemente espessado e heterogêneo, sem rotura'],['tendinopathy','Espessado e heterogêneo, sem rotura'],['partialRupture','Rotura parcial']]},
+            {id:'bicepsStatus',group:'Tendão da cabeça longa do bíceps',label:'Tendão da cabeça longa do bíceps',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais, no sulco bicipital'],['tendinopathy','Tendinopatia, espessado e heterogêneo/hipoecoico'],['subluxation','Subluxado medialmente, espessado e heterogêneo'],['rupture','Rotura total/subtotal com coto heterogêneo e retraído']]},
+            {id:'bicepsRuptureType',group:'Tendão da cabeça longa do bíceps',label:'Tipo de rotura',type:'select',default:'total',options:[['total','Total'],['subtotal','Subtotal']],showWhen:{field:'bicepsStatus',values:['rupture']}},
+            {id:'bicepsRetraction',group:'Tendão da cabeça longa do bíceps',label:'Retração / distância do coto (cm)',type:'number',default:'',step:'any',showWhen:{field:'bicepsStatus',values:['rupture']}},
+            {id:'bicepsSheathFluid',group:'Tendão da cabeça longa do bíceps',label:'Líquido na bainha do bíceps',type:'select',default:'absent',full:true,options:[['absent','Ausente'],['mild','Leve distensão líquida'],['moderate','Distensão líquida'],['marked','Distensão líquida acentuada']]},
+            {id:'bursaStatus',group:'Bursa subacromial-subdeltoideana',label:'Bursa subacromial-subdeltoideana',type:'select',default:'normal',full:true,options:[['normal','Sem distensão líquida significativa'],['mildFluid','Discreta lâmina líquida'],['fluid','Distensão líquida'],['bursitis','Distensão líquida e espessamento parietal (bursite)'],['freeBodies','Distensão líquida com corpos livres']]},
+            {id:'acJointStatus',group:'Articulação acromioclavicular',label:'Articulação acromioclavicular',type:'select',default:'normal',full:true,options:[['normal','Sem alterações significativas'],['degenerative','Alterações degenerativas']]},
+            {id:'supraMuscleStatus',group:'Ventres musculares',label:'Ventre muscular do supraespinhal',type:'select',default:'normal',full:true,options:[['normal','Trofismo conservado'],['reduced','Trofismo reduzido'],['partialLipo','Parcialmente lipossubstituído'],['reducedLipo','Trofismo reduzido e lipossubstituído']]},
+            {id:'infraMuscleStatus',group:'Ventres musculares',label:'Ventre muscular do infraespinhal',type:'select',default:'normal',full:true,options:[['normal','Trofismo conservado'],['reduced','Trofismo reduzido'],['partialLipo','Parcialmente lipossubstituído'],['reducedLipo','Trofismo reduzido e lipossubstituído']]},
+            {id:'acromiohumeralSpace',group:'Articulação glenoumeral / espaço acromioumeral',label:'Espaço acromioumeral',type:'select',default:'normal',full:true,options:[['normal','Sem redução descrita'],['reduced','Reduzido']]},
+            {id:'glenohumeralEffusion',group:'Articulação glenoumeral / espaço acromioumeral',label:'Derrame glenoumeral',type:'select',default:'absent',full:true,options:[['absent','Não detectado'],['present','Presente']]},
+            {id:'otherFindings',group:'Outros achados',label:'Outros achados / observações',type:'textarea',default:'',full:true,placeholder:'Outras alterações ou localização específica.'}
+        ];
+    }
+
+    exams.shoulder = {
+        title: 'Ultrassonografia dos ombros', short: 'Ombro',
+        desc: 'Escolha o lado examinado, combine os achados tendíneos, bursais, articulares e musculares e complete as medidas quando necessário.',
+        organs: ['right','left'].map(side => ({
+            id: side, title: side === 'right' ? 'Ombro direito' : 'Ombro esquerdo',
+            normal: side === 'right' ? 'Ombro direito sem alterações significativas.' : 'Ombro esquerdo sem alterações significativas.',
+            fields: createShoulderFields()
+        }))
+    };
+
+    function createElbowFields() {
+        return [
+            {id:'bicepsStatus',group:'Tendões',label:'Tendão do bíceps',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Levemente espessado e heterogêneo'],['tendinopathy','Espessado e heterogêneo'],['partialTear','Rotura parcial']]},
+            {id:'tricepsStatus',group:'Tendões',label:'Tendão do tríceps',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Levemente espessado e heterogêneo'],['tendinopathy','Espessado e heterogêneo'],['partialTear','Rotura parcial']]},
+            {id:'commonExtensorStatus',group:'Tendões comuns',label:'Tendão comum dos extensores',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Leve heterogeneidade / espessamento'],['lateralEpicondylitis','Heterogeneidade e espessamento junto à inserção (epicondilite lateral)'],['partialIntrasubstanceTear','Tendinopatia com rotura intrassubstancial justainsercional']]},
+            {id:'commonFlexorStatus',group:'Tendões comuns',label:'Tendão comum dos flexores',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Leve heterogeneidade / espessamento'],['tendinopathy','Espessado e heterogêneo']]},
+            {id:'ulnarNerveStatus',group:'Nervo ulnar',label:'Nervo ulnar',type:'select',default:'normal',full:true,options:[['normal','Morfologia, contornos e ecogenicidade habituais'],['altered','Alteração — descrever']]},
+            {id:'ulnarNerveNote',group:'Nervo ulnar',label:'Descrição do nervo ulnar',type:'textarea',default:'',full:true,showWhen:{field:'ulnarNerveStatus',values:['altered']}},
+            {id:'effusion',group:'Articulação',label:'Derrame articular',type:'select',default:'absent',full:true,options:[['absent','Ausente / sem derrame significativo'],['small','Pequeno derrame'],['moderate','Derrame moderado'],['marked','Derrame acentuado']]},
+            {id:'collectionStatus',group:'Coleções',label:'Coleções',type:'select',default:'absent',full:true,options:[['absent','Ausência de coleções'],['present','Coleção presente — descrever']]},
+            {id:'collectionNote',group:'Coleções',label:'Descrição da coleção',type:'textarea',default:'',full:true,showWhen:{field:'collectionStatus',values:['present']}},
+            {id:'otherFindings',group:'Outros achados',label:'Outros achados / observações',type:'textarea',default:'',full:true,placeholder:'Achados adicionais.'}
+        ];
+    }
+    exams.elbow = {
+        title: 'Ultrassonografia dos cotovelos', short: 'Cotovelo',
+        desc: 'Selecione o lado e caracterize os tendões, nervo ulnar, derrame articular e coleções de forma independente.',
+        organs: ['right','left'].map(side => ({
+            id: side, title: side === 'right' ? 'Cotovelo direito' : 'Cotovelo esquerdo',
+            normal: side === 'right' ? 'Cotovelo direito sem alterações significativas.' : 'Cotovelo esquerdo sem alterações significativas.',
+            fields: createElbowFields()
+        }))
+    };
 
     // Template de Abdome Total reestruturado: opções condicionais e medidas específicas.
     exams.abdomen.title = 'Ultrassonografia de abdome total';
@@ -7491,7 +7626,7 @@
         }
     }
 
-    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee'];
+    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow'];
     const $ = s => document.querySelector(s);
     let current = 'abdomen';
     let values = {};
@@ -7548,6 +7683,16 @@
             if (side === 'right') return 'Ultrassonografia do joelho direito';
             if (side === 'left') return 'Ultrassonografia do joelho esquerdo';
             return 'Ultrassonografia dos joelhos';
+        }
+        if (current === 'shoulder') {
+            if (side === 'right') return 'Ultrassonografia do ombro direito';
+            if (side === 'left') return 'Ultrassonografia do ombro esquerdo';
+            return 'Ultrassonografia dos ombros';
+        }
+        if (current === 'elbow') {
+            if (side === 'right') return 'Ultrassonografia do cotovelo direito';
+            if (side === 'left') return 'Ultrassonografia do cotovelo esquerdo';
+            return 'Ultrassonografia dos cotovelos';
         }
         if (current === 'abdomen') {
             const subtype = values.abdomen.__general?.subtype || 'total';
@@ -7642,7 +7787,7 @@
         const list = $('#examList');
         const hidden = new Set(['kidneys']);
         const internalIds = ['abdomen','thyroid','prostate','pelvic','pelvicAbdominal','scrotum','cervical','mammary','axilla','wall','inguinal'];
-        const mskIds = ['soft','quadril','hands','knee'];
+        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow'];
         const all = Object.keys(exams).filter(id => !hidden.has(id));
         const orderedInternal = internalIds.filter(id => all.includes(id));
         const orderedMsk = mskIds.filter(id => all.includes(id));
@@ -7698,7 +7843,18 @@
         const basicVisible = !f.show || matches(state, f.show);
         const condition = f.showWhen;
         const conditionValue = condition ? organState[condition.field] : undefined;
-        const dependentVisible = !condition || matches(conditionValue, condition.values);
+        let dependentVisible = !condition || matches(conditionValue, condition.values);
+        if (current === 'pelvic' && o.id === 'uterus') {
+            if (['variantType','variant3D','variantNote'].includes(f.id)) dependentVisible = !!organState.mullerianVariantEnabled || state === 'mullerianVariant';
+            if (['isthmoceleLong','isthmoceleAP','isthmoceleTrans','isthmoceleVolume','residualMyometrium'].includes(f.id)) dependentVisible = !!organState.isthmoceleEnabled || state === 'isthmocele';
+            if (['cervicalStumpLong','cervicalStumpAP','cervicalStumpTrans','cervicalStumpVolume'].includes(f.id)) dependentVisible = !!organState.cervicalStumpEnabled || state === 'partialHysterectomy';
+            const mm = /^myoma([1-9])/.exec(f.id);
+            if (mm) dependentVisible = Number(organState.myomaCount || 0) >= Number(mm[1]);
+        }
+        if (current === 'pelvic' && ['ovaryR','ovaryL'].includes(o.id)) {
+            const lesionStates = ['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess'];
+            if (['lesionType','lesionSize','lesionLong','lesionAP','lesionTrans','lesionVolume','orads','lesionNote'].includes(f.id)) dependentVisible = !!organState.lesionEnabled || lesionStates.includes(state);
+        }
         const allConditionsVisible = !Array.isArray(f.showWhenAll) || f.showWhenAll.every(c => matches(organState[c.field], c.values));
         return basicVisible && dependentVisible && allConditionsVisible;
     }
@@ -7771,10 +7927,27 @@
                 return `<section class="field-section ${current}-field-group" data-field-group="${escapeHtml(name)}"><div class="field-group-title">${escapeHtml(name)}</div><div class="fields">${html}</div></section>`;
             }).join('');
         }
-        if (current === 'quadril' || current === 'knee') {
+        if (current === 'quadril' || current === 'knee' || current === 'shoulder') {
             const grouped = new Map();
             o.fields.forEach(f => { const k = f.group || 'Achados'; if (!grouped.has(k)) grouped.set(k, []); grouped.get(k).push(f); });
             return [...grouped.entries()].map(([name, fields]) => renderFieldGroup(o, state, name, fields)).join('');
+        }
+        if (current === 'pelvic') {
+            const grouped = new Map();
+            for (const f of o.fields) {
+                const mm = /^myoma([1-9])(Location|Figo|Long|AP|Trans|Volume)$/.exec(f.id);
+                const key = mm ? `Mioma M${mm[1]}` : (f.group || 'Achados');
+                if (!grouped.has(key)) grouped.set(key, []);
+                grouped.get(key).push(f);
+            }
+            return [...grouped.entries()].map(([name, fields]) => {
+                const html = renderFieldCollection(o, state, fields);
+                if (/^Mioma M[1-9]$/.test(name)) {
+                    const idx = Number(name.match(/\d+/)[0]);
+                    return `<details class="finding-accordion pelvic-field-group tv-myoma-group" data-field-group="${escapeHtml(name)}" data-myoma-index="${idx}"><summary>${escapeHtml(name)}</summary><div class="fields accordion-fields">${html}</div></details>`;
+                }
+                return `<section class="field-section pelvic-field-group" data-field-group="${escapeHtml(name)}"><div class="field-group-title">${escapeHtml(name)}</div><div class="fields">${html}</div></section>`;
+            }).join('');
         }
         if (current === 'mammary') {
             const grouped = new Map();
@@ -7830,6 +8003,22 @@
         return `<div class="fields">${fields}</div>`;
     }
     function renderOrgans() {
+        if (current === 'pelvic') {
+            for (const oid of ['ovaryR','ovaryL']) {
+                const ov = values.pelvic?.[oid];
+                if (!ov) continue;
+                const lesionStates = ['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess'];
+                if (lesionStates.includes(ov.state) && !ov.lesionEnabled) { ov.lesionEnabled = true; ov.lesionType = ov.state; }
+                if (ov.lesionType && !ov.state) ov.state = ov.lesionType;
+            }
+            const u = values.pelvic?.uterus;
+            if (u) {
+                if (u.state === 'mullerianVariant' && u.mullerianVariantEnabled !== true) u.mullerianVariantEnabled = true;
+                if (u.state === 'isthmocele' && u.isthmoceleEnabled !== true) u.isthmoceleEnabled = true;
+                if (u.state === 'partialHysterectomy' && u.cervicalStumpEnabled !== true) u.cervicalStumpEnabled = true;
+                if (u.state === 'fibroids' && Number(u.myomaCount || 0) < 1) u.myomaCount = '1';
+            }
+        }
         const grid = $('#organGrid');
         const isSideExam = SIDE_EXAMS.includes(current);
         const sidePanel = $('#inguinalSidePanel');
@@ -7855,6 +8044,8 @@
         $('#quadrilTypeField').classList.toggle('hidden', current !== 'quadril');
         $('#quadrilQuickTemplateField').classList.toggle('hidden', current !== 'quadril');
         $('#kneeQuickTemplateField').classList.toggle('hidden', current !== 'knee');
+        $('#shoulderQuickTemplateField').classList.toggle('hidden', current !== 'shoulder');
+        $('#elbowQuickTemplateField').classList.toggle('hidden', current !== 'elbow');
         $('#inguinalQuickTemplateField').classList.toggle('hidden', current !== 'inguinal');
         if (isSideExam) {
             $('#inguinalSide').value = values[current].__general?.side || 'bilateral';
@@ -7862,7 +8053,9 @@
                 inguinal: ['Configuração do exame', 'Selecione a região inguinal a avaliar. Em exame bilateral, as duas colunas ficam lado a lado.'],
                 quadril: ['Quadril de adulto', 'Selecione o lado examinado. No modo bilateral, os quadris direito e esquerdo aparecem lado a lado.'],
                 hands: ['Configuração do exame', 'Selecione o lado examinado. No modo bilateral, as mãos direita e esquerda aparecem lado a lado; os painéis são expansíveis.'],
-                knee: ['Configuração do joelho', 'Selecione direito, esquerdo ou bilateral. Achados combináveis podem coexistir no mesmo laudo.']
+                knee: ['Configuração do joelho', 'Selecione direito, esquerdo ou bilateral. Achados combináveis podem coexistir no mesmo laudo.'],
+                shoulder: ['Configuração do ombro', 'Selecione direito, esquerdo ou bilateral. Tendões, bursa, articulação e músculos podem ser caracterizados de forma independente.'],
+                elbow: ['Configuração do cotovelo', 'Selecione direito, esquerdo ou bilateral. Tendões, nervo ulnar, derrame e coleções podem ser caracterizados separadamente.']
             }[current];
             sidePanel.querySelector('.inguinal-side-copy strong').textContent = labels[0];
             sidePanel.querySelector('.inguinal-side-copy span').textContent = labels[1];
@@ -7870,6 +8063,7 @@
         grid.classList.toggle('inguinal-layout', isSideExam);
         grid.classList.toggle('knee-single-side', current === 'knee' && (values.knee.__general?.side || 'bilateral') !== 'bilateral');
         grid.classList.toggle('abdomen-layout', current === 'abdomen');
+        grid.classList.toggle('shoulder-layout', current === 'shoulder');
         const renderCard = o => {
             const state = values[current][o.id];
             const fields = renderOrganFields(o, state);
@@ -8032,6 +8226,42 @@
         } else {
             values[current][o][f] = el.type === 'checkbox' ? el.checked : el.value;
         }
+        // Sincroniza os controles específicos do transvaginal com o estado principal e mantém compatibilidade com presets antigos.
+        if (current === 'pelvic' && o === 'uterus') {
+            const u = values.pelvic.uterus;
+            const setU = (id, value) => { u[id] = value; const node = document.querySelector(`[data-organ="uterus"][data-field="${id}"]`); if (node) { if (node.type === 'checkbox') node.checked = !!value; else node.value = value; } };
+            if (f === 'state' && el.value === 'fibroids' && Number(u.myomaCount || 0) < 1) setU('myomaCount','1');
+            if (f === 'myomaCount') {
+                if (Number(el.value) > 0 && u.state === 'normal') setU('state','fibroids');
+                if (Number(el.value) === 0 && u.state === 'fibroids') setU('state','normal');
+            }
+            if (f === 'mullerianVariantEnabled') {
+                if (el.checked && u.state === 'normal') setU('state','mullerianVariant');
+                if (!el.checked && u.state === 'mullerianVariant') setU('state','normal');
+            }
+            if (f === 'isthmoceleEnabled') {
+                if (el.checked && u.state === 'normal') setU('state','isthmocele');
+                if (!el.checked && u.state === 'isthmocele') setU('state','normal');
+            }
+            if (f === 'cervicalStumpEnabled') {
+                if (el.checked) setU('state','partialHysterectomy');
+                if (!el.checked && u.state === 'partialHysterectomy') setU('state','normal');
+            }
+        }
+        if (current === 'pelvic' && ['ovaryR','ovaryL'].includes(o)) {
+            const st = values.pelvic[o];
+            const lesionStates = ['cyst','hemorrhagic','mass','endometrioma','dermoid','corpusLuteum','paraovarianCyst','abscess'];
+            const setO = (id, value) => { st[id] = value; const node = document.querySelector(`[data-organ="${o}"][data-field="${id}"]`); if (node) { if (node.type === 'checkbox') node.checked = !!value; else node.value = value; } };
+            if (f === 'state') {
+                if (lesionStates.includes(el.value)) { setO('lesionEnabled', true); setO('lesionType', el.value); }
+                else if (el.value === 'normal' || el.value === 'pcos' || el.value === 'enlarged' || el.value === 'reduced' || el.value === 'medialized' || el.value === 'notseen' || el.value === 'surgicalAbsence') setO('lesionEnabled', false);
+            }
+            if (f === 'lesionEnabled') {
+                if (el.checked) { const nextType = st.lesionType || 'cyst'; setO('state', nextType); }
+                else { setO('state', ['pcos','enlarged','reduced','medialized'].includes(st.state) ? st.state : 'normal'); }
+            }
+            if (f === 'lesionType') { setO('lesionEnabled', true); setO('state', el.value); }
+        }
         // Diástase presente e ausência explícita são opções mutuamente exclusivas.
         if (current === 'wall' && o === 'wall') {
             const wallState = values.wall.wall;
@@ -8083,11 +8313,22 @@
                 group.classList.toggle('hidden', fields.length > 0 && !anyVisible);
             });
         }
-        if (current === 'quadril' || current === 'knee') {
+        if (current === 'quadril' || current === 'knee' || current === 'shoulder') {
             document.querySelectorAll('#organGrid .field-section, #organGrid details.finding-accordion').forEach(group => {
                 const fields = Array.from(group.querySelectorAll('.field'));
                 const anyVisible = fields.some(field => !field.classList.contains('hidden'));
                 group.classList.toggle('hidden', fields.length > 0 && !anyVisible);
+            });
+        }
+        if (current === 'pelvic') {
+            document.querySelectorAll('#organGrid .pelvic-field-group').forEach(group => {
+                const fields = Array.from(group.querySelectorAll('.field'));
+                const anyVisible = fields.some(field => !field.classList.contains('hidden'));
+                group.classList.toggle('hidden', fields.length > 0 && !anyVisible);
+                if (group.matches('details.tv-myoma-group')) {
+                    const selectedCount = Number(values.pelvic?.uterus?.myomaCount || 0);
+                    group.open = selectedCount >= Number(group.dataset.myomaIndex || 99);
+                }
             });
         }
         if (current === 'mammary') {
@@ -8136,6 +8377,10 @@
                 const v = values.wall.wall || {};
                 altered = !!(v.diastasis1Enabled || v.diastasis2Enabled || v.hernia1Enabled || v.hernia2Enabled || v.wallCollectionEnabled || (v.inguinalRingsState && v.inguinalRingsState !== 'none') || v.skinStatus === 'altered' || ['altered','postoperative'].includes(v.muscleStatus));
                 label = altered ? 'Achados selecionados' : (v.preopThicknessEnabled ? 'Medidas' : 'Normal');
+            } else if (current === 'elbow') {
+                const v = values.elbow[o.id] || {};
+                altered = ['bicepsStatus','tricepsStatus','commonExtensorStatus','commonFlexorStatus'].some(key => v[key] && v[key] !== 'normal') || v.ulnarNerveStatus === 'altered' || (v.effusion && v.effusion !== 'absent') || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                label = altered ? 'Alterado' : 'Normal';
             } else if (current === 'hands') {
                 altered = handSectionDefinitions.some(section => {
                     const status = values[current][o.id][section.key + 'Status'];
@@ -8188,6 +8433,29 @@
             const v = values.wall.wall || {};
             total = 9;
             changed = [v.diastasis1Enabled,v.diastasis2Enabled,v.hernia1Enabled,v.hernia2Enabled,v.wallCollectionEnabled,!!(v.inguinalRingsState && v.inguinalRingsState !== 'none'),v.skinStatus === 'altered',v.muscleStatus === 'altered' || v.muscleStatus === 'postoperative',v.preopThicknessEnabled].filter(Boolean).length;
+        } else if (current === 'shoulder') {
+            const sides = selectedSidesForCurrent();
+            total = sides.length * 6;
+            for (const side of sides) {
+                const st = values.shoulder[side];
+                if (st.supraStatus !== 'normal' || st.infraStatus !== 'normal' || st.subscapularStatus !== 'normal') changed++;
+                if (st.bicepsStatus !== 'normal' || st.bicepsSheathFluid !== 'absent') changed++;
+                if (st.bursaStatus !== 'normal') changed++;
+                if (st.acJointStatus !== 'normal') changed++;
+                if (st.supraMuscleStatus !== 'normal' || st.infraMuscleStatus !== 'normal') changed++;
+                if (st.acromiohumeralSpace === 'reduced' || st.glenohumeralEffusion === 'present') changed++;
+            }
+        } else if (current === 'elbow') {
+            const sides = selectedSidesForCurrent();
+            total = sides.length * 5;
+            for (const side of sides) {
+                const v = values.elbow[side];
+                if (['bicepsStatus','tricepsStatus','commonExtensorStatus','commonFlexorStatus'].some(key => v[key] && v[key] !== 'normal')) changed++;
+                if (v.ulnarNerveStatus === 'altered') changed++;
+                if (v.effusion !== 'absent') changed++;
+                if (v.collectionStatus === 'present') changed++;
+                if (String(v.otherFindings || '').trim()) changed++;
+            }
         } else if (current === 'knee') {
             const sides = selectedSidesForCurrent();
             total = sides.length * 5;
@@ -9051,6 +9319,8 @@
         if (current === 'mammary') return mammaryOrganText(o);
         if (current === 'axilla') return axillaOrganText(o);
         if (current === 'cervical') return cervicalOrganText(o);
+        if (current === 'shoulder') return shoulderOrganText(o);
+        if (current === 'elbow') return elbowOrganText(o);
         if (current === 'quadril') {
             const side = o.id === 'right' ? 'direito' : 'esquerdo';
             const state = values.quadril[o.id];
@@ -9545,7 +9815,8 @@
                     if (v('cervicalStumpVolume')) base += ' Volume estimado do colo uterino em ' + fmt(v('cervicalStumpVolume')) + ' cm³.';
                     return base;
                 }
-                if (s === 'isthmocele') {
+                if (s === 'isthmocele' || v('isthmoceleEnabled')) {
+                    if (s !== 'isthmocele') base += ' Istmocele na parede anterior do segmento uterino inferior.';
                     const pos = opt(o.id, 'position', {'avf': 'anteversoflexão','rvf': 'retroversoflexão','other': 'outra'});
                     if (pos) base += ' Útero em ' + pos + '.';
                     if (d.length === 3) base += ' Dimensões uterinas: ' + d.join(' × ') + ' cm.';
@@ -9562,12 +9833,13 @@
                     else if (d.length) base += ' Medidas parciais: ' + d.join(' × ') + ' cm.';
                     if (v('volume')) base += ' Volume estimado em ' + fmt(v('volume')) + ' cm³.';
                 }
-                if (s === 'fibroids') {
+                if (s === 'fibroids' || Number(v('myomaCount') || 0) > 0) {
                     const myomaLines=[];
-                    for (let i=1;i<=9;i++) {
+                    const count = Math.max(Number(v('myomaCount') || 0), s === 'fibroids' ? 1 : 0);
+                    for (let i=1;i<=count;i++) {
                         const fmt = x => String(x ?? '').replace(/\.(?=\d)/g, ',');
                         const loc=v(`myoma${i}Location`), figo=v(`myoma${i}Figo`), dims=[v(`myoma${i}Long`),v(`myoma${i}AP`),v(`myoma${i}Trans`)].filter(Boolean).map(fmt), vol=fmt(v(`myoma${i}Volume`));
-                        if (!loc && !figo && !dims.length && !vol) continue;
+                        if (!loc && !figo && !dims.length && !vol) { myomaLines.push(`M${i} a caracterizar.`); continue; }
                         let line=`M${i}`;
                         const locationMap={anterior:'parede anterior',posterior:'parede posterior',fundo:'parede fúndica',lateralDireita:'parede lateral direita',lateralEsquerda:'parede lateral esquerda',colo:'colo uterino',outra:'topografia a especificar'};
                         if (locationMap[loc]) line += ' — ' + locationMap[loc];
@@ -9587,9 +9859,9 @@
                 const selectedFeatures=Array.isArray(v('adenomyosisFeatures'))?v('adenomyosisFeatures'):[];
                 if(selectedFeatures.length) base += ' Sinais miometriais: ' + selectedFeatures.map(x=>featureLabels[x]||x).join('; ') + '.';
                 const variantTypeMap={arcuate:'aspecto de útero arqueado',septate:'aspecto de útero septado',bicornuate:'aspecto de útero bicorno',indeterminate:'variante mülleriana não caracterizada de forma definitiva'};
-                if(s==='mullerianVariant' && variantTypeMap[v('variantType')]) base += ' Caracterização sugerida: ' + variantTypeMap[v('variantType')] + '.';
-                const variantCorrelation={mri:'Correlacionar com RM de pelve.',us3d:'Considerar USG transvaginal 3D para caracterização.',mriOrUs3d:'Correlacionar com RM de pelve ou USG transvaginal 3D.'};
-                return appendDetail(base, [v('myometriumNote'),v('variantNote'),variantCorrelation[v('variant3D')],v('myoma'),v('uterusVolumeNote')]);
+                if((s==='mullerianVariant' || v('mullerianVariantEnabled')) && variantTypeMap[v('variantType')]) base += ' Caracterização sugerida: ' + variantTypeMap[v('variantType')] + '.';
+                const variantCorrelation={mri:'Correlacionar com RM de pelve',us3d:'Considerar USG transvaginal 3D para caracterização',mriOrUs3d:'Correlacionar com RM de pelve ou USG transvaginal 3D'};
+                return appendDetail(base, [v('myometriumNote'),(v('mullerianVariantEnabled') || s==='mullerianVariant') ? v('variantNote') : '',(v('mullerianVariantEnabled') || s==='mullerianVariant') ? variantCorrelation[v('variant3D')] : '',v('myoma'),v('uterusVolumeNote')]);
             }
             if (o.id === 'endometrium') {
                 if (['hysterectomy','partialHysterectomy'].includes(values.pelvic?.uterus?.state)) return '';
@@ -9628,6 +9900,7 @@
                 if (v('lesionVolume')) details.push('Volume da lesão estimado em ' + fmt(v('lesionVolume')) + ' cm³');
                 if (v('orads')) details.push('O-RADS ' + v('orads'));
                 if (v('note')) details.push(v('note'));
+                if (v('lesionNote')) details.push(v('lesionNote'));
                 return appendDetail(base, details);
             }
             if (o.id === 'culdesac') {
@@ -9642,8 +9915,12 @@
                 if (v('iudStatus')==='suboptimal') lines.push('Dispositivo intrauterino (DIU) em posição subótima, com a extremidade inferior margeando o orifício interno do colo uterino' + (v('iudDistance') ? ' e extremidade superior distando ' + v('iudDistance') + ' cm do fundo da cavidade uterina' : '') + '.');
                 if (v('adnexectomySide')==='right' || v('adnexectomySide')==='left') lines.push('Status pós-anexectomia unilateral ' + side[v('adnexectomySide')] + '.');
                 if (v('adnexectomySide')==='toSpecify') lines.push('Status pós-anexectomia unilateral; lateralidade a confirmar.');
-                if (v('bartholinEnabled')) lines.push('Imagem cística simples junto ao intróito vaginal ' + (side[v('bartholinSide')] || 'à esquerda') + ', compatível com cisto de Bartholin' + (v('bartholinSize') ? ', medindo ' + v('bartholinSize') + ' cm' : '') + '.');
-                if (v('gartnerEnabled')) lines.push('Imagem cística simples junto à parede anterolateral da vagina, compatível com cisto de Gartner' + (v('gartnerSize') ? ', medindo ' + v('gartnerSize') + ' cm' : '') + '.');
+                if (v('bartholinEnabled')) lines.push('Imagem cística simples junto ao intróito vaginal ' + (side[v('bartholinSide')] || 'à esquerda') + ', compatível com cisto de Bartholin' + (v('bartholinSize') ? ', medindo ' + String(v('bartholinSize')).replace(/\.(?=\d)/g, ',') + ' cm' : '') + '.');
+                if (v('retentionCystEnabled')) {
+                    const quantity = v('retentionCystMultiplicity') === 'multiple' ? 'Imagens císticas de retenção (cistos de Naboth) no colo uterino' : 'Imagem cística de retenção no colo uterino, compatível com cisto de Naboth';
+                    lines.push(quantity + (v('retentionCystSize') ? ', medindo ' + String(v('retentionCystSize')).replace(/\.(?=\d)/g, ',') + ' cm' : '') + (v('retentionCystNote') ? '; ' + String(v('retentionCystNote')).trim().replace(/[.\s]+$/, '') : '') + '.');
+                }
+                if (v('gartnerEnabled')) lines.push('Imagem cística simples junto à parede anterolateral da vagina, compatível com cisto de Gartner' + (v('gartnerSize') ? ', medindo ' + String(v('gartnerSize')).replace(/\.(?=\d)/g, ',') + ' cm' : '') + '.');
                 if (v('pelvicDoppler')==='normal') lines.push('Ao estudo Doppler, não foram detectadas áreas de fluxo anômalo no útero, regiões anexiais ou ovários.');
                 if (v('pelvicDoppler')==='abnormal') lines.push('Ao estudo Doppler: ' + String(v('pelvicDopplerNote')||'alteração vascular a caracterizar').trim().replace(/[.\s]+$/,'') + '.');
                 if (v('tuboOvarianAbscessEnabled') && ![values.pelvic?.ovaryR?.state,values.pelvic?.ovaryL?.state].includes('abscess')) lines.push('Achados compatíveis com abscesso tubo-ovariano ' + (side[v('tuboOvarianAbscessSide')] || 'à direita') + '.');
@@ -9972,21 +10249,21 @@
     function pelvicConclusion() {
         const v=values.pelvic||{}, u=v.uterus||{}, e=v.endometrium||{}, r=v.ovaryR||{}, l=v.ovaryL||{}, f=v.culdesac||{}, x=v.pelvicExtra||{};
         const lines=[];
-        if (u.state==='fibroids') lines.push('- Nódulo(s) miometrial(is) compatível(is) com leiomioma(s).');
+        if (u.state==='fibroids' || Number(u.myomaCount || 0) > 0) lines.push('- Nódulo(s) miometrial(is) compatível(is) com leiomioma(s), conforme caracterização acima.');
         if (u.state==='adenomyosis') lines.push('- Achados compatíveis com adenomiose difusa.');
         if (u.state==='myometriumHeterogeneous') lines.push('- Miométrio difusamente heterogêneo, achado isoladamente inespecífico. À critério do assistente, avaliar correlação com RM de pelve para afastar adenomiose.');
         const myomText={mildHeterogeneous:'- Leve heterogeneidade miometrial, achado isoladamente inespecífico.',diffuseHeterogeneous:'- Miométrio difusamente heterogêneo, achado inespecífico; considerar correlação com RM de pelve conforme contexto.',hypoechoicHeterogeneous:'- Hipoecogenicidade e heterogeneidade miometrial, achados inespecíficos.',globular:'- Aspecto globoso uterino.',adenomyosisPattern:'- Padrão miometrial que pode corresponder a adenomiose.'};
         if(u.myometriumTexture && u.myometriumTexture!=='homogeneous' && !['adenomyosis','myometriumHeterogeneous'].includes(u.state) && myomText[u.myometriumTexture]) lines.push(myomText[u.myometriumTexture]);
         const myoFeat=Array.isArray(u.adenomyosisFeatures)?u.adenomyosisFeatures:[];
         if(myoFeat.length && !lines.some(line=>line.toLowerCase().includes('adenomiose'))) lines.push('- Sinais miometriais selecionados, conforme descritos; correlacionar com o conjunto de achados para avaliação de possível adenomiose.');
-        if (u.state==='mullerianVariant') lines.push('- Achados que favorecem variante mülleriana. Considerar RM de pelve ou USGTV 3D para adequada caracterização, conforme contexto.');
-        if (u.state==='isthmocele') lines.push('- Istmocele.');
+        if (u.state==='mullerianVariant' || u.mullerianVariantEnabled) { const variant={arcuate:'útero arqueado',septate:'útero septado',bicornuate:'útero bicorno',indeterminate:'variante mülleriana não caracterizada no estudo 2D'}; lines.push('- Achados que favorecem ' + (variant[u.variantType] || 'variante mülleriana') + '. ' + ({mri:'Considerar RM de pelve para adequada caracterização.',us3d:'Considerar USG transvaginal 3D para adequada caracterização.',mriOrUs3d:'Considerar RM de pelve ou USG transvaginal 3D para adequada caracterização.'}[u.variant3D] || 'Considerar correlação por RM de pelve ou USG transvaginal 3D, conforme contexto.')); }
+        if (u.state==='isthmocele' || u.isthmoceleEnabled) lines.push('- Istmocele' + ([u.isthmoceleLong,u.isthmoceleAP,u.isthmoceleTrans].some(v=>String(v||'').trim()!=='') ? ' caracterizada conforme dimensões acima' : '') + '.');
         if (u.state==='hysterectomy') {
             if (x.adnexectomySide==='right') lines.push('- Status pós-histerectomia total e anexectomia unilateral à direita.');
             else if (x.adnexectomySide==='left') lines.push('- Status pós-histerectomia total e anexectomia unilateral à esquerda.');
             else if (x.adnexectomySide!=='toSpecify') lines.push('- Status pós-histerectomia total.');
         }
-        if (u.state==='partialHysterectomy') lines.push('- Status pós-histerectomia parcial.');
+        if (u.state==='partialHysterectomy' || u.cervicalStumpEnabled) lines.push('- Status pós-histerectomia parcial.');
         if (u.state==='enlarged') lines.push('- Aumento do volume uterino.');
         if (e.state==='thick') lines.push('- Espessamento endometrial.');
         if (e.state==='thickHeterogeneous') lines.push('- Endométrio espessado e heterogêneo, inespecífico. O diagnóstico diferencial inclui restos ovulares e coágulos; considerar correlação com estudo transvaginal com Doppler, conforme contexto clínico.');
@@ -10020,7 +10297,8 @@
         if (x.kissingOvaries) lines.push('- Ovários medializados (“kissing ovaries”).');
         if (x.iudStatus==='normal') lines.push('- Dispositivo intrauterino (DIU) normoposicionado.');
         if (x.iudStatus==='suboptimal') lines.push('- Dispositivo intrauterino (DIU) em posição subótima.');
-        if (x.bartholinEnabled) lines.push('- Cisto de Bartholin ' + ({left:'à esquerda',right:'à direita',bilateral:'bilateral'}[x.bartholinSide]||'') + '.');
+        if (x.bartholinEnabled) lines.push('- Cisto de Bartholin.');
+        if (x.retentionCystEnabled) lines.push(x.retentionCystMultiplicity === 'multiple' ? '- Cistos de retenção no colo uterino (cistos de Naboth).' : '- Cisto de retenção no colo uterino (cisto de Naboth).');
         if (x.gartnerEnabled) lines.push('- Cisto de Gartner.');
         if (x.pelvicDoppler==='abnormal') lines.push('- Alteração vascular ao Doppler, conforme descrita.');
         if (x.tuboOvarianAbscessEnabled && ![r.state,l.state].includes('abscess')) lines.push('- Achados compatíveis com abscesso tubo-ovariano ' + ({right:'à direita',left:'à esquerda',bilateral:'bilateral'}[x.tuboOvarianAbscessSide]||'') + '.');
@@ -10076,6 +10354,161 @@
         if(!lines.length) lines.push('- Exame sem alterações significativas.');
         return lines.join('\n');
     }
+
+    function elbowTendonText(status, tendon) {
+        const map = {
+            normal: `Tendão ${tendon} apresentando espessura, contornos e ecogenicidade preservados.`,
+            mildTendinopathy: `Tendão ${tendon} exibindo leve heterogeneidade e aumento de espessura, sem sinais de rotura.`,
+            tendinopathy: `Tendão ${tendon} exibindo espessamento e heterogeneidade, sem sinais de rotura.`,
+            lateralEpicondylitis: 'Tendão comum dos extensores exibindo heterogeneidade e espessamento junto à sua inserção, sem roturas.',
+            partialIntrasubstanceTear: 'Tendão comum dos extensores exibindo heterogeneidade e aumento de espessura, com discretas roturas intrassubstanciais justainsercionais.',
+            partialTear: `Tendão ${tendon} com sinais de rotura parcial.`
+        };
+        return map[status] || '';
+    }
+    function elbowOrganText(o) {
+        const st = values.elbow?.[o.id] || {};
+        const parts = [];
+        const tendonEntries = [
+            ['bicepsStatus','do bíceps','do bíceps'],
+            ['tricepsStatus','do tríceps','do tríceps'],
+            ['commonExtensorStatus','comum dos extensores','comum dos extensores'],
+            ['commonFlexorStatus','comum dos flexores','comum dos flexores']
+        ];
+        if (tendonEntries.every(([key]) => (st[key] || 'normal') === 'normal')) {
+            parts.push('Tendões bíceps, tríceps, comum dos extensores e comum dos flexores apresentando espessura, contornos e ecogenicidade preservados.');
+        } else {
+            for (const [key, _label, tendon] of tendonEntries) parts.push(elbowTendonText(st[key] || 'normal', tendon));
+        }
+        if ((st.ulnarNerveStatus || 'normal') === 'normal') parts.push('Nervo ulnar com morfologia, contornos e ecogenicidade habituais.');
+        else parts.push('Alteração do nervo ulnar' + (String(st.ulnarNerveNote || '').trim() ? ': ' + String(st.ulnarNerveNote).trim().replace(/[.\s]+$/,'') : ', conforme descrição') + '.');
+        const effusion = {absent:'Não há evidências de derrame articular significativo ao método.',small:'Pequeno derrame articular.',moderate:'Derrame articular moderado.',marked:'Derrame articular acentuado.'};
+        parts.push(effusion[st.effusion || 'absent']);
+        if ((st.collectionStatus || 'absent') === 'present') parts.push('Coleção na região do cotovelo' + (String(st.collectionNote || '').trim() ? ': ' + String(st.collectionNote).trim().replace(/[.\s]+$/,'') : ', conforme descrito') + '.');
+        else parts.push('Ausência de coleções.');
+        if (String(st.otherFindings || '').trim()) parts.push(String(st.otherFindings).trim());
+        const side = o.id === 'right' ? 'direito' : 'esquerdo';
+        const bilateral = (values.elbow?.__general?.side || 'bilateral') === 'bilateral';
+        return (bilateral ? `Cotovelo ${side}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
+    }
+    function elbowConclusion() {
+        const sides = selectedSidesForCurrent();
+        const lines = [];
+        for (const side of sides) {
+            const st = values.elbow?.[side] || {};
+            const prefix = sides.length === 2 ? `Cotovelo ${side === 'right' ? 'direito' : 'esquerdo'}: ` : '';
+            if (st.commonExtensorStatus === 'mildTendinopathy') lines.push('- ' + prefix + 'Tendinopatia leve do extensor comum dos dedos.');
+            if (st.commonExtensorStatus === 'lateralEpicondylitis') lines.push('- ' + prefix + 'Sinais de epicondilite lateral.');
+            if (st.commonExtensorStatus === 'partialIntrasubstanceTear') lines.push('- ' + prefix + 'Tendinopatia do extensor comum dos dedos, com rotura intrassubstancial.');
+            if (st.commonExtensorStatus === 'tendinopathy') lines.push('- ' + prefix + 'Tendinopatia do extensor comum dos dedos.');
+            if (st.commonFlexorStatus === 'mildTendinopathy') lines.push('- ' + prefix + 'Tendinopatia leve do flexor comum dos dedos.');
+            if (st.commonFlexorStatus === 'tendinopathy') lines.push('- ' + prefix + 'Tendinopatia do flexor comum dos dedos.');
+            for (const [key,name] of [['bicepsStatus','bíceps'],['tricepsStatus','tríceps']]) {
+                if (st[key] === 'mildTendinopathy') lines.push('- ' + prefix + 'Tendinopatia leve do tendão do ' + name + '.');
+                if (st[key] === 'tendinopathy') lines.push('- ' + prefix + 'Tendinopatia do tendão do ' + name + '.');
+                if (st[key] === 'partialTear') lines.push('- ' + prefix + 'Rotura parcial do tendão do ' + name + '.');
+            }
+            if (st.ulnarNerveStatus === 'altered') lines.push('- ' + prefix + 'Alteração do nervo ulnar' + (String(st.ulnarNerveNote || '').trim() ? ': ' + String(st.ulnarNerveNote).trim().replace(/[.\s]+$/,'') : '') + '.');
+            if (['small','moderate','marked'].includes(st.effusion)) lines.push('- ' + prefix + ({small:'Pequeno derrame articular.',moderate:'Derrame articular moderado.',marked:'Derrame articular acentuado.'}[st.effusion]));
+            if (st.collectionStatus === 'present') lines.push('- ' + prefix + 'Coleção na região do cotovelo, conforme descrito.');
+            if (String(st.otherFindings || '').trim()) lines.push('- ' + prefix + String(st.otherFindings).trim().replace(/[.\s]+$/,'') + '.');
+        }
+        const unique = [...new Set(lines)];
+        return unique.length ? unique.join('\n') : '- Exame dentro dos limites da normalidade.';
+    }
+
+    function shoulderTendonText(status, tendon, dims, retraction) {
+        const prefix = `Tendão ${tendon}`;
+        const size = Array.isArray(dims) && dims.every(x => String(x ?? '').trim() !== '') ? dims.join(' × ').replace(/\.(?=\d)/g, ',') + ' cm' : '';
+        const ret = String(retraction ?? '').trim() ? String(retraction).replace(/\.(?=\d)/g, ',') + ' cm' : '';
+        const map = {
+            normal: `${prefix} com espessura e ecogenicidade preservadas.`,
+            mildTendinopathy: `${prefix} levemente espessado e heterogêneo, sem sinais de rotura.`,
+            tendinopathy: `${prefix} com espessura aumentada e ecogenicidade reduzida/heterogênea, sem sinais de rotura.`,
+            partialRupture: `Rotura parcial do ${prefix.toLowerCase()}${size ? ', medindo ' + size : ''}.`,
+            fullRupture: `Rotura completa do ${prefix.toLowerCase()}${ret ? ', com retração do coto estimada em ' + ret : ''}.`,
+            transfixingRupture: `Rotura transfixante do ${prefix.toLowerCase()}${ret ? ', com retração do coto estimada em ' + ret : ''}.`,
+            calcificTendinopathy: `${prefix} levemente espessado e heterogêneo, sem sinais de rotura, exibindo calcificações grosseiras peri-insercionais${size ? ', medindo ' + size : ''}, compatíveis com tendinopatia calcárea.`
+        };
+        return map[status] || '';
+    }
+    function shoulderOrganText(o) {
+        const st = values.shoulder?.[o.id] || {};
+        const side = o.id === 'right' ? 'direito' : 'esquerdo';
+        const parts = [];
+        const supr = st.supraStatus || 'normal', infr = st.infraStatus || 'normal', sub = st.subscapularStatus || 'normal';
+        if (supr === 'normal' && infr === 'normal' && sub === 'normal') {
+            parts.push('Tendões supraespinhal, infraespinhal e subescapular com espessura e ecogenicidade preservadas.');
+        } else {
+            const supraDimensions = supr === 'calcificTendinopathy' ? [st.supraCalcLong,st.supraCalcAP,st.supraCalcTrans] : [st.supraTearLong,st.supraTearAP,st.supraTearTrans];
+            parts.push(shoulderTendonText(supr,'supraespinhal',supraDimensions,st.supraRetraction));
+            parts.push(shoulderTendonText(infr,'infraespinhal',[],''));
+            parts.push(shoulderTendonText(sub,'subescapular',[],''));
+            if (supr === 'partialRupture') parts.push('Demais fibras do supraespinhal heterogêneas e hipoecoicas.');
+        }
+        const b = st.bicepsStatus || 'normal';
+        if (b === 'normal') parts.push('Tendão da cabeça longa do bíceps identificado no sulco bicipital, com espessura e ecogenicidade habituais.');
+        else if (b === 'tendinopathy') parts.push('Tendão da cabeça longa do bíceps identificado no sulco bicipital, com espessura aumentada e ecogenicidade reduzida/heterogênea.');
+        else if (b === 'subluxation') parts.push('Tendão da cabeça longa do bíceps subluxado medialmente, com espessura aumentada e ecogenicidade reduzida/heterogênea.');
+        else if (b === 'rupture') {
+            const type = st.bicepsRuptureType === 'subtotal' ? 'subtotal' : 'total';
+            const ret = String(st.bicepsRetraction || '').trim();
+            parts.push(`Tendão da cabeça longa do bíceps exibindo rotura ${type}, com coto heterogêneo e retraído${ret ? ' distando cerca de ' + ret.replace(/\.(?=\d)/g, ',') + ' cm da articulação glenoumeral' : ''}.`);
+        }
+        const sheath = {mild:'Leve distensão líquida da bainha do tendão da cabeça longa do bíceps.',moderate:'Distensão líquida da bainha do tendão da cabeça longa do bíceps.',marked:'Acentuada distensão líquida da bainha do tendão da cabeça longa do bíceps.'};
+        if (sheath[st.bicepsSheathFluid]) parts.push(sheath[st.bicepsSheathFluid]);
+        const bursa = {normal:'Bursa subacromialsubdeltoideana sem significativa distensão líquida.',mildFluid:'Bursa subacromialsubdeltoideana exibindo discreta lâmina líquida.',fluid:'Bursa subacromialsubdeltoideana exibindo distensão líquida.',bursitis:'Bursa subacromialsubdeltoideana exibindo distensão líquida e espessamento parietal.',freeBodies:'Bursa subacromialsubdeltoideana exibindo distensão líquida e corpos livres.'};
+        if (bursa[st.bursaStatus || 'normal']) parts.push(bursa[st.bursaStatus || 'normal']);
+        parts.push(st.acJointStatus === 'degenerative' ? 'Articulação acromioclavicular exibindo alterações degenerativas.' : 'Articulação acromioclavicular sem alterações significativas.');
+        const muscleText = {normal:'com trofismo conservado',reduced:'com trofismo reduzido',partialLipo:'parcialmente lipossubstituído',reducedLipo:'com trofismo reduzido e lipossubstituído'};
+        if ((st.supraMuscleStatus || 'normal') === 'normal' && (st.infraMuscleStatus || 'normal') === 'normal') {
+            parts.push('Ventres musculares do supraespinhal e infraespinhal com trofismo conservado.');
+        } else {
+            if (st.supraMuscleStatus && st.supraMuscleStatus !== 'normal') parts.push('Ventre muscular do supraespinhal ' + muscleText[st.supraMuscleStatus] + '.');
+            if (st.infraMuscleStatus && st.infraMuscleStatus !== 'normal') parts.push('Ventre muscular do infraespinhal ' + muscleText[st.infraMuscleStatus] + '.');
+            if ((st.supraMuscleStatus || 'normal') === 'normal' && (st.infraMuscleStatus || 'normal') !== 'normal') parts.push('Ventre muscular do supraespinhal com trofismo conservado.');
+        }
+        if (st.acromiohumeralSpace === 'reduced') parts.push('Redução do espaço acromioumeral.');
+        if (st.glenohumeralEffusion === 'present') parts.push('Derrame articular glenoumeral.');
+        else parts.push('Articulação glenoumeral sem derrame detectável ao método.');
+        if (String(st.otherFindings || '').trim()) parts.push(String(st.otherFindings).trim());
+        const bilateral = (values.shoulder?.__general?.side || 'bilateral') === 'bilateral';
+        return (bilateral ? `Ombro ${side}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
+    }
+    function shoulderConclusion() {
+        const sides = selectedSidesForCurrent();
+        const lines = [];
+        const sideLbl = {right:'direito',left:'esquerdo'};
+        for (const side of sides) {
+            const st = values.shoulder?.[side] || {};
+            const prefix = sides.length === 2 ? `Ombro ${sideLbl[side]}: ` : '';
+            const tendonLabel = (status, name) => {
+                if (!status || status === 'normal') return '';
+                const maps = {mildTendinopathy:`Leve tendinopatia do ${name}`,tendinopathy:`Tendinopatia do ${name}`,partialRupture:`Rotura parcial do ${name}`,fullRupture:`Rotura completa do ${name}`,transfixingRupture:`Rotura transfixante do ${name}`,calcificTendinopathy:`Tendinopatia calcárea do ${name}`};
+                return maps[status] || '';
+            };
+            for (const [key,name] of [['supraStatus','supraespinhal'],['infraStatus','infraespinhal'],['subscapularStatus','subescapular']]) {
+                const line=tendonLabel(st[key],name); if(line) lines.push('- '+prefix+line+'.');
+            }
+            if (st.bicepsStatus === 'rupture') lines.push('- '+prefix+`Rotura ${st.bicepsRuptureType === 'subtotal' ? 'subtotal' : 'total'} do tendão da cabeça longa do bíceps.`);
+            else if (st.bicepsStatus === 'tendinopathy') lines.push('- '+prefix+'Tendinopatia da cabeça longa do bíceps.');
+            else if (st.bicepsStatus === 'subluxation') lines.push('- '+prefix+'Tendinopatia da cabeça longa do bíceps, com subluxação medial.');
+            if (['mild','moderate','marked'].includes(st.bicepsSheathFluid)) lines.push('- '+prefix+'Distensão líquida da bainha do tendão da cabeça longa do bíceps.');
+            if (st.bursaStatus === 'mildFluid') lines.push('- '+prefix+'Discreta distensão líquida da bursa subacromialsubdeltoideana.');
+            else if (st.bursaStatus === 'fluid') lines.push('- '+prefix+'Distensão líquida da bursa subacromialsubdeltoideana.');
+            else if (st.bursaStatus === 'bursitis') lines.push('- '+prefix+'Bursite subacromialsubdeltoideana.');
+            else if (st.bursaStatus === 'freeBodies') lines.push('- '+prefix+'Distensão líquida da bursa subacromialsubdeltoideana com corpos livres.');
+            if (st.acJointStatus === 'degenerative') lines.push('- '+prefix+'Alterações degenerativas da articulação acromioclavicular.');
+            const muscleLabel = {reduced:'com trofismo reduzido',partialLipo:'parcialmente lipossubstituído',reducedLipo:'com trofismo reduzido e lipossubstituído'};
+            if (st.supraMuscleStatus && st.supraMuscleStatus !== 'normal') lines.push('- '+prefix+'Ventre muscular do supraespinhal '+muscleLabel[st.supraMuscleStatus]+'.');
+            if (st.infraMuscleStatus && st.infraMuscleStatus !== 'normal') lines.push('- '+prefix+'Ventre muscular do infraespinhal '+muscleLabel[st.infraMuscleStatus]+'.');
+            if (st.acromiohumeralSpace === 'reduced') lines.push('- '+prefix+'Redução do espaço acromioumeral.');
+            if (st.glenohumeralEffusion === 'present') lines.push('- '+prefix+'Derrame articular glenoumeral.');
+        }
+        const normalized = [...new Set(lines)];
+        return normalized.length ? normalized.join('\n') : '- Exame dentro dos limites da normalidade.';
+    }
+
     function conclusion() {
         if (current === 'abdomen') return abdomenConclusion();
         if (current === 'thyroid') return thyroidConclusion();
@@ -10085,6 +10518,8 @@
         if (current === 'pelvicAbdominal') return pelvicAbdominalConclusion();
         if (current === 'axilla') return axillaConclusion();
         if (current === 'cervical') return cervicalConclusion();
+        if (current === 'shoulder') return shoulderConclusion();
+        if (current === 'elbow') return elbowConclusion();
         if (current === 'soft') {
             const state = values.soft.region || {};
             const clean = x => String(x ?? '').trim().replace(/[.\s]+$/, '');
@@ -10642,7 +11077,7 @@
             if (t && t.trim())
                 out += t.trim() + '\n'
         }
-        out += '\n' + (['axilla','cervical','mammary'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
+        out += '\n' + (['axilla','cervical','mammary','elbow'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
         const externalComparison = current === 'mammary' ? '' : comparisonTextForReport().trim();
         if (externalComparison) out += '\n\n' + externalComparison;
         out += physicianSignature();
@@ -10958,6 +11393,7 @@
         tvIUDNormal:{label:'DIU normoposicionado',values:{uterus:{state:'normal',position:'rvf'},pelvicExtra:{iudStatus:'normal'}}},
         tvIUDSuboptimal:{label:'DIU em posição subótima',values:{uterus:{state:'normal',position:'rvf'},pelvicExtra:{iudStatus:'suboptimal'}}},
         tvBartholin:{label:'cisto de Bartholin',values:{pelvicExtra:{bartholinEnabled:true,bartholinSide:'left'}}},
+        tvRetentionCyst:{label:'cisto de retenção no colo uterino (Naboth)',values:{pelvicExtra:{retentionCystEnabled:true,retentionCystMultiplicity:'single',retentionCystSize:'',retentionCystNote:''}}},
         tvGartner:{label:'cisto de Gartner',values:{pelvicExtra:{gartnerEnabled:true,gartnerSide:'anteriorLateral'}}},
         tvAdenomyosis:{label:'adenomiose',values:{uterus:{state:'adenomyosis',position:'avf',myometriumNote:'Achados incluem contorno endometrial parcialmente definido, estrias lineares miometriais, ilhas ecogênicas, assimetria das paredes e cistos subendometriais / miometriais.'}}},
         tvCorpusLuteumLeft:{label:'corpo lúteo à esquerda',values:{ovaryL:{state:'corpusLuteum'}}},
@@ -11196,6 +11632,84 @@
         reportTouched = false;
         renderOrgans(); generateReport(); saveDraft();
         showToast('Modelo de parede abdominal aplicado; confira as medidas antes de finalizar.');
+    });
+
+
+    const shoulderQuickModels = {
+        shoulderNormal: {label:'ombro normal',values:{}},
+        subscapularOnly: {label:'tendinopatia leve do subescapular',values:{subscapularStatus:'mildTendinopathy'}},
+        supraOnly: {label:'tendinopatia do supraespinhal',values:{supraStatus:'tendinopathy'}},
+        supraDeg: {label:'tendinopatia do supraespinhal e degeneração acromioclavicular',values:{supraStatus:'mildTendinopathy',acJointStatus:'degenerative'}},
+        supraInfra: {label:'tendinopatia leve do supra e infraespinhal',values:{supraStatus:'mildTendinopathy',infraStatus:'mildTendinopathy'}},
+        supraInfraDeg: {label:'tendinopatia do supra e infraespinhal com degeneração acromioclavicular',values:{supraStatus:'mildTendinopathy',infraStatus:'mildTendinopathy',acJointStatus:'degenerative'}},
+        onlyBursa: {label:'distensão líquida leve da bursa',values:{bursaStatus:'mildFluid'}},
+        bursitisOnly: {label:'bursite subacromial-subdeltoideana',values:{bursaStatus:'bursitis'}},
+        calcificSupra: {label:'tendinopatia calcárea do supraespinhal',values:{supraStatus:'calcificTendinopathy'}},
+        supraInfraSub: {label:'tendinopatia leve do supra, infra e subescapular',values:{supraStatus:'mildTendinopathy',infraStatus:'mildTendinopathy',subscapularStatus:'mildTendinopathy'}},
+        supraInfraSubDeg: {label:'tendinopatias do manguito e degeneração acromioclavicular',values:{supraStatus:'tendinopathy',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',acJointStatus:'degenerative'}},
+        supraInfraBursa: {label:'tendinopatia do supra/infra e bursa',values:{supraStatus:'mildTendinopathy',infraStatus:'mildTendinopathy',bursaStatus:'mildFluid'}},
+        supraInfraDegBursa: {label:'tendinopatia do supra/infra, bursa e degeneração',values:{supraStatus:'tendinopathy',infraStatus:'tendinopathy',bursaStatus:'mildFluid',acJointStatus:'degenerative'}},
+        allTendBicepsBursaDeg: {label:'tendinopatia do manguito e bíceps, bursa e degeneração',values:{supraStatus:'tendinopathy',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bursaStatus:'mildFluid',acJointStatus:'degenerative'}},
+        allTendBicepsFluidDeg: {label:'tendinopatia do manguito e bíceps com líquido na bainha e degeneração',values:{supraStatus:'tendinopathy',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bicepsSheathFluid:'mild',acJointStatus:'degenerative'}},
+        supraInfraSubBicepsBursaDeg: {label:'tendinopatia do supra/infra/subescapular, bíceps, bursa e degeneração',values:{supraStatus:'mildTendinopathy',infraStatus:'mildTendinopathy',subscapularStatus:'mildTendinopathy',bicepsSheathFluid:'mild',bursaStatus:'mildFluid',acJointStatus:'degenerative'}},
+        supraInfraSubDegBursa: {label:'tendinopatias do manguito, bursa e degeneração',values:{supraStatus:'tendinopathy',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bursaStatus:'mildFluid',acJointStatus:'degenerative'}},
+        bicepsRupture: {label:'rotura total do bíceps e degeneração acromioclavicular',values:{bicepsStatus:'rupture',bicepsRuptureType:'total',acJointStatus:'degenerative'}},
+        partialSupra: {label:'rotura parcial do supraespinhal com alterações associadas',values:{supraStatus:'partialRupture',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bicepsStatus:'subluxation',bicepsSheathFluid:'moderate',bursaStatus:'fluid',acJointStatus:'degenerative'}},
+        transfixingSupra: {label:'rotura transfixante do supraespinhal',values:{supraStatus:'transfixingRupture',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bicepsSheathFluid:'mild',bursaStatus:'mildFluid',acJointStatus:'degenerative',supraMuscleStatus:'partialLipo'}},
+        transfixingSupraInfra: {label:'rotura transfixante do supra e infraespinhal',values:{supraStatus:'transfixingRupture',infraStatus:'transfixingRupture',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bicepsSheathFluid:'moderate',bursaStatus:'freeBodies',acJointStatus:'degenerative',supraMuscleStatus:'reducedLipo',infraMuscleStatus:'reducedLipo',acromiohumeralSpace:'reduced'}}
+    };
+    $('#applyShoulderQuickTemplate').addEventListener('click', () => {
+        if (current !== 'shoulder') return;
+        const id = $('#shoulderQuickTemplate').value;
+        const model = shoulderQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de ombro.'); return; }
+        const sides = selectedSidesForCurrent();
+        if (!confirm(`Aplicar o modelo “${model.label}” ao ${sides.length === 2 ? 'ombro direito e esquerdo' : sides[0] === 'right' ? 'ombro direito' : 'ombro esquerdo'}? Serão redefinidos os achados do(s) lado(s) selecionado(s); medidas variáveis ficam em branco.`)) return;
+        for (const side of sides) {
+            const organ = exams.shoulder.organs.find(item => item.id === side);
+            const state = {};
+            for (const f of organ.fields) {
+                if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
+                else if (f.type === 'select' || f.type === 'radio') state[f.id] = f.default !== undefined ? f.default : (f.options?.[0]?.[0] ?? '');
+                else state[f.id] = f.default !== undefined ? f.default : '';
+            }
+            Object.assign(state, model.values || {});
+            values.shoulder[side] = state;
+        }
+        $('#shoulderQuickTemplate').value = '';
+        reportTouched = false;
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de ombro aplicado. Revise e complete as medidas antes de finalizar.');
+    });
+
+    const elbowQuickModels = {
+        elbowNormal: {label:'cotovelo normal', values:{}},
+        elbowFlexorExtensor: {label:'tendinopatia dos tendões comuns flexor e extensor', values:{commonExtensorStatus:'mildTendinopathy',commonFlexorStatus:'mildTendinopathy'}},
+        elbowLateralEpicondylitis: {label:'epicondilite lateral / tendinopatia do extensor comum', values:{commonExtensorStatus:'lateralEpicondylitis'}},
+        elbowExtensorPartialTear: {label:'tendinopatia do extensor comum com rotura intrassubstancial', values:{commonExtensorStatus:'partialIntrasubstanceTear'}}
+    };
+    $('#applyElbowQuickTemplate').addEventListener('click', () => {
+        if (current !== 'elbow') return;
+        const id = $('#elbowQuickTemplate').value;
+        const model = elbowQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de cotovelo.'); return; }
+        const sides = selectedSidesForCurrent();
+        const target = sides.length === 2 ? 'cotovelo direito e esquerdo' : sides[0] === 'right' ? 'cotovelo direito' : 'cotovelo esquerdo';
+        if (!confirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão redefinidos; complete os dados específicos.`)) return;
+        for (const side of sides) {
+            const organ = exams.elbow.organs.find(item => item.id === side);
+            const state = {};
+            for (const f of organ.fields) {
+                if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
+                else if (f.type === 'multiCheck') state[f.id] = Array.isArray(f.default) ? [...f.default] : [];
+                else state[f.id] = f.default !== undefined ? f.default : (f.type === 'select' || f.type === 'radio' ? f.options?.[0]?.[0] || '' : '');
+            }
+            Object.assign(state, model.values || {});
+            values.elbow[side] = state;
+        }
+        $('#elbowQuickTemplate').value = '';
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de cotovelo aplicado. Confira o lado e os achados antes de concluir.');
     });
 
     $('#applyInguinalQuickTemplate').addEventListener('click', () => {
