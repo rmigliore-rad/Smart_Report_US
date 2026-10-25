@@ -1025,6 +1025,7 @@
     #quadrilQuickTemplateField { width:min(460px, 100%); flex:1 1 360px; }
     #kneeQuickTemplateField { width:min(560px, 100%); flex:1 1 400px; }
     #mammaryQuickTemplateField { width:min(650px, 100%); flex:1 1 480px; }
+    #footQuickTemplateField { width:min(460px, 100%); flex:1 1 360px; }
     .quadril-quick-template-controls { display:flex; gap:7px; align-items:center; min-width:0; }
     .quadril-quick-template-controls select { flex:1 1 auto; min-width:0; }
     .quadril-quick-template-controls .btn { flex:0 0 auto; white-space:nowrap; }
@@ -1053,7 +1054,7 @@
     @media (max-width: 760px) {
       .organ-grid.inguinal-layout { grid-template-columns:minmax(0,1fr); }
       .inguinal-side-panel { align-items:stretch; flex-direction:column; gap:10px; }
-      .inguinal-side-field, #quadrilTypeField, #quadrilQuickTemplateField, #kneeQuickTemplateField, #mammaryQuickTemplateField { width:100%; flex-basis:auto; }
+      .inguinal-side-field, #quadrilTypeField, #quadrilQuickTemplateField, #kneeQuickTemplateField, #mammaryQuickTemplateField, #footQuickTemplateField { width:100%; flex-basis:auto; }
       .quadril-quick-template-controls { flex-wrap:wrap; }
       .quadril-quick-template-controls select { flex-basis:100%; }
     }
@@ -1816,6 +1817,30 @@
                             <button class="btn" id="applyAnkleQuickTemplate" type="button">Aplicar modelo</button>
                         </div>
                         <small class="field-hint">O modelo é aplicado ao lado selecionado ou a ambos, se bilateral. Medidas variáveis ficam em branco; revise lateralidade e achados antes de concluir.</small>
+                    </div>
+                    <div class="field inguinal-side-field hidden" id="footQuickTemplateField">
+                        <label for="footQuickTemplate">Modelos rápidos de ultrassonografia dos pés</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="footQuickTemplate">
+                                <option value="">Selecionar modelo de pé…</option>
+                                <optgroup label="Normalidade">
+                                    <option value="footNormal">Pé normal</option>
+                                </optgroup>
+                                <optgroup label="Fáscia plantar e entesófito calcâneo">
+                                    <option value="footSpurFascia">Entesófito calcâneo + fasciíte plantar (5 mm)</option>
+                                    <option value="footSpurOnly">Somente entesófito calcâneo</option>
+                                    <option value="footFasciaOnly">Somente fasciíte plantar</option>
+                                </optgroup>
+                                <optgroup label="Articulações">
+                                    <option value="footIntertarsalDegenerative">Alterações degenerativas intertársicas</option>
+                                </optgroup>
+                                <optgroup label="Formações císticas">
+                                    <option value="footGanglionCyst">Cisto artrossinovial dorsal do antepé</option>
+                                </optgroup>
+                            </select>
+                            <button class="btn" id="applyFootQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">O modelo é aplicado ao lado selecionado ou a ambos, se bilateral. Medidas não fornecidas permanecem em branco; confira lateralidade e achados antes de concluir.</small>
                     </div>
                     <div class="field inguinal-side-field hidden" id="inguinalQuickTemplateField">
                         <label for="inguinalQuickTemplate">Modelos rápidos de região inguinal</label>
@@ -3574,6 +3599,33 @@
             {id:'otherFindings',group:'Outros achados',label:'Outros achados / observações',type:'textarea',default:'',full:true,placeholder:'Achados adicionais.'}
         ];
     }
+    function createFootFields() {
+        return [
+            {id:'skinStatus',group:'Pele e tecido subcutâneo',label:'Pele e tecido subcutâneo',type:'select',default:'normal',full:true,options:[['normal','Sem alterações'],['altered','Alteração presente — descrever']]},
+            {id:'skinNote',group:'Pele e tecido subcutâneo',label:'Descrição da alteração',type:'textarea',default:'',full:true,showWhen:{field:'skinStatus',values:['altered']}},
+            {id:'extensorTendonsStatus',group:'Tendões',label:'Tendões extensores',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessados / heterogêneos'],['tendinopathy','Espessados e heterogêneos'],['tenosynovitis','Alterações compatíveis com tenossinovite']]},
+            {id:'flexorTendonsStatus',group:'Tendões',label:'Tendões flexores',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessados / heterogêneos'],['tendinopathy','Espessados e heterogêneos'],['tenosynovitis','Alterações compatíveis com tenossinovite']]},
+            {id:'sheathFluid',group:'Bainhas sinoviais',label:'Distensão líquida das bainhas sinoviais',type:'select',default:'absent',full:true,options:[['absent','Ausente / não significativa'],['mild','Discreta'],['moderate','Presente'],['marked','Acentuada']]},
+            {id:'intrinsicMusculatureStatus',group:'Musculatura intrínseca',label:'Musculatura intrínseca',type:'select',default:'normal',full:true,options:[['normal','Aspecto ecográfico preservado'],['altered','Alteração — descrever']]},
+            {id:'intrinsicMusculatureNote',group:'Musculatura intrínseca',label:'Descrição muscular',type:'textarea',default:'',full:true,showWhen:{field:'intrinsicMusculatureStatus',values:['altered']}},
+            {id:'plantarFasciaStatus',group:'Fáscia plantar',label:'Fáscia plantar',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade normais'],['borderline','Levemente espessada / de espessura limítrofe'],['fasciitis','Espessada — achados sugestivos de fasciíte plantar']]},
+            {id:'plantarFasciaThickness',group:'Fáscia plantar',label:'Espessura máxima (mm)',type:'number',default:'',step:'any',placeholder:'Ex.: 5',showWhen:{field:'plantarFasciaStatus',values:['borderline','fasciitis']}},
+            {id:'calcanealEnthesophytes',group:'Entesófito calcâneo',label:'Entesófito junto à inserção do tendão calcâneo',type:'select',default:'absent',full:true,options:[['absent','Ausente'],['minimal','Mínimo'],['discrete','Discreto'],['present','Presente']]},
+            {id:'intertarsalDegenerativeChanges',group:'Articulações intertársicas',label:'Alterações degenerativas intertársicas',type:'select',default:'absent',full:true,options:[['absent','Não identificadas'],['present','Irregularidades superficiais na face dorsal']]},
+            {id:'ganglionStatus',group:'Formações císticas',label:'Cisto artrossinovial / gangliônico',type:'select',default:'absent',full:true,options:[['absent','Não identificado'],['dorsalForefoot','Cisto junto à superfície articular intertarsal, na face dorsal do antepé'],['other','Outra formação cística — descrever']]},
+            {id:'ganglionLong',group:'Formações císticas',label:'Eixo longitudinal (cm)',type:'number',default:'',step:'any',inlineGroup:'footGanglionDims',inlineGroupLabel:'Dimensões da formação cística (cm)',inlinePartLabel:'Longitudinal',showWhen:{field:'ganglionStatus',values:['dorsalForefoot','other']}},
+            {id:'ganglionAP',group:'Formações císticas',label:'Eixo anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'footGanglionDims',inlineGroupLabel:'Dimensões da formação cística (cm)',inlinePartLabel:'Anteroposterior',showWhen:{field:'ganglionStatus',values:['dorsalForefoot','other']}},
+            {id:'ganglionTrans',group:'Formações císticas',label:'Eixo transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'footGanglionDims',inlineGroupLabel:'Dimensões da formação cística (cm)',inlinePartLabel:'Transversal',showWhen:{field:'ganglionStatus',values:['dorsalForefoot','other']}},
+            {id:'ganglionVolume',group:'Formações císticas',label:'Volume estimado (cm³)',type:'number',default:'',readonly:true,showWhen:{field:'ganglionStatus',values:['dorsalForefoot','other']}},
+            {id:'ganglionNote',group:'Formações císticas',label:'Localização / descrição complementar',type:'textarea',default:'',full:true,showWhen:{field:'ganglionStatus',values:['other']}},
+            {id:'massStatus',group:'Outras formações expansivas',label:'Outras formações expansivas',type:'select',default:'absent',full:true,options:[['absent','Não identificadas'],['present','Presente — descrever']]},
+            {id:'massNote',group:'Outras formações expansivas',label:'Descrição da formação',type:'textarea',default:'',full:true,showWhen:{field:'massStatus',values:['present']}},
+            {id:'collectionStatus',group:'Coleções',label:'Coleções',type:'select',default:'absent',full:true,options:[['absent','Não identificadas'],['present','Coleção presente — descrever']]},
+            {id:'collectionNote',group:'Coleções',label:'Descrição da coleção',type:'textarea',default:'',full:true,showWhen:{field:'collectionStatus',values:['present']}},
+            {id:'otherFindings',group:'Outros achados',label:'Outros achados / observações',type:'textarea',default:'',full:true,placeholder:'Achados adicionais que devam constar no laudo.'}
+        ];
+    }
+
     exams.ankle = {
         title: 'Ultrassonografia do tornozelo', short: 'Pé/Tornozelo',
         desc: 'Selecione a lateralidade e, se pertinente, a abrangência pé e tornozelo. Tendões, ligamentos, fáscia plantar e outros achados podem ser descritos independentemente.',
@@ -3581,6 +3633,16 @@
             id: side, title: side === 'right' ? 'Tornozelo direito' : 'Tornozelo esquerdo',
             normal: side === 'right' ? 'Tornozelo direito sem alterações significativas.' : 'Tornozelo esquerdo sem alterações significativas.',
             fields: createAnkleFields()
+        }))
+    };
+
+    exams.foot = {
+        title: 'Ultrassonografia dos pés', short: 'Pé',
+        desc: 'Selecione a lateralidade e combine os achados da fáscia plantar, entesófito calcâneo, articulações intertársicas e formações císticas.',
+        organs: ['right','left'].map(side => ({
+            id: side, title: side === 'right' ? 'Pé direito' : 'Pé esquerdo',
+            normal: side === 'right' ? 'Pé direito sem alterações significativas.' : 'Pé esquerdo sem alterações significativas.',
+            fields: createFootFields()
         }))
     };
 
@@ -7867,7 +7929,7 @@
         }
     }
 
-    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow', 'wrist', 'ankle'];
+    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow', 'wrist', 'ankle', 'foot'];
     const $ = s => document.querySelector(s);
     let current = 'abdomen';
     let values = {};
@@ -7941,6 +8003,11 @@
             if (side === 'right') return 'Ultrassonografia do punho direito';
             if (side === 'left') return 'Ultrassonografia do punho esquerdo';
             return 'Ultrassonografia dos punhos';
+        }
+        if (current === 'foot') {
+            if (side === 'right') return 'Ultrassonografia do pé direito';
+            if (side === 'left') return 'Ultrassonografia do pé esquerdo';
+            return 'Ultrassonografia dos pés';
         }
         if (current === 'ankle') {
             const scope = values.ankle?.__general?.scope || 'ankle';
@@ -8046,7 +8113,7 @@
         const list = $('#examList');
         const hidden = new Set(['kidneys']);
         const internalIds = ['abdomen','thyroid','prostate','pelvic','pelvicAbdominal','scrotum','cervical','mammary','axilla','wall','inguinal'];
-        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist','ankle'];
+        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist','ankle','foot'];
         const all = Object.keys(exams).filter(id => !hidden.has(id));
         const orderedInternal = internalIds.filter(id => all.includes(id));
         const orderedMsk = mskIds.filter(id => all.includes(id));
@@ -8308,6 +8375,7 @@
         $('#wristQuickTemplateField').classList.toggle('hidden', current !== 'wrist');
         $('#ankleScopeField').classList.toggle('hidden', current !== 'ankle');
         $('#ankleQuickTemplateField').classList.toggle('hidden', current !== 'ankle');
+        $('#footQuickTemplateField').classList.toggle('hidden', current !== 'foot');
         $('#handQuickTemplateField').classList.toggle('hidden', current !== 'hands');
         $('#inguinalQuickTemplateField').classList.toggle('hidden', current !== 'inguinal');
         if (isSideExam) {
@@ -8321,7 +8389,8 @@
                 shoulder: ['Configuração do ombro', 'Selecione direito, esquerdo ou bilateral. Tendões, bursa, articulação e músculos podem ser caracterizados de forma independente.'],
                 elbow: ['Configuração do cotovelo', 'Selecione direito, esquerdo ou bilateral. Tendões, nervo ulnar, derrame e coleções podem ser caracterizados separadamente.'],
                 wrist: ['Configuração do punho', 'Selecione direito, esquerdo ou bilateral. Tendões, bainhas, nervo mediano, cistos e achados articulares podem coexistir.'],
-                ankle: ['Configuração do pé/tornozelo', 'Selecione a lateralidade e a abrangência do estudo. Tendões, ligamentos, fáscia plantar e outros achados podem coexistir.']
+                ankle: ['Configuração do pé/tornozelo', 'Selecione a lateralidade e a abrangência do estudo. Tendões, ligamentos, fáscia plantar e outros achados podem coexistir.'],
+                foot: ['Configuração do pé', 'Selecione direito, esquerdo ou bilateral. Fáscia plantar, entesófito calcâneo, alterações intertársicas e cistos podem ser combinados.']
             }[current];
             sidePanel.querySelector('.inguinal-side-copy strong').textContent = labels[0];
             sidePanel.querySelector('.inguinal-side-copy span').textContent = labels[1];
@@ -8331,7 +8400,7 @@
         grid.classList.toggle('abdomen-layout', current === 'abdomen');
         grid.classList.toggle('shoulder-layout', current === 'shoulder');
         grid.classList.toggle('wrist-layout', current === 'wrist');
-        grid.classList.toggle('ankle-layout', current === 'ankle');
+        grid.classList.toggle('ankle-layout', current === 'ankle' || current === 'foot');
         const renderCard = o => {
             const state = values[current][o.id];
             const fields = renderOrganFields(o, state);
@@ -8437,6 +8506,8 @@
         update('pelvic','uterus',['cervicalStumpLong','cervicalStumpAP','cervicalStumpTrans'],'cervicalStumpVolume',0.523);
         update('wrist','right',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('wrist','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
+        update('foot','right',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
+        update('foot','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('hands','right',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
         update('hands','left',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
         // Volumes tireoidianos: cálculo a partir das três dimensões de cada lobo, soma total e volume dos nódulos.
@@ -8657,6 +8728,10 @@
                 const v = values.wrist[o.id] || {};
                 altered = ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal') || ['extensorSheathFluid','flexorSheathFluid'].some(key => v[key] && v[key] !== 'absent') || (v.firstExtensorCompartment && v.firstExtensorCompartment !== 'normal') || ['borderline','thickened','bifidThickened','altered'].includes(v.medianNerveStatus) || v.persistentMedianArtery || v.jointSynovitis === 'present' || v.mcp2Synovitis === 'present' || v.intercarpalIrregularities === 'present' || (v.ganglionStatus && v.ganglionStatus !== 'absent') || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
                 label = altered ? 'Alterado' : 'Normal';
+            } else if (current === 'foot') {
+                const v = values.foot[o.id] || {};
+                altered = v.skinStatus === 'altered' || ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal') || (v.sheathFluid || 'absent') !== 'absent' || v.intrinsicMusculatureStatus === 'altered' || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.intertarsalDegenerativeChanges === 'present' || (v.ganglionStatus || 'absent') !== 'absent' || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                label = altered ? 'Alterado' : 'Normal';
             } else if (current === 'ankle') {
                 const v = values.ankle[o.id] || {};
                 altered = ['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal') || v.sheathFluid !== 'absent' || ['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus) || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered' || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
@@ -8758,16 +8833,16 @@
                 if (v.ganglionStatus !== 'absent' || v.collectionStatus === 'present') changed++;
                 if (v.jointSynovitis === 'present' || v.mcp2Synovitis === 'present' || v.intercarpalIrregularities === 'present' || String(v.otherFindings || '').trim()) changed++;
             }
-        } else if (current === 'ankle') {
+        } else if (current === 'foot') {
             const sides = selectedSidesForCurrent();
             total = sides.length * 6;
             for (const side of sides) {
-                const v = values.ankle[side] || {};
-                if (['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal')) changed++;
-                if ((v.sheathFluid || 'absent') !== 'absent') changed++;
-                if (['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus)) changed++;
-                if ((v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent') changed++;
-                if (v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered') changed++;
+                const v = values.foot[side] || {};
+                if (v.skinStatus === 'altered' || ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal')) changed++;
+                if ((v.sheathFluid || 'absent') !== 'absent' || v.intrinsicMusculatureStatus === 'altered') changed++;
+                if ((v.plantarFasciaStatus || 'normal') !== 'normal') changed++;
+                if ((v.calcanealEnthesophytes || 'absent') !== 'absent') changed++;
+                if (v.intertarsalDegenerativeChanges === 'present' || (v.ganglionStatus || 'absent') !== 'absent') changed++;
                 if (v.massStatus === 'present' || v.collectionStatus === 'present' || String(v.otherFindings || '').trim()) changed++;
             }
         } else {
@@ -9626,6 +9701,7 @@
         if (current === 'elbow') return elbowOrganText(o);
         if (current === 'wrist') return wristOrganText(o);
         if (current === 'ankle') return ankleOrganText(o);
+        if (current === 'foot') return footOrganText(o);
         if (current === 'quadril') {
             const side = o.id === 'right' ? 'direito' : 'esquerdo';
             const state = values.quadril[o.id];
@@ -10848,6 +10924,97 @@
         return (bilateral ? `${bilateralHeading}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
     }
 
+    function footOrganText(o) {
+        const st = values.foot?.[o.id] || {};
+        const clean = value => String(value ?? '').trim().replace(/[.\s]+$/, '');
+        const fmt = value => String(value ?? '').trim().replace(/\.(?=\d)/g, ',');
+        const sideName = o.id === 'right' ? 'direito' : 'esquerdo';
+        const parts = [];
+
+        if ((st.skinStatus || 'normal') === 'normal') parts.push('Pele e tecido subcutâneo sem alterações.');
+        else parts.push('Alteração da pele e do tecido subcutâneo' + (clean(st.skinNote) ? ': ' + clean(st.skinNote) : '') + '.');
+
+        const tendonText = {normal:'com espessura e ecogenicidade habituais',mildTendinopathy:'levemente espessados e heterogêneos',tendinopathy:'com espessura aumentada e ecogenicidade heterogênea',tenosynovitis:'com alterações compatíveis com tenossinovite'};
+        if ((st.extensorTendonsStatus || 'normal') === 'normal' && (st.flexorTendonsStatus || 'normal') === 'normal' && (st.sheathFluid || 'absent') === 'absent') {
+            parts.push('Tendões extensores e flexores com espessura e ecogenicidade habituais. Não há significativa distensão líquida das suas bainhas sinoviais.');
+        } else {
+            for (const [key, label] of [['extensorTendonsStatus','Tendões extensores'],['flexorTendonsStatus','Tendões flexores']]) {
+                const status = st[key] || 'normal';
+                if (status === 'normal') parts.push(label + ' com espessura e ecogenicidade habituais.');
+                else parts.push(label + ' ' + (tendonText[status] || 'com alterações') + '.');
+            }
+            const fluidText = {mild:'Discreta distensão líquida',moderate:'Distensão líquida',marked:'Acentuada distensão líquida'}[st.sheathFluid];
+            if (fluidText) parts.push(fluidText + ' das bainhas sinoviais tendíneas.');
+            else parts.push('Não há significativa distensão líquida das suas bainhas sinoviais.');
+        }
+
+        if ((st.intrinsicMusculatureStatus || 'normal') === 'normal') parts.push('Musculatura intrínseca com aspecto ecográfico preservado.');
+        else parts.push('Alteração da musculatura intrínseca' + (clean(st.intrinsicMusculatureNote) ? ': ' + clean(st.intrinsicMusculatureNote) : '') + '.');
+
+        const fascia = st.plantarFasciaStatus || 'normal';
+        if (fascia === 'normal') parts.push('Fáscia plantar com espessura e ecogenicidade normais.');
+        else if (fascia === 'borderline') parts.push('Fáscia plantar levemente espessada / de espessura limítrofe' + (clean(st.plantarFasciaThickness) ? ', medindo cerca de ' + fmt(st.plantarFasciaThickness) + ' mm' : '') + '.');
+        else parts.push('Fáscia plantar levemente espessada' + (clean(st.plantarFasciaThickness) ? ', medindo cerca de ' + fmt(st.plantarFasciaThickness) + ' mm' : '') + '.');
+
+        const spur = {minimal:'Entesófito mínimo junto à inserção do tendão calcâneo.',discrete:'Discreto entesófito junto à inserção do tendão calcâneo.',present:'Entesófito junto à inserção do tendão calcâneo.'}[st.calcanealEnthesophytes];
+        if (spur) parts.push(spur);
+        if (st.intertarsalDegenerativeChanges === 'present') parts.push('Discretas irregularidades superficiais das articulações intertársicas na face dorsal do pé.');
+
+        const ganglion = st.ganglionStatus || 'absent';
+        if (ganglion === 'dorsalForefoot') {
+            const dims = [st.ganglionLong, st.ganglionAP, st.ganglionTrans].map(clean);
+            const validDims = dims.every(Boolean);
+            const dimText = validDims ? ', medindo ' + dims.map(fmt).join(' x ') + ' cm' : '';
+            const volumeText = clean(st.ganglionVolume) ? ', com volume estimado em ' + fmt(st.ganglionVolume) + ' cm³' : '';
+            parts.push('Imagem cística de paredes finas e conteúdo anecoico mantendo íntima relação com a superfície articular intertarsal na face dorsal do antepé ' + sideName + dimText + volumeText + '.');
+        } else if (ganglion === 'other') {
+            const dims = [st.ganglionLong, st.ganglionAP, st.ganglionTrans].map(clean);
+            const dimText = dims.every(Boolean) ? ', medindo ' + dims.map(fmt).join(' x ') + ' cm' : '';
+            const volumeText = clean(st.ganglionVolume) ? ', com volume estimado em ' + fmt(st.ganglionVolume) + ' cm³' : '';
+            parts.push('Imagem cística de paredes finas e conteúdo anecoico' + (clean(st.ganglionNote) ? ', ' + clean(st.ganglionNote) : ' na região dorsal do pé') + dimText + volumeText + '.');
+        }
+        if (st.massStatus === 'present') parts.push('Formação expansiva' + (clean(st.massNote) ? ': ' + clean(st.massNote) : ' na região avaliada') + '.');
+        if (st.collectionStatus === 'present') parts.push('Coleção na região avaliada' + (clean(st.collectionNote) ? ': ' + clean(st.collectionNote) : '') + '.');
+        if (st.ganglionStatus === 'absent' && st.massStatus !== 'present' && st.collectionStatus !== 'present') parts.push('Não foram detectadas formações expansivas ou coleções.');
+        else if (st.massStatus !== 'present' && st.collectionStatus !== 'present') parts.push('Não foram detectadas outras formações expansivas ou coleções.');
+        if (clean(st.otherFindings)) parts.push(clean(st.otherFindings));
+
+        const bilateral = (values.foot?.__general?.side || 'bilateral') === 'bilateral';
+        return (bilateral ? `Pé ${sideName}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
+    }
+
+    function footConclusion() {
+        const sides = selectedSidesForCurrent();
+        const lines = [];
+        for (const side of sides) {
+            const st = values.foot?.[side] || {};
+            const prefix = sides.length === 2 ? `Pé ${side === 'right' ? 'direito' : 'esquerdo'}: ` : '';
+            if (st.skinStatus === 'altered') lines.push('- ' + prefix + 'Alteração da pele e do tecido subcutâneo, conforme descrito.');
+            for (const [key, label] of [['extensorTendonsStatus','tendões extensores'],['flexorTendonsStatus','tendões flexores']]) {
+                if (st[key] === 'mildTendinopathy') lines.push('- ' + prefix + 'Leve tendinopatia dos ' + label + '.');
+                else if (st[key] === 'tendinopathy') lines.push('- ' + prefix + 'Tendinopatia dos ' + label + '.');
+                else if (st[key] === 'tenosynovitis') lines.push('- ' + prefix + 'Tenossinovite dos ' + label + '.');
+            }
+            if (['mild','moderate','marked'].includes(st.sheathFluid)) lines.push('- ' + prefix + 'Distensão líquida das bainhas sinoviais tendíneas.');
+            if (st.intrinsicMusculatureStatus === 'altered') lines.push('- ' + prefix + 'Alteração da musculatura intrínseca, conforme descrito.');
+            if (st.plantarFasciaStatus === 'fasciitis') lines.push('- ' + prefix + 'Sinais de fasciíte plantar.');
+            else if (st.plantarFasciaStatus === 'borderline') lines.push('- ' + prefix + 'Fáscia plantar levemente espessada / de espessura limítrofe. Correlacionar com a clínica e demais exames complementares para adequada valorização.');
+            const spur = {minimal:'Entesófito mínimo junto à inserção do tendão calcâneo.',discrete:'Discreto entesófito junto à inserção do tendão calcâneo.',present:'Entesófito junto à inserção do tendão calcâneo.'}[st.calcanealEnthesophytes];
+            if (spur) lines.push('- ' + prefix + spur);
+            if (st.intertarsalDegenerativeChanges === 'present') lines.push('- ' + prefix + 'Sinais de alterações degenerativas das articulações intertársicas.');
+            if ((st.ganglionStatus || 'absent') !== 'absent') lines.push('- ' + prefix + 'Imagem compatível com cisto artrossinovial na face dorsal do antepé ' + (side === 'right' ? 'direito' : 'esquerdo') + '.');
+            if (st.massStatus === 'present') lines.push('- ' + prefix + 'Formação expansiva na região avaliada, conforme descrito.');
+            if (st.collectionStatus === 'present') lines.push('- ' + prefix + 'Coleção na região avaliada, conforme descrito.');
+            if (cleanFootText(st.otherFindings)) lines.push('- ' + prefix + cleanFootText(st.otherFindings) + '.');
+        }
+        const unique = [...new Set(lines)];
+        return unique.length ? unique.join('\n') : '- Exame dentro dos limites da normalidade.';
+    }
+
+    function cleanFootText(value) {
+        return String(value ?? '').trim().replace(/[.\s]+$/, '');
+    }
+
     function ankleConclusion() {
         const sides = selectedSidesForCurrent();
         const lines = [];
@@ -11098,6 +11265,7 @@
         if (current === 'elbow') return elbowConclusion();
         if (current === 'wrist') return wristConclusion();
         if (current === 'ankle') return ankleConclusion();
+        if (current === 'foot') return footConclusion();
         if (current === 'soft') {
             const state = values.soft.region || {};
             const clean = x => String(x ?? '').trim().replace(/[.\s]+$/, '');
@@ -11673,7 +11841,7 @@
         if (current === 'wrist' && values.wrist?.__general?.includeHands) {
             out += 'Achados associados nas mãos: aumento de partes moles, espessamento do revestimento sinovial e pequeno derrame na 2ª articulação metacarpofalângica bilateralmente; alterações mais pronunciadas à direita.\n\n';
         }
-        out += '\n' + (['axilla','cervical','mammary','elbow','wrist','ankle'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
+        out += '\n' + (['axilla','cervical','mammary','elbow','wrist','ankle','foot'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
         const externalComparison = current === 'mammary' ? '' : comparisonTextForReport().trim();
         if (externalComparison) out += '\n\n' + externalComparison;
         out += physicianSignature();
@@ -12475,6 +12643,41 @@
         reportTouched = false;
         generateReport();
         saveDraft();
+    });
+
+    const footQuickModels = {
+        footNormal: {label:'pé normal', values:{}},
+        footSpurFascia: {label:'entesófito calcâneo e fasciíte plantar', values:{plantarFasciaStatus:'fasciitis',plantarFasciaThickness:'5',calcanealEnthesophytes:'present'}},
+        footSpurOnly: {label:'somente entesófito calcâneo', values:{calcanealEnthesophytes:'present'}},
+        footFasciaOnly: {label:'somente fasciíte plantar', values:{plantarFasciaStatus:'fasciitis'}},
+        footIntertarsalDegenerative: {label:'alterações degenerativas intertársicas', values:{intertarsalDegenerativeChanges:'present'}},
+        footGanglionCyst: {label:'cisto artrossinovial dorsal do antepé', values:{ganglionStatus:'dorsalForefoot'}}
+    };
+    $('#applyFootQuickTemplate').addEventListener('click', () => {
+        if (current !== 'foot') return;
+        const id = $('#footQuickTemplate').value;
+        const model = footQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de pé.'); return; }
+        const sides = selectedSidesForCurrent();
+        const target = sides.length === 2 ? 'os pés direito e esquerdo' : sides[0] === 'right' ? 'o pé direito' : 'o pé esquerdo';
+        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os achados dos lados selecionados serão redefinidos; dimensões do cisto ficam em branco para preenchimento.`)) return;
+        for (const side of sides) {
+            const organ = exams.foot.organs.find(item => item.id === side);
+            const state = {};
+            for (const f of organ.fields) {
+                if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
+                else if (f.type === 'multiCheck') state[f.id] = Array.isArray(f.default) ? [...f.default] : [];
+                else state[f.id] = f.default !== undefined ? f.default : (f.type === 'select' || f.type === 'radio' ? f.options?.[0]?.[0] ?? '' : '');
+            }
+            Object.assign(state, model.values || {});
+            values.foot[side] = state;
+        }
+        $('#footQuickTemplate').value = '';
+        reportTouched = false;
+        updateDerivedMeasurements();
+        $('#examTitle').textContent = currentExamTitle();
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de pé aplicado. Revise o lado, as medidas e os achados antes de finalizar.');
     });
 
     const ankleQuickModels = {
