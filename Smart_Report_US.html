@@ -1762,6 +1762,61 @@
                         </div>
                         <small class="field-hint">O modelo é aplicado ao lado selecionado ou a ambos, se bilateral. Medidas não fornecidas ficam em branco; revise todos os achados antes de finalizar.</small>
                     </div>
+                    <div class="field inguinal-side-field hidden" id="handQuickTemplateField">
+                        <label for="handQuickTemplate">Modelos rápidos de ultrassonografia das mãos</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="handQuickTemplate">
+                                <option value="">Selecionar modelo de mão…</option>
+                                <optgroup label="Normal e articular">
+                                    <option value="handNormal">Mão normal</option>
+                                    <option value="handEffusion">Pequeno derrame da interfalangeana proximal do 3º quirodáctilo</option>
+                                </optgroup>
+                                <optgroup label="Formações císticas">
+                                    <option value="handTumor">Tumoração cística dorsal junto à IFD do 3º quirodáctilo</option>
+                                    <option value="handCystFlexorTenosynovitis">Cisto volar + distensão da bainha flexora</option>
+                                </optgroup>
+                                <optgroup label="Polias flexoras / dedo em gatilho">
+                                    <option value="handTriggerThird">Espessamento da polia A1 — 3º quirodáctilo</option>
+                                    <option value="handTriggerFourth">Espessamento da polia A1 — 4º quirodáctilo</option>
+                                </optgroup>
+                            </select>
+                            <button class="btn" id="applyHandQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">O modelo é aplicado à mão selecionada ou a ambas, se bilateral. Medidas de lesões e polias ficam em branco para preenchimento; revise a localização e a lateralidade.</small>
+                    </div>
+                    <div class="field inguinal-side-field hidden" id="ankleScopeField">
+                        <label for="ankleScope">Abrangência do exame</label>
+                        <select id="ankleScope">
+                            <option value="ankle">Tornozelo</option>
+                            <option value="footAnkle">Pé e tornozelo</option>
+                        </select>
+                    </div>
+                    <div class="field inguinal-side-field hidden" id="ankleQuickTemplateField">
+                        <label for="ankleQuickTemplate">Modelos rápidos de pé e tornozelo</label>
+                        <div class="quadril-quick-template-controls">
+                            <select id="ankleQuickTemplate">
+                                <option value="">Selecionar modelo de tornozelo…</option>
+                                <optgroup label="Normalidade">
+                                    <option value="ankleNormal">Tornozelo normal</option>
+                                    <option value="footAnkleNormal">Pé e tornozelo normais</option>
+                                </optgroup>
+                                <optgroup label="Tendão calcâneo e fáscia plantar">
+                                    <option value="ankleAchillesRupture">Ruptura transfixante do tendão calcâneo</option>
+                                    <option value="ankleSpurFasciitis">Entesófitos calcâneos + fasciíte plantar</option>
+                                    <option value="ankleSpur">Entesófitos calcâneos</option>
+                                    <option value="ankleMinimalSpur">Discretos entesófitos calcâneos</option>
+                                    <option value="anklePlantarFasciitis">Fasciíte plantar</option>
+                                </optgroup>
+                                <optgroup label="Tendões, gordura de Kager e ligamentos">
+                                    <option value="anklePeroneusBrevisSplit">Lesão tipo split do fibular curto</option>
+                                    <option value="ankleKagerPeritendinitis">Alteração da gordura de Kager / possível peritendinite</option>
+                                    <option value="ankleATFLPartial">Lesão parcial do ligamento talofibular anterior</option>
+                                </optgroup>
+                            </select>
+                            <button class="btn" id="applyAnkleQuickTemplate" type="button">Aplicar modelo</button>
+                        </div>
+                        <small class="field-hint">O modelo é aplicado ao lado selecionado ou a ambos, se bilateral. Medidas variáveis ficam em branco; revise lateralidade e achados antes de concluir.</small>
+                    </div>
                     <div class="field inguinal-side-field hidden" id="inguinalQuickTemplateField">
                         <label for="inguinalQuickTemplate">Modelos rápidos de região inguinal</label>
                         <div class="quadril-quick-template-controls">
@@ -3296,7 +3351,26 @@
             }
             if (section.effusionAssessment) {
                 return [
-                    { id: statusId, category: section.category, group: section.group, label: 'Derrame articular', type: 'select', full: true, default: 'normal', options: [['normal', 'Ausente'], ['discrete', 'Presente — discreto'], ['moderate', 'Presente — moderado'], ['marked', 'Presente — acentuado'], ['omit', 'Não descrever']] }
+                    { id: statusId, category: section.category, group: section.group, label: 'Derrame articular', type: 'select', full: true, default: 'normal', options: [['normal', 'Ausente'], ['discrete', 'Presente — discreto'], ['moderate', 'Presente — moderado'], ['marked', 'Presente — acentuado'], ['omit', 'Não descrever']] },
+                    { id: 'effusionNote', category: section.category, group: section.group, label: 'Articulação / localização (opcional)', type: 'text', full: true, placeholder: 'Ex.: interfalangeana proximal do 3º quirodáctilo', showWhen: { field: statusId, values: ['discrete', 'moderate', 'marked'] } }
+                ];
+            }
+            if (section.key === 'cysts') {
+                return [
+                    { id: statusId, category: section.category, group: section.group, label: 'Avaliação de formações císticas', type: 'select', full: true, default: 'normal', options: [['normal', 'Não identificadas'], ['altered', 'Formação cística presente'], ['omit', 'Não descrever']] },
+                    { id: 'cystsNote', category: section.category, group: section.group, label: 'Localização / características da formação', type: 'textarea', full: true, placeholder: 'Descreva a topografia e o aspecto', showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'cystsLong', category: section.category, group: section.group, label: 'Comprimento (cm)', type: 'number', step: 'any', placeholder: 'cm', inlineGroup: 'handCystDimensions', inlineGroupLabel: 'Dimensões da formação (cm)', inlinePartLabel: 'Comprimento', showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'cystsAP', category: section.category, group: section.group, label: 'Anteroposterior (cm)', type: 'number', step: 'any', placeholder: 'cm', inlineGroup: 'handCystDimensions', inlinePartLabel: 'Anteroposterior', showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'cystsTrans', category: section.category, group: section.group, label: 'Transversal (cm)', type: 'number', step: 'any', placeholder: 'cm', inlineGroup: 'handCystDimensions', inlinePartLabel: 'Transversal', showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'cystsVolume', category: section.category, group: section.group, label: 'Volume estimado (cm³)', type: 'number', step: 'any', readonly: true, default: '', showWhen: { field: statusId, values: ['altered'] } }
+                ];
+            }
+            if (section.key === 'pulleys') {
+                return [
+                    { id: statusId, category: section.category, group: section.group, label: 'Polias flexoras', type: 'select', full: true, default: 'normal', options: [['normal', 'Aspecto preservado'], ['altered', 'Espessamento da polia A1'], ['omit', 'Não descrever']] },
+                    { id: 'pulleysNote', category: section.category, group: section.group, label: 'Quirodáctilo / localização', type: 'text', full: true, placeholder: 'Ex.: 3º quirodáctilo', showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'pulleysSeverity', category: section.category, group: section.group, label: 'Grau do espessamento', type: 'select', default: 'mild', options: [['mild', 'Leve'], ['discrete', 'Discreto'], ['moderate', 'Moderado']], showWhen: { field: statusId, values: ['altered'] } },
+                    { id: 'pulleysThickness', category: section.category, group: section.group, label: 'Espessura da polia A1 (mm)', type: 'number', step: 'any', placeholder: 'mm', showWhen: { field: statusId, values: ['altered'] } }
                 ];
             }
             return [
@@ -3411,7 +3485,7 @@
             {id:'tricepsStatus',group:'Tendões',label:'Tendão do tríceps',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Levemente espessado e heterogêneo'],['tendinopathy','Espessado e heterogêneo'],['partialTear','Rotura parcial']]},
             {id:'commonExtensorStatus',group:'Tendões comuns',label:'Tendão comum dos extensores',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Leve heterogeneidade / espessamento'],['lateralEpicondylitis','Heterogeneidade e espessamento junto à inserção (epicondilite lateral)'],['partialIntrasubstanceTear','Tendinopatia com rotura intrassubstancial justainsercional']]},
             {id:'commonFlexorStatus',group:'Tendões comuns',label:'Tendão comum dos flexores',type:'select',default:'normal',full:true,options:[['normal','Espessura, contornos e ecogenicidade preservados'],['mildTendinopathy','Leve heterogeneidade / espessamento'],['tendinopathy','Espessado e heterogêneo']]},
-            {id:'ulnarNerveStatus',group:'Nervo ulnar',label:'Nervo ulnar',type:'select',default:'normal',full:true,options:[['normal','Conservado — morfologia, contornos e ecogenicidade habituais'],['borderline','Limítrofe'],['thickened','Espessado'],['altered','Outra alteração — descrever']]},
+            {id:'ulnarNerveStatus',group:'Nervo ulnar',label:'Morfologia do nervo ulnar',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade conservadas'],['borderline','Espessura limítrofe'],['thickened','Espessado e hipoecoico'],['altered','Outra alteração — descrever']]},
             {id:'ulnarCSA',group:'Nervo ulnar',label:'Área seccional transversa do nervo ulnar (cm²)',type:'number',default:'',step:'any',placeholder:'Ex.: 0,09'},
             {id:'ulnarNerveNote',group:'Nervo ulnar',label:'Descrição complementar do nervo ulnar',type:'textarea',default:'',full:true,showWhen:{field:'ulnarNerveStatus',values:['altered']}},
             {id:'effusion',group:'Articulação',label:'Derrame articular',type:'select',default:'absent',full:true,options:[['absent','Ausente / sem derrame significativo'],['small','Pequeno derrame'],['moderate','Derrame moderado'],['marked','Derrame acentuado']]},
@@ -3464,6 +3538,49 @@
             id: side, title: side === 'right' ? 'Punho direito' : 'Punho esquerdo',
             normal: side === 'right' ? 'Punho direito sem alterações significativas.' : 'Punho esquerdo sem alterações significativas.',
             fields: createWristFields()
+        }))
+    };
+
+    function createAnkleFields() {
+        return [
+            {id:'skinStatus',group:'Pele e tecido subcutâneo',label:'Pele e tecido subcutâneo',type:'select',default:'normal',full:true,options:[['normal','Sem alterações'],['altered','Alteração presente — descrever']]},
+            {id:'skinNote',group:'Pele e tecido subcutâneo',label:'Descrição da alteração',type:'textarea',default:'',full:true,showWhen:{field:'skinStatus',values:['altered']}},
+            {id:'extensorTendonsStatus',group:'Tendões',label:'Tendões extensores',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessados / heterogêneos'],['tendinopathy','Espessados e heterogêneos'],['tenosynovitis','Alterações compatíveis com tenossinovite']]},
+            {id:'flexorTendonsStatus',group:'Tendões',label:'Tendões flexores',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessados / heterogêneos'],['tendinopathy','Espessados e heterogêneos'],['tenosynovitis','Alterações compatíveis com tenossinovite']]},
+            {id:'fibularTendonsStatus',group:'Tendões',label:'Tendões fibulares',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessados / heterogêneos'],['tendinopathy','Espessados e heterogêneos'],['split','Lesão tipo split do fibular curto']]},
+            {id:'achillesStatus',group:'Tendão calcâneo',label:'Tendão calcâneo (Aquiles)',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade habituais'],['mildTendinopathy','Levemente espessado / heterogêneo'],['tendinopathy','Espessado e heterogêneo'],['partialRupture','Rotura parcial'],['transfixingRupture','Ruptura transfixante']]},
+            {id:'achillesRetraction',group:'Tendão calcâneo',label:'Retração do coto (cm)',type:'number',default:'',step:'any',placeholder:'Medida em cm',showWhen:{field:'achillesStatus',values:['partialRupture','transfixingRupture']}},
+            {id:'achillesFragments',group:'Tendão calcâneo',label:'Imagens com sombra acústica junto à extremidade',type:'select',default:'absent',full:true,showWhen:{field:'achillesStatus',values:['partialRupture','transfixingRupture']},options:[['absent','Não identificadas'],['possibleBoneFragments','Presentes — podem corresponder a fragmentos ósseos']]},
+            {id:'sheathFluid',group:'Bainhas sinoviais',label:'Distensão líquida das bainhas tendíneas',type:'select',default:'absent',full:true,options:[['absent','Ausente / não significativa'],['mild','Discreta'],['moderate','Presente'],['marked','Acentuada']]},
+            {id:'atflStatus',group:'Ligamentos',label:'Ligamento talofibular anterior',type:'select',default:'normal',full:true,options:[['normal','Sem particularidades'],['partialInjury','Espessado e heterogêneo — lesão parcial'],['completeInjury','Aspecto compatível com lesão completa']]},
+            {id:'cflStatus',group:'Ligamentos',label:'Ligamento calcaneofibular',type:'select',default:'normal',full:true,options:[['normal','Sem particularidades'],['altered','Alteração — descrever']]},
+            {id:'aitflStatus',group:'Ligamentos',label:'Ligamento tibiofibular anterior',type:'select',default:'normal',full:true,options:[['normal','Sem particularidades'],['altered','Alteração — descrever']]},
+            {id:'deltoidStatus',group:'Ligamentos',label:'Complexo ligamentar deltoide',type:'select',default:'normal',full:true,options:[['normal','Sem particularidades'],['altered','Alteração — descrever']]},
+            {id:'ligamentNote',group:'Ligamentos',label:'Descrição complementar do talofibular anterior',type:'textarea',default:'',full:true,showWhen:{field:'atflStatus',values:['partialInjury','completeInjury']}},
+            {id:'cflNote',group:'Ligamentos',label:'Descrição complementar do calcaneofibular',type:'textarea',default:'',full:true,showWhen:{field:'cflStatus',values:['altered']}},
+            {id:'aitflNote',group:'Ligamentos',label:'Descrição complementar do tibiofibular anterior',type:'textarea',default:'',full:true,showWhen:{field:'aitflStatus',values:['altered']}},
+            {id:'deltoidNote',group:'Ligamentos',label:'Descrição complementar do complexo deltoide',type:'textarea',default:'',full:true,showWhen:{field:'deltoidStatus',values:['altered']}},
+            {id:'plantarFasciaStatus',group:'Fáscia plantar',label:'Fáscia plantar',type:'select',default:'normal',full:true,options:[['normal','Espessura e ecogenicidade normais'],['borderline','Espessura limítrofe'],['fasciitis','Espessada / hipoecoica e heterogênea — fasciíte']]},
+            {id:'plantarFasciaThickness',group:'Fáscia plantar',label:'Espessura máxima (mm)',type:'number',default:'',step:'any',placeholder:'Ex.: 5',showWhen:{field:'plantarFasciaStatus',values:['borderline','fasciitis']}},
+            {id:'calcanealEnthesophytes',group:'Entesófitos calcâneos',label:'Entesófitos junto à inserção do tendão calcâneo',type:'select',default:'absent',full:true,options:[['absent','Ausentes'],['minimal','Mínimos'],['discrete','Discretos'],['present','Presentes']]},
+            {id:'kagerFatStatus',group:'Gordura de Kager',label:'Gordura de Kager',type:'select',default:'normal',full:true,options:[['normal','Aspecto habitual'],['altered','Ecogenicidade aumentada e heterogeneidade']]},
+            {id:'kagerNote',group:'Gordura de Kager',label:'Descrição complementar da gordura de Kager',type:'textarea',default:'',full:true,showWhen:{field:'kagerFatStatus',values:['altered']}},
+            {id:'intrinsicMusculatureStatus',group:'Musculatura intrínseca',label:'Musculatura intrínseca',type:'select',default:'normal',full:true,options:[['normal','Aspecto ecográfico preservado'],['altered','Alteração — descrever']]},
+            {id:'intrinsicMusculatureNote',group:'Musculatura intrínseca',label:'Descrição muscular',type:'textarea',default:'',full:true,showWhen:{field:'intrinsicMusculatureStatus',values:['altered']}},
+            {id:'massStatus',group:'Formações expansivas',label:'Formação expansiva',type:'select',default:'absent',full:true,options:[['absent','Não identificada'],['present','Presente — descrever']]},
+            {id:'massNote',group:'Formações expansivas',label:'Descrição da formação expansiva',type:'textarea',default:'',full:true,showWhen:{field:'massStatus',values:['present']}},
+            {id:'collectionStatus',group:'Coleções',label:'Coleções',type:'select',default:'absent',full:true,options:[['absent','Ausentes'],['present','Presentes — descrever']]},
+            {id:'collectionNote',group:'Coleções',label:'Descrição da coleção',type:'textarea',default:'',full:true,showWhen:{field:'collectionStatus',values:['present']}},
+            {id:'otherFindings',group:'Outros achados',label:'Outros achados / observações',type:'textarea',default:'',full:true,placeholder:'Achados adicionais.'}
+        ];
+    }
+    exams.ankle = {
+        title: 'Ultrassonografia do tornozelo', short: 'Pé/Tornozelo',
+        desc: 'Selecione a lateralidade e, se pertinente, a abrangência pé e tornozelo. Tendões, ligamentos, fáscia plantar e outros achados podem ser descritos independentemente.',
+        organs: ['right','left'].map(side => ({
+            id: side, title: side === 'right' ? 'Tornozelo direito' : 'Tornozelo esquerdo',
+            normal: side === 'right' ? 'Tornozelo direito sem alterações significativas.' : 'Tornozelo esquerdo sem alterações significativas.',
+            fields: createAnkleFields()
         }))
     };
 
@@ -7750,7 +7867,7 @@
         }
     }
 
-    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow', 'wrist'];
+    const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow', 'wrist', 'ankle'];
     const $ = s => document.querySelector(s);
     let current = 'abdomen';
     let values = {};
@@ -7760,6 +7877,7 @@
         for (const [eid, exam] of Object.entries(exams)) {
             obj[eid] = {};
             if (SIDE_EXAMS.includes(eid)) obj[eid].__general = {side: 'bilateral'};
+            if (eid === 'ankle') obj[eid].__general = {side: 'bilateral', scope: 'ankle'};
             if (eid === 'abdomen') obj[eid].__general = {subtype: 'total', limitations: 'none', urgent: false};
             for (const o of exam.organs) {
                 obj[eid][o.id] = {};
@@ -7823,6 +7941,17 @@
             if (side === 'right') return 'Ultrassonografia do punho direito';
             if (side === 'left') return 'Ultrassonografia do punho esquerdo';
             return 'Ultrassonografia dos punhos';
+        }
+        if (current === 'ankle') {
+            const scope = values.ankle?.__general?.scope || 'ankle';
+            if (scope === 'footAnkle') {
+                if (side === 'right') return 'Ultrassonografia do pé e tornozelo direitos';
+                if (side === 'left') return 'Ultrassonografia do pé e tornozelo esquerdos';
+                return 'Ultrassonografia dos pés e tornozelos';
+            }
+            if (side === 'right') return 'Ultrassonografia do tornozelo direito';
+            if (side === 'left') return 'Ultrassonografia do tornozelo esquerdo';
+            return 'Ultrassonografia dos tornozelos';
         }
         if (current === 'abdomen') {
             const subtype = values.abdomen.__general?.subtype || 'total';
@@ -7917,7 +8046,7 @@
         const list = $('#examList');
         const hidden = new Set(['kidneys']);
         const internalIds = ['abdomen','thyroid','prostate','pelvic','pelvicAbdominal','scrotum','cervical','mammary','axilla','wall','inguinal'];
-        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist'];
+        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist','ankle'];
         const all = Object.keys(exams).filter(id => !hidden.has(id));
         const orderedInternal = internalIds.filter(id => all.includes(id));
         const orderedMsk = mskIds.filter(id => all.includes(id));
@@ -8177,9 +8306,13 @@
         $('#shoulderQuickTemplateField').classList.toggle('hidden', current !== 'shoulder');
         $('#elbowQuickTemplateField').classList.toggle('hidden', current !== 'elbow');
         $('#wristQuickTemplateField').classList.toggle('hidden', current !== 'wrist');
+        $('#ankleScopeField').classList.toggle('hidden', current !== 'ankle');
+        $('#ankleQuickTemplateField').classList.toggle('hidden', current !== 'ankle');
+        $('#handQuickTemplateField').classList.toggle('hidden', current !== 'hands');
         $('#inguinalQuickTemplateField').classList.toggle('hidden', current !== 'inguinal');
         if (isSideExam) {
             $('#inguinalSide').value = values[current].__general?.side || 'bilateral';
+            if (current === 'ankle') $('#ankleScope').value = values.ankle.__general?.scope || 'ankle';
             const labels = {
                 inguinal: ['Configuração do exame', 'Selecione a região inguinal a avaliar. Em exame bilateral, as duas colunas ficam lado a lado.'],
                 quadril: ['Quadril de adulto', 'Selecione o lado examinado. No modo bilateral, os quadris direito e esquerdo aparecem lado a lado.'],
@@ -8187,7 +8320,8 @@
                 knee: ['Configuração do joelho', 'Selecione direito, esquerdo ou bilateral. Achados combináveis podem coexistir no mesmo laudo.'],
                 shoulder: ['Configuração do ombro', 'Selecione direito, esquerdo ou bilateral. Tendões, bursa, articulação e músculos podem ser caracterizados de forma independente.'],
                 elbow: ['Configuração do cotovelo', 'Selecione direito, esquerdo ou bilateral. Tendões, nervo ulnar, derrame e coleções podem ser caracterizados separadamente.'],
-                wrist: ['Configuração do punho', 'Selecione direito, esquerdo ou bilateral. Tendões, bainhas, nervo mediano, cistos e achados articulares podem coexistir.']
+                wrist: ['Configuração do punho', 'Selecione direito, esquerdo ou bilateral. Tendões, bainhas, nervo mediano, cistos e achados articulares podem coexistir.'],
+                ankle: ['Configuração do pé/tornozelo', 'Selecione a lateralidade e a abrangência do estudo. Tendões, ligamentos, fáscia plantar e outros achados podem coexistir.']
             }[current];
             sidePanel.querySelector('.inguinal-side-copy strong').textContent = labels[0];
             sidePanel.querySelector('.inguinal-side-copy span').textContent = labels[1];
@@ -8197,6 +8331,7 @@
         grid.classList.toggle('abdomen-layout', current === 'abdomen');
         grid.classList.toggle('shoulder-layout', current === 'shoulder');
         grid.classList.toggle('wrist-layout', current === 'wrist');
+        grid.classList.toggle('ankle-layout', current === 'ankle');
         const renderCard = o => {
             const state = values[current][o.id];
             const fields = renderOrganFields(o, state);
@@ -8302,6 +8437,8 @@
         update('pelvic','uterus',['cervicalStumpLong','cervicalStumpAP','cervicalStumpTrans'],'cervicalStumpVolume',0.523);
         update('wrist','right',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('wrist','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
+        update('hands','right',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
+        update('hands','left',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
         // Volumes tireoidianos: cálculo a partir das três dimensões de cada lobo, soma total e volume dos nódulos.
         const tg=values.thyroid?.gland;
         if (tg) {
@@ -8520,6 +8657,10 @@
                 const v = values.wrist[o.id] || {};
                 altered = ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal') || ['extensorSheathFluid','flexorSheathFluid'].some(key => v[key] && v[key] !== 'absent') || (v.firstExtensorCompartment && v.firstExtensorCompartment !== 'normal') || ['borderline','thickened','bifidThickened','altered'].includes(v.medianNerveStatus) || v.persistentMedianArtery || v.jointSynovitis === 'present' || v.mcp2Synovitis === 'present' || v.intercarpalIrregularities === 'present' || (v.ganglionStatus && v.ganglionStatus !== 'absent') || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
                 label = altered ? 'Alterado' : 'Normal';
+            } else if (current === 'ankle') {
+                const v = values.ankle[o.id] || {};
+                altered = ['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal') || v.sheathFluid !== 'absent' || ['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus) || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered' || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                label = altered ? 'Alterado' : 'Normal';
             } else if (current === 'hands') {
                 altered = handSectionDefinitions.some(section => {
                     const status = values[current][o.id][section.key + 'Status'];
@@ -8616,6 +8757,18 @@
                 if (v.medianNerveStatus !== 'normal' || v.persistentMedianArtery) changed++;
                 if (v.ganglionStatus !== 'absent' || v.collectionStatus === 'present') changed++;
                 if (v.jointSynovitis === 'present' || v.mcp2Synovitis === 'present' || v.intercarpalIrregularities === 'present' || String(v.otherFindings || '').trim()) changed++;
+            }
+        } else if (current === 'ankle') {
+            const sides = selectedSidesForCurrent();
+            total = sides.length * 6;
+            for (const side of sides) {
+                const v = values.ankle[side] || {};
+                if (['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal')) changed++;
+                if ((v.sheathFluid || 'absent') !== 'absent') changed++;
+                if (['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus)) changed++;
+                if ((v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent') changed++;
+                if (v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered') changed++;
+                if (v.massStatus === 'present' || v.collectionStatus === 'present' || String(v.otherFindings || '').trim()) changed++;
             }
         } else {
             for (const o of exams[current].organs) {
@@ -9472,6 +9625,7 @@
         if (current === 'shoulder') return shoulderOrganText(o);
         if (current === 'elbow') return elbowOrganText(o);
         if (current === 'wrist') return wristOrganText(o);
+        if (current === 'ankle') return ankleOrganText(o);
         if (current === 'quadril') {
             const side = o.id === 'right' ? 'direito' : 'esquerdo';
             const state = values.quadril[o.id];
@@ -9595,12 +9749,29 @@
                 }
                 if (section.effusionAssessment) {
                     if (status === 'normal') parts.push(section.normal);
-                    else if (effusionText[status]) parts.push(`Derrame articular ${effusionText[status]} nas articulações avaliadas.`);
+                    else if (effusionText[status]) {
+                        const location = String(state.effusionNote || '').trim().replace(/[.\s]+$/, '');
+                        parts.push(`Derrame articular ${effusionText[status]}${location ? ', localizado na ' + location : ' nas articulações avaliadas'}.`);
+                    }
                     continue;
                 }
                 if (status === 'altered') {
-                    const note = (state[section.key + 'Note'] || '').trim().replace(/[.\s]+$/, '');
-                    parts.push(section.positive + (note ? ': ' + note : '') + '.');
+                    const note = String(state[section.key + 'Note'] || '').trim().replace(/[.\s]+$/, '');
+                    if (section.key === 'cysts') {
+                        const dims = [state.cystsLong, state.cystsAP, state.cystsTrans].map(x => String(x ?? '').trim());
+                        const dimText = dims.every(Boolean) ? ', medindo ' + dims.map(x => x.replace(/\.(?=\d)/g, ',')).join(' × ') + ' cm' : '';
+                        const vol = String(state.cystsVolume ?? '').trim();
+                        const volText = vol ? ', com volume estimado em ' + vol.replace(/\.(?=\d)/g, ',') + ' cm³' : '';
+                        parts.push((note || 'Formação cística em partes moles') + dimText + volText + '.');
+                    } else if (section.key === 'pulleys') {
+                        const severity = ({mild:'Leve',discrete:'Discreto',moderate:'Moderado'})[state.pulleysSeverity || 'mild'] || 'Leve';
+                        const site = note ? ' do tendão flexor do ' + note : ' da polia A1 do tendão flexor';
+                        const thickness = String(state.pulleysThickness ?? '').trim();
+                        const thicknessText = thickness ? ', medindo ' + thickness.replace(/\.(?=\d)/g, ',') + ' mm' : '';
+                        parts.push(`${severity} espessamento da polia A1${site}${thicknessText}.`);
+                    } else {
+                        parts.push(section.positive + (note ? ': ' + note : '') + '.');
+                    }
                 } else {
                     parts.push(section.normal);
                 }
@@ -10526,17 +10697,21 @@
     function ulnarNerveFinding(state) {
         const status = state.ulnarNerveStatus || 'normal';
         const area = ulnarNerveAreaText(state);
-        if (status === 'normal') return `Nervo ulnar com morfologia, contornos e ecogenicidade habituais${area}.`;
-        if (status === 'borderline') return `Nervo ulnar com espessura limítrofe${area}.`;
-        if (status === 'thickened') return `Nervo ulnar espessado${area}.`;
+        const descriptions = {
+            normal: 'Nervo ulnar com espessura e ecogenicidade conservadas',
+            borderline: 'Nervo ulnar com espessura limítrofe',
+            thickened: 'Nervo ulnar com espessura aumentada e hipoecogenicidade'
+        };
+        if (descriptions[status]) return `${descriptions[status]}${area}.`;
         const note = String(state.ulnarNerveNote || '').trim().replace(/[.\s]+$/, '');
         return `Alteração do nervo ulnar${note ? ': ' + note : ', conforme descrição'}${area}.`;
     }
     function ulnarNerveConclusion(state, prefix = '') {
         const status = state.ulnarNerveStatus || 'normal';
-        const area = ulnarNerveAreaText(state);
+        const raw = String(state.ulnarCSA ?? '').trim();
+        const area = raw ? ` (área seccional transversa de ${raw.replace(/\.(?=\d)/g, ',')} cm²)` : '';
         if (status === 'borderline') return `- ${prefix}Nervo ulnar de espessura limítrofe${area}.`;
-        if (status === 'thickened') return `- ${prefix}Espessamento do nervo ulnar${area}.`;
+        if (status === 'thickened') return `- ${prefix}Espessamento e hipoecogenicidade do nervo ulnar${area}.`;
         if (status === 'altered') {
             const note = String(state.ulnarNerveNote || '').trim().replace(/[.\s]+$/, '');
             return `- ${prefix}Alteração do nervo ulnar${note ? ': ' + note : ''}${area}.`;
@@ -10589,6 +10764,120 @@
             if (ulnarConclusion) lines.push(ulnarConclusion);
             if (['small','moderate','marked'].includes(st.effusion)) lines.push('- ' + prefix + ({small:'Pequeno derrame articular.',moderate:'Derrame articular moderado.',marked:'Derrame articular acentuado.'}[st.effusion]));
             if (st.collectionStatus === 'present') lines.push('- ' + prefix + 'Coleção na região do cotovelo, conforme descrito.');
+            if (String(st.otherFindings || '').trim()) lines.push('- ' + prefix + String(st.otherFindings).trim().replace(/[.\s]+$/,'') + '.');
+        }
+        const unique = [...new Set(lines)];
+        return unique.length ? unique.join('\n') : '- Exame dentro dos limites da normalidade.';
+    }
+
+    function ankleOrganText(o) {
+        const st = values.ankle?.[o.id] || {};
+        const clean = value => String(value ?? '').trim().replace(/[.\s]+$/, '');
+        const fmt = value => String(value ?? '').trim().replace(/\.(?=\d)/g, ',');
+        const parts = [];
+        if ((st.skinStatus || 'normal') === 'normal') parts.push('Pele e tecido subcutâneo sem alterações.');
+        else parts.push('Alteração da pele e do tecido subcutâneo' + (clean(st.skinNote) ? ': ' + clean(st.skinNote) : '') + '.');
+
+        const tendonMap = {normal:'com espessura e ecogenicidade habituais',mildTendinopathy:'levemente espessados e heterogêneos',tendinopathy:'com espessura aumentada e ecogenicidade heterogênea',tenosynovitis:'com alterações compatíveis com tenossinovite'};
+        const tendonConfigs = [
+            ['extensorTendonsStatus','Tendões extensores'],
+            ['flexorTendonsStatus','Tendões flexores'],
+            ['fibularTendonsStatus','Tendões fibulares'],
+            ['achillesStatus','Tendão calcâneo']
+        ];
+        const allTendonsNormal = tendonConfigs.every(([key]) => (st[key] || 'normal') === 'normal');
+        if (allTendonsNormal && (st.sheathFluid || 'absent') === 'absent') {
+            const scope = values.ankle?.__general?.scope || 'ankle';
+            parts.push(scope === 'footAnkle'
+                ? 'Tendões extensores, flexores, fibulares e calcâneo com espessura e ecogenicidade habituais. Não há significativa distensão líquida das suas bainhas sinoviais.'
+                : 'Tendões extensores, flexores, fibulares e calcâneo com espessura e ecogenicidade habituais. Não há significativa distensão líquida das suas bainhas sinoviais.');
+        } else {
+            for (const [key,label] of tendonConfigs) {
+                const status = st[key] || 'normal';
+                if (status === 'normal') {
+                    parts.push(`${label} com espessura e ecogenicidade habituais.`);
+                } else if (key === 'fibularTendonsStatus' && status === 'split') {
+                    parts.push('Lesão tipo “split” do fibular curto, com insinuação do fibular longo entre suas fibras a nível retromaleolar.');
+                } else if (key === 'achillesStatus' && ['partialRupture','transfixingRupture'].includes(status)) {
+                    let line = status === 'transfixingRupture' ? 'Ruptura transfixante do tendão calcâneo' : 'Rotura parcial do tendão calcâneo';
+                    if (clean(st.achillesRetraction)) line += `, com retração do coto estimada em cerca de ${fmt(st.achillesRetraction)} cm`;
+                    if (status === 'transfixingRupture' && st.achillesFragments === 'possibleBoneFragments') line += ' e imagens produtoras de sombra acústica posterior junto à extremidade do tendão, que podem corresponder a fragmentos ósseos';
+                    parts.push(line + '.');
+                } else {
+                    parts.push(`${label} ${tendonMap[status] || 'com alterações'} .`.replace(' .','.'));
+                }
+            }
+            const fluid = {mild:'Discreta distensão líquida',moderate:'Distensão líquida',marked:'Acentuada distensão líquida'}[st.sheathFluid];
+            if (fluid) parts.push(`${fluid} das bainhas sinoviais tendíneas.`);
+            else if ((st.sheathFluid || 'absent') === 'absent') parts.push('Sem significativa distensão líquida das bainhas sinoviais tendíneas.');
+        }
+
+        const ligaments = [
+            ['atflStatus','Ligamento talofibular anterior'],['cflStatus','Ligamento calcaneofibular'],['aitflStatus','Ligamento tibiofibular anterior'],['deltoidStatus','Complexo ligamentar deltoide']
+        ];
+        if (ligaments.every(([key]) => (st[key] || 'normal') === 'normal')) {
+            parts.push('Ligamentos talofibular anterior, calcaneofibular, tibiofibular anterior e complexo ligamentar deltoide sem particularidades ao método.');
+        } else {
+            for (const [key,label] of ligaments) {
+                const status = st[key] || 'normal';
+                if (status === 'normal') parts.push(`${label} sem particularidades ao método.`);
+                else if (key === 'atflStatus' && status === 'partialInjury') parts.push('Ligamento talofibular anterior espessado e heterogêneo, compatível com lesão parcial.');
+                else if (key === 'atflStatus' && status === 'completeInjury') parts.push('Aspecto compatível com lesão completa do ligamento talofibular anterior.');
+                else { const noteKey = key === 'cflStatus' ? 'cflNote' : key === 'aitflStatus' ? 'aitflNote' : key === 'deltoidStatus' ? 'deltoidNote' : 'ligamentNote'; parts.push(`${label} com alteração` + (clean(st[noteKey]) ? ': ' + clean(st[noteKey]) : ', conforme descrição') + '.'); }
+            }
+        }
+
+        const fasciaStatus = st.plantarFasciaStatus || 'normal';
+        if (fasciaStatus === 'normal') parts.push('Fáscia plantar com espessura e ecogenicidade normais.');
+        else if (fasciaStatus === 'borderline') parts.push('Fáscia plantar de espessura limítrofe' + (clean(st.plantarFasciaThickness) ? `, medindo cerca de ${fmt(st.plantarFasciaThickness)} mm` : '') + '.');
+        else if (fasciaStatus === 'fasciitis') parts.push('Fáscia plantar levemente espessada' + (clean(st.plantarFasciaThickness) ? `, medindo cerca de ${fmt(st.plantarFasciaThickness)} mm` : '') + ', hipoecoica e heterogênea.');
+
+        const spur = {minimal:'Mínimos entesófitos junto à inserção do tendão calcâneo.',discrete:'Discretos entesófitos junto à inserção do tendão calcâneo.',present:'Entesófitos junto à inserção do tendão calcâneo.'}[st.calcanealEnthesophytes];
+        if (spur) parts.push(spur);
+        if (st.kagerFatStatus === 'altered') parts.push('Discreto aumento da ecogenicidade e heterogeneidade da gordura de Kager' + (clean(st.kagerNote) ? ', ' + clean(st.kagerNote) : ', podendo corresponder a peritendinite') + '.');
+        if (st.intrinsicMusculatureStatus === 'normal' && (o.id === 'left' || (values.ankle?.__general?.scope || 'ankle') === 'footAnkle')) parts.push('Musculatura intrínseca com aspecto ecográfico preservado.');
+        else if (st.intrinsicMusculatureStatus === 'altered') parts.push('Alteração da musculatura intrínseca' + (clean(st.intrinsicMusculatureNote) ? ': ' + clean(st.intrinsicMusculatureNote) : '') + '.');
+        if (st.massStatus === 'present') parts.push('Formação expansiva' + (clean(st.massNote) ? ': ' + clean(st.massNote) : ' na região avaliada') + '.');
+        if (st.collectionStatus === 'present') parts.push('Coleção na região avaliada' + (clean(st.collectionNote) ? ': ' + clean(st.collectionNote) : '') + '.');
+        else parts.push('Não foram detectadas formações expansivas ou coleções' + (st.massStatus === 'present' ? ' adicionais' : '') + '.');
+        if (clean(st.otherFindings)) parts.push(clean(st.otherFindings));
+        const side = o.id === 'right' ? 'direito' : 'esquerdo';
+        const bilateral = (values.ankle?.__general?.side || 'bilateral') === 'bilateral';
+        const footAnkle = (values.ankle?.__general?.scope || 'ankle') === 'footAnkle';
+        const bilateralHeading = footAnkle ? `Pé e tornozelo ${side === 'direito' ? 'direitos' : 'esquerdos'}` : `Tornozelo ${side}`;
+        return (bilateral ? `${bilateralHeading}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
+    }
+
+    function ankleConclusion() {
+        const sides = selectedSidesForCurrent();
+        const lines = [];
+        for (const side of sides) {
+            const st = values.ankle?.[side] || {};
+            const prefix = sides.length === 2 ? ((values.ankle?.__general?.scope || 'ankle') === 'footAnkle' ? `Pé e tornozelo ${side === 'right' ? 'direitos' : 'esquerdos'}: ` : `Tornozelo ${side === 'right' ? 'direito' : 'esquerdo'}: `) : '';
+            if (st.achillesStatus === 'transfixingRupture') {
+                let line = 'Ruptura transfixante do tendão calcâneo';
+                if (String(st.achillesRetraction || '').trim()) line += `, com retração do coto estimada em ${String(st.achillesRetraction).trim().replace(/\.(?=\d)/g, ',')} cm`;
+                if (st.achillesFragments === 'possibleBoneFragments') line += ', com imagens que podem corresponder a fragmentos ósseos junto à extremidade retraída';
+                lines.push('- ' + prefix + line + '.');
+            } else if (st.achillesStatus === 'partialRupture') lines.push('- ' + prefix + 'Rotura parcial do tendão calcâneo.');
+            else if (['mildTendinopathy','tendinopathy','tenosynovitis'].includes(st.achillesStatus)) lines.push('- ' + prefix + 'Tendinopatia do tendão calcâneo.');
+            if ((st.extensorTendonsStatus || 'normal') !== 'normal') lines.push('- ' + prefix + (st.extensorTendonsStatus === 'tenosynovitis' ? 'Tenossinovite dos tendões extensores.' : 'Tendinopatia dos tendões extensores.'));
+            if ((st.flexorTendonsStatus || 'normal') !== 'normal') lines.push('- ' + prefix + (st.flexorTendonsStatus === 'tenosynovitis' ? 'Tenossinovite dos tendões flexores.' : 'Tendinopatia dos tendões flexores.'));
+            if (st.fibularTendonsStatus === 'split') lines.push('- ' + prefix + 'Lesão tipo “split” do fibular curto.');
+            else if (['mildTendinopathy','tendinopathy','tenosynovitis'].includes(st.fibularTendonsStatus)) lines.push('- ' + prefix + 'Tendinopatia dos tendões fibulares.');
+            if (st.atflStatus === 'partialInjury') lines.push('- ' + prefix + 'Ligamento talofibular anterior espessado e heterogêneo, compatível com lesão parcial.');
+            if (st.atflStatus === 'completeInjury') lines.push('- ' + prefix + 'Achados compatíveis com lesão completa do ligamento talofibular anterior.');
+            if (st.cflStatus === 'altered') lines.push('- ' + prefix + 'Alteração do ligamento calcaneofibular.');
+            if (st.aitflStatus === 'altered') lines.push('- ' + prefix + 'Alteração do ligamento tibiofibular anterior.');
+            if (st.deltoidStatus === 'altered') lines.push('- ' + prefix + 'Alteração do complexo ligamentar deltoide.');
+            if ((st.plantarFasciaStatus || 'normal') === 'fasciitis') lines.push('- ' + prefix + 'Sinais de fasciíte plantar.');
+            else if ((st.plantarFasciaStatus || 'normal') === 'borderline') lines.push('- ' + prefix + 'Fáscia plantar levemente espessada / de espessura limítrofe.');
+            if (['minimal','discrete','present'].includes(st.calcanealEnthesophytes || 'absent')) lines.push('- ' + prefix + ({minimal:'Mínimos entesófitos junto à inserção do tendão calcâneo.',discrete:'Discretos entesófitos junto à inserção do tendão calcâneo.',present:'Entesófitos junto à inserção do tendão calcâneo.'}[st.calcanealEnthesophytes]));
+            if (st.kagerFatStatus === 'altered') lines.push('- ' + prefix + 'Discreto aumento da ecogenicidade e heterogeneidade da gordura de Kager, sendo válido considerar entre os diferenciais peritendinite do calcâneo.');
+            if (st.sheathFluid && st.sheathFluid !== 'absent') lines.push('- ' + prefix + ({mild:'Discreta distensão líquida das bainhas sinoviais tendíneas.',moderate:'Distensão líquida das bainhas sinoviais tendíneas.',marked:'Acentuada distensão líquida das bainhas sinoviais tendíneas.'}[st.sheathFluid] || 'Distensão líquida das bainhas sinoviais tendíneas.'));
+            if (st.intrinsicMusculatureStatus === 'altered') lines.push('- ' + prefix + 'Alteração da musculatura intrínseca' + (String(st.intrinsicMusculatureNote || '').trim() ? ': ' + String(st.intrinsicMusculatureNote).trim().replace(/[.\s]+$/,'') : '') + '.');
+            if (st.massStatus === 'present') lines.push('- ' + prefix + 'Formação expansiva na região avaliada, conforme descrito.');
+            if (st.collectionStatus === 'present') lines.push('- ' + prefix + 'Coleção na região avaliada, conforme descrito.');
             if (String(st.otherFindings || '').trim()) lines.push('- ' + prefix + String(st.otherFindings).trim().replace(/[.\s]+$/,'') + '.');
         }
         const unique = [...new Set(lines)];
@@ -10808,6 +11097,7 @@
         if (current === 'shoulder') return shoulderConclusion();
         if (current === 'elbow') return elbowConclusion();
         if (current === 'wrist') return wristConclusion();
+        if (current === 'ankle') return ankleConclusion();
         if (current === 'soft') {
             const state = values.soft.region || {};
             const clean = x => String(x ?? '').trim().replace(/[.\s]+$/, '');
@@ -10961,9 +11251,24 @@
                         if (note) line += ', acometendo ' + note;
                         lines.push(line + '.');
                     } else if (section.effusionAssessment && effusionText[status]) {
-                        lines.push('Derrame articular ' + effusionText[status] + ' ' + sideLabel + '.');
+                        const location = String(state.effusionNote || '').trim().replace(/[.\s]+$/, '');
+                        lines.push('Derrame articular ' + effusionText[status] + (location ? ' na ' + location : '') + ' ' + sideLabel + '.');
                     } else if (!section.tendonAssessment && !section.effusionAssessment && status === 'altered') {
-                        lines.push(section.conclusion + ' ' + sideLabel + '.');
+                        if (section.key === 'cysts') {
+                            const note = String(state.cystsNote || '').trim().replace(/[.\s]+$/, '');
+                            const dims = [state.cystsLong, state.cystsAP, state.cystsTrans].map(x => String(x ?? '').trim());
+                            const dimText = dims.every(Boolean) ? ', medindo ' + dims.map(x => x.replace(/\.(?=\d)/g, ',')).join(' × ') + ' cm' : '';
+                            lines.push('- ' + (note || 'Formação cística em partes moles') + dimText + ' ' + sideLabel + '.');
+                        } else if (section.key === 'pulleys') {
+                            const note = String(state.pulleysNote || '').trim().replace(/[.\s]+$/, '');
+                            const severity = ({mild:'Leve',discrete:'Discreto',moderate:'Moderado'})[state.pulleysSeverity || 'mild'] || 'Leve';
+                            const thickness = String(state.pulleysThickness ?? '').trim();
+                            const thicknessText = thickness ? ', medindo ' + thickness.replace(/\.(?=\d)/g, ',') + ' mm' : '';
+                            lines.push('- ' + severity + ' espessamento da polia A1 do tendão flexor' + (note ? ' do ' + note : '') + thicknessText + '; achados que podem estar relacionados a tenossinovite estenosante, a correlacionar clinicamente ' + sideLabel + '.');
+                        } else {
+                            const note = String(state[section.key + 'Note'] || '').trim().replace(/[.\s]+$/, '');
+                            lines.push('- ' + (note || section.conclusion) + ' ' + sideLabel + '.');
+                        }
                     }
                 }
             }
@@ -11368,7 +11673,7 @@
         if (current === 'wrist' && values.wrist?.__general?.includeHands) {
             out += 'Achados associados nas mãos: aumento de partes moles, espessamento do revestimento sinovial e pequeno derrame na 2ª articulação metacarpofalângica bilateralmente; alterações mais pronunciadas à direita.\n\n';
         }
-        out += '\n' + (['axilla','cervical','mammary','elbow','wrist'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
+        out += '\n' + (['axilla','cervical','mammary','elbow','wrist','ankle'].includes(current) ? 'IMPRESSÃO DIAGNÓSTICA:' : 'CONCLUSÃO:') + '\n' + conclusion();
         const externalComparison = current === 'mammary' ? '' : comparisonTextForReport().trim();
         if (externalComparison) out += '\n\n' + externalComparison;
         out += physicianSignature();
@@ -11385,6 +11690,7 @@
             }
         }
         if (SIDE_EXAMS.includes(current)) values[current].__general = {side: 'bilateral'};
+        if (current === 'ankle') values.ankle.__general = {side: 'bilateral', scope: 'ankle'};
         if (current === 'abdomen') {
             const retainedSubtype = values[current].__general?.subtype || 'total';
             values[current].__general = {subtype: retainedSubtype, limitations: 'none', urgent: false};
@@ -12003,6 +12309,59 @@
         showToast('Modelo de cotovelo aplicado. Confira o lado e os achados antes de concluir.');
     });
 
+    const handQuickModels = {
+        handNormal: {label:'mão normal', values:{}},
+        handTumor: {label:'tumoração cística dorsal junto à IFD do 3º quirodáctilo', values:{cystsStatus:'altered'}, valuesBySide:{
+            right:{cystsNote:'Formação hipoecoica heterogênea, de paredes regulares, com ecos em suspensão e finos septos, localizada na face dorsal da mão, superficialmente à articulação interfalangeana distal do 3º quirodáctilo'},
+            left:{cystsNote:'Formação hipoecoica heterogênea, de paredes regulares, com ecos em suspensão e finos septos, localizada na face dorsal da mão, superficialmente à articulação interfalangeana distal do 3º quirodáctilo'}
+        }},
+        handEffusion: {label:'pequeno derrame da interfalangeana proximal do 3º quirodáctilo', values:{effusionStatus:'discrete'}, valuesBySide:{
+            right:{effusionNote:'articulação interfalangeana proximal do 3º quirodáctilo'},
+            left:{effusionNote:'articulação interfalangeana proximal do 3º quirodáctilo'}
+        }},
+        handTriggerThird: {label:'espessamento da polia A1 do 3º quirodáctilo', values:{pulleysStatus:'altered',pulleysSeverity:'discrete',pulleysNote:'3º quirodáctilo'}},
+        handTriggerFourth: {label:'espessamento da polia A1 do 4º quirodáctilo', values:{pulleysStatus:'altered',pulleysSeverity:'mild',pulleysNote:'4º quirodáctilo'}},
+        handCystFlexorTenosynovitis: {label:'cisto volar e distensão da bainha flexora do 3º quirodáctilo', values:{
+            cystsStatus:'altered',
+            cystsNote:'Diminuta formação cística na face volar do tendão flexor do 3º quirodáctilo, proximal à articulação metacarpofalangeana',
+            flexorTenosynovitisStatus:'altered',
+            flexorTenosynovitisNote:'tendão flexor do 3º quirodáctilo',
+            flexorFluidStatus:'altered',
+            flexorFluidNote:'discreta distensão líquida da bainha do tendão flexor do 3º quirodáctilo'
+        }}
+    };
+    $('#applyHandQuickTemplate').addEventListener('click', () => {
+        if (current !== 'hands') return;
+        const id = $('#handQuickTemplate').value;
+        const model = handQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de mão.'); return; }
+        const sides = selectedSidesForCurrent();
+        const target = sides.length === 2 ? 'mãos direita e esquerda' : sides[0] === 'right' ? 'mão direita' : 'mão esquerda';
+        if (!confirm(`Aplicar o modelo “${model.label}” à ${target}? Os achados dos lados selecionados serão redefinidos; medidas variáveis permanecem em branco.`)) return;
+        for (const side of sides) {
+            const organ = exams.hands.organs.find(item => item.id === side);
+            const nextState = {};
+            for (const field of organ.fields) {
+                if (field.type === 'multiCheck') nextState[field.id] = Array.isArray(field.default) ? [...field.default] : [];
+                else if (field.type === 'select' || field.type === 'radio') nextState[field.id] = field.default !== undefined ? field.default : (field.options?.[0]?.[0] ?? '');
+                else if (field.type === 'checkbox') nextState[field.id] = field.default !== undefined ? !!field.default : false;
+                else nextState[field.id] = field.default !== undefined ? field.default : '';
+            }
+            Object.assign(nextState, model.values || {}, model.valuesBySide?.[side] || {});
+            // Do not carry over dimensions from a prior case into a new template.
+            for (const key of ['cystsLong','cystsAP','cystsTrans','cystsVolume','pulleysThickness','flexorRuptureLength','flexorRuptureWidth','flexorRuptureDepth','extensorRuptureLength','extensorRuptureWidth','extensorRuptureDepth']) {
+                if (Object.prototype.hasOwnProperty.call(nextState, key)) nextState[key] = '';
+            }
+            values.hands[side] = nextState;
+        }
+        values.hands.__general = {side: values.hands.__general?.side || 'bilateral'};
+        $('#handQuickTemplate').value = '';
+        reportTouched = false;
+        updateDerivedMeasurements();
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de mão aplicado. Complete as medidas e revise os achados antes de finalizar.');
+    });
+
     const wristQuickModels = {
         wristNormal: {label:'punho normal', side:'current', values:{}},
         wristRheumatoidArthritis: {label:'artrite reumatoide — punhos e mãos', side:'bilateral', includeHands:true, values:{jointSynovitis:'present',intercarpalIrregularities:'present'}},
@@ -12109,6 +12468,55 @@
         generateReport();
         saveDraft();
     });
+    $('#ankleScope').addEventListener('change', e => {
+        if (current !== 'ankle') return;
+        values.ankle.__general.scope = e.target.value;
+        $('#examTitle').textContent = currentExamTitle();
+        reportTouched = false;
+        generateReport();
+        saveDraft();
+    });
+
+    const ankleQuickModels = {
+        ankleNormal: {label:'tornozelo normal', scope:'ankle', values:{}},
+        footAnkleNormal: {label:'pé e tornozelo normais', scope:'footAnkle', values:{}},
+        ankleAchillesRupture: {label:'ruptura transfixante do tendão calcâneo', scope:'ankle', values:{achillesStatus:'transfixingRupture',achillesFragments:'possibleBoneFragments'}},
+        ankleSpurFasciitis: {label:'entesófitos calcâneos e fasciíte plantar', scope:'footAnkle', values:{calcanealEnthesophytes:'present',plantarFasciaStatus:'fasciitis'}},
+        ankleSpur: {label:'entesófitos calcâneos', scope:'ankle', values:{calcanealEnthesophytes:'present'}},
+        ankleMinimalSpur: {label:'discretos entesófitos calcâneos', scope:'ankle', values:{calcanealEnthesophytes:'minimal'}},
+        anklePlantarFasciitis: {label:'fasciíte plantar', scope:'ankle', values:{plantarFasciaStatus:'fasciitis'}},
+        anklePeroneusBrevisSplit: {label:'lesão tipo split do fibular curto', scope:'ankle', values:{fibularTendonsStatus:'split'}},
+        ankleKagerPeritendinitis: {label:'alteração da gordura de Kager', scope:'ankle', values:{kagerFatStatus:'altered'}},
+        ankleATFLPartial: {label:'lesão parcial do ligamento talofibular anterior', scope:'footAnkle', values:{atflStatus:'partialInjury'}}
+    };
+    $('#applyAnkleQuickTemplate').addEventListener('click', () => {
+        if (current !== 'ankle') return;
+        const id = $('#ankleQuickTemplate').value;
+        const model = ankleQuickModels[id];
+        if (!model) { showToast('Selecione um modelo de pé e tornozelo.'); return; }
+        const sides = selectedSidesForCurrent();
+        const target = sides.length === 2 ? 'tornozelos direito e esquerdo' : sides[0] === 'right' ? 'tornozelo direito' : 'tornozelo esquerdo';
+        if (!confirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão redefinidos; medidas variáveis ficam em branco.`)) return;
+        for (const side of sides) {
+            const organ = exams.ankle.organs.find(item => item.id === side);
+            const state = {};
+            for (const f of organ.fields) {
+                if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
+                else if (f.type === 'multiCheck') state[f.id] = Array.isArray(f.default) ? [...f.default] : [];
+                else state[f.id] = f.default !== undefined ? f.default : (f.type === 'select' || f.type === 'radio' ? f.options?.[0]?.[0] ?? '' : '');
+            }
+            Object.assign(state, model.values || {});
+            values.ankle[side] = state;
+        }
+        values.ankle.__general.scope = model.scope || 'ankle';
+        $('#ankleScope').value = values.ankle.__general.scope;
+        $('#ankleQuickTemplate').value = '';
+        $('#examTitle').textContent = currentExamTitle();
+        reportTouched = false;
+        renderOrgans(); generateReport(); saveDraft();
+        showToast('Modelo de pé e tornozelo aplicado. Complete as medidas em branco e revise o laudo.');
+    });
+
     $('#reportText').addEventListener('input', () => {
         reportTouched = true;
         $('#wordCount').textContent = ($('#reportText').value.trim() ? $('#reportText').value.trim().split(/\s+/).length : 0) + ' palavras';
