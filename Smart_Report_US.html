@@ -1788,12 +1788,13 @@
                     <div class="field inguinal-side-field hidden" id="ankleScopeField">
                         <label for="ankleScope">Abrangência do exame</label>
                         <select id="ankleScope">
-                            <option value="ankle">Tornozelo</option>
+                            <option value="foot">Pé</option>
+                            <option value="ankle" selected>Tornozelo</option>
                             <option value="footAnkle">Pé e tornozelo</option>
                         </select>
                     </div>
                     <div class="field inguinal-side-field hidden" id="ankleQuickTemplateField">
-                        <label for="ankleQuickTemplate">Modelos rápidos de pé e tornozelo</label>
+                        <label for="ankleQuickTemplate">Modelos rápidos de tornozelo</label>
                         <div class="quadril-quick-template-controls">
                             <select id="ankleQuickTemplate">
                                 <option value="">Selecionar modelo de tornozelo…</option>
@@ -1819,7 +1820,7 @@
                         <small class="field-hint">O modelo é aplicado ao lado selecionado ou a ambos, se bilateral. Medidas variáveis ficam em branco; revise lateralidade e achados antes de concluir.</small>
                     </div>
                     <div class="field inguinal-side-field hidden" id="footQuickTemplateField">
-                        <label for="footQuickTemplate">Modelos rápidos de ultrassonografia dos pés</label>
+                        <label for="footQuickTemplate">Modelos rápidos de ultrassonografia do pé</label>
                         <div class="quadril-quick-template-controls">
                             <select id="footQuickTemplate">
                                 <option value="">Selecionar modelo de pé…</option>
@@ -3645,6 +3646,49 @@
             fields: createFootFields()
         }))
     };
+
+    // A interface passa a ter um único exame Pé/Tornozelo. O estado guarda a união dos
+    // campos; a tela apresenta apenas os campos pertinentes à abrangência escolhida.
+    function createCombinedFootAnkleFields() {
+        const combined = createAnkleFields();
+        const present = new Set(combined.map(field => field.id));
+        const footOnly = createFootFields().filter(field => !present.has(field.id));
+        const insertAt = combined.findIndex(field => field.id === 'massStatus');
+        combined.splice(insertAt < 0 ? combined.length : insertAt, 0, ...footOnly);
+        return combined;
+    }
+    exams.ankle.organs = exams.ankle.organs.map(organ => ({...organ, fields: createCombinedFootAnkleFields()}));
+
+    function activeAnkleScope() {
+        const scope = values.ankle?.__general?.scope || 'ankle';
+        return ['foot','ankle','footAnkle'].includes(scope) ? scope : 'ankle';
+    }
+    function ankleOrgansForScope() {
+        const scope = activeAnkleScope();
+        return exams.ankle.organs.map(organ => {
+            const sideName = organ.id === 'right' ? 'direito' : 'esquerdo';
+            let title, normal, fields;
+            if (scope === 'foot') {
+                title = `Pé ${sideName}`;
+                normal = `Pé ${sideName} sem alterações significativas.`;
+                fields = createFootFields();
+            } else if (scope === 'footAnkle') {
+                title = `Pé e tornozelo ${sideName === 'direito' ? 'direitos' : 'esquerdos'}`;
+                normal = `Pé e tornozelo ${sideName === 'direito' ? 'direitos' : 'esquerdos'} sem alterações significativas.`;
+                fields = organ.fields;
+            } else {
+                title = `Tornozelo ${sideName}`;
+                normal = `Tornozelo ${sideName} sem alterações significativas.`;
+                fields = createAnkleFields();
+            }
+            return {...organ, title, normal, fields};
+        });
+    }
+    function currentOrganDefinitions() {
+        if (current === 'ankle') return ankleOrgansForScope();
+        if (current === 'abdomen') return abdomenOrgansForSubtype();
+        return exams[current]?.organs || [];
+    }
 
     // Template de Abdome Total reestruturado: opções condicionais e medidas específicas.
     exams.abdomen.title = 'Ultrassonografia de abdome total';
@@ -8010,10 +8054,15 @@
             return 'Ultrassonografia dos pés';
         }
         if (current === 'ankle') {
-            const scope = values.ankle?.__general?.scope || 'ankle';
+            const scope = activeAnkleScope();
+            if (scope === 'foot') {
+                if (side === 'right') return 'Ultrassonografia do pé direito';
+                if (side === 'left') return 'Ultrassonografia do pé esquerdo';
+                return 'Ultrassonografia dos pés';
+            }
             if (scope === 'footAnkle') {
-                if (side === 'right') return 'Ultrassonografia do pé e tornozelo direitos';
-                if (side === 'left') return 'Ultrassonografia do pé e tornozelo esquerdos';
+                if (side === 'right') return 'Ultrassonografia do pé e do tornozelo direitos';
+                if (side === 'left') return 'Ultrassonografia do pé e do tornozelo esquerdos';
                 return 'Ultrassonografia dos pés e tornozelos';
             }
             if (side === 'right') return 'Ultrassonografia do tornozelo direito';
@@ -8111,9 +8160,9 @@
     function selectedInguinalSides() { return selectedSidesForCurrent(); }
     function buildNav() {
         const list = $('#examList');
-        const hidden = new Set(['kidneys']);
+        const hidden = new Set(['kidneys', 'foot']);
         const internalIds = ['abdomen','thyroid','prostate','pelvic','pelvicAbdominal','scrotum','cervical','mammary','axilla','wall','inguinal'];
-        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist','ankle','foot'];
+        const mskIds = ['soft','quadril','hands','knee','shoulder','elbow','wrist','ankle'];
         const all = Object.keys(exams).filter(id => !hidden.has(id));
         const orderedInternal = internalIds.filter(id => all.includes(id));
         const orderedMsk = mskIds.filter(id => all.includes(id));
@@ -8133,6 +8182,13 @@
         list.querySelectorAll('button').forEach(b => b.onclick = () => selectExam(b.dataset.exam));
     }
     function selectExam(id) {
+        if (id === 'foot') {
+            for (const side of ['right','left']) {
+                values.ankle[side] = {...(values.ankle?.[side] || {}), ...(values.foot?.[side] || {})};
+            }
+            values.ankle.__general = {...(values.ankle.__general || {}), side:values.foot?.__general?.side || values.ankle?.__general?.side || 'bilateral', scope:'foot'};
+            id = 'ankle';
+        }
         if (id === 'kidneys') {
             id = 'abdomen';
             values.abdomen.__general = {...(values.abdomen.__general || {}), subtype:'urinary'};
@@ -8141,7 +8197,7 @@
         reportTouched = false;
         buildNav();
         $('#examTitle').textContent = currentExamTitle();
-        $('#examDesc').textContent = exams[id].desc;
+        $('#examDesc').textContent = current === 'ankle' ? (activeAnkleScope() === 'foot' ? 'Ultrassonografia do pé.' : activeAnkleScope() === 'footAnkle' ? 'Ultrassonografia do pé e do tornozelo.' : 'Ultrassonografia do tornozelo.') : exams[id].desc;
         updateDerivedMeasurements();
         renderOrgans();
         generateReport();
@@ -8373,14 +8429,24 @@
         $('#shoulderQuickTemplateField').classList.toggle('hidden', current !== 'shoulder');
         $('#elbowQuickTemplateField').classList.toggle('hidden', current !== 'elbow');
         $('#wristQuickTemplateField').classList.toggle('hidden', current !== 'wrist');
+        const ankleScope = current === 'ankle' ? activeAnkleScope() : 'ankle';
         $('#ankleScopeField').classList.toggle('hidden', current !== 'ankle');
-        $('#ankleQuickTemplateField').classList.toggle('hidden', current !== 'ankle');
-        $('#footQuickTemplateField').classList.toggle('hidden', current !== 'foot');
+        $('#ankleQuickTemplateField').classList.toggle('hidden', current !== 'ankle' || ankleScope === 'foot');
+        $('#footQuickTemplateField').classList.toggle('hidden', current !== 'ankle' || ankleScope === 'ankle');
+        if (current === 'ankle') {
+            $('#ankleScope').value = ankleScope;
+            const ankleOnlyModels = new Set(['footAnkleNormal','ankleSpurFasciitis']);
+            document.querySelectorAll('#ankleQuickTemplate option').forEach(option => {
+                if (!option.value) { option.hidden = false; return; }
+                option.hidden = ankleScope !== 'footAnkle' && ankleOnlyModels.has(option.value);
+            });
+            if ($('#ankleQuickTemplate').selectedOptions[0]?.hidden) $('#ankleQuickTemplate').value = '';
+        }
         $('#handQuickTemplateField').classList.toggle('hidden', current !== 'hands');
         $('#inguinalQuickTemplateField').classList.toggle('hidden', current !== 'inguinal');
         if (isSideExam) {
             $('#inguinalSide').value = values[current].__general?.side || 'bilateral';
-            if (current === 'ankle') $('#ankleScope').value = values.ankle.__general?.scope || 'ankle';
+            if (current === 'ankle') $('#ankleScope').value = activeAnkleScope();
             const labels = {
                 inguinal: ['Configuração do exame', 'Selecione a região inguinal a avaliar. Em exame bilateral, as duas colunas ficam lado a lado.'],
                 quadril: ['Quadril de adulto', 'Selecione o lado examinado. No modo bilateral, os quadris direito e esquerdo aparecem lado a lado.'],
@@ -8389,11 +8455,18 @@
                 shoulder: ['Configuração do ombro', 'Selecione direito, esquerdo ou bilateral. Tendões, bursa, articulação e músculos podem ser caracterizados de forma independente.'],
                 elbow: ['Configuração do cotovelo', 'Selecione direito, esquerdo ou bilateral. Tendões, nervo ulnar, derrame e coleções podem ser caracterizados separadamente.'],
                 wrist: ['Configuração do punho', 'Selecione direito, esquerdo ou bilateral. Tendões, bainhas, nervo mediano, cistos e achados articulares podem coexistir.'],
-                ankle: ['Configuração do pé/tornozelo', 'Selecione a lateralidade e a abrangência do estudo. Tendões, ligamentos, fáscia plantar e outros achados podem coexistir.'],
+                ankle: ['Configuração do pé/tornozelo', 'Selecione pé, tornozelo ou ambos. Os campos e modelos rápidos se adaptam à abrangência escolhida.'],
                 foot: ['Configuração do pé', 'Selecione direito, esquerdo ou bilateral. Fáscia plantar, entesófito calcâneo, alterações intertársicas e cistos podem ser combinados.']
             }[current];
             sidePanel.querySelector('.inguinal-side-copy strong').textContent = labels[0];
             sidePanel.querySelector('.inguinal-side-copy span').textContent = labels[1];
+            if (current === 'ankle') {
+                const scopeCopy = ankleScope === 'foot' ? 'Exame do pé: fáscia plantar, entesófito calcâneo, articulações intertársicas e formações císticas.'
+                    : ankleScope === 'footAnkle' ? 'Exame do pé e tornozelo: combina os campos do pé com tendões, ligamentos e demais estruturas do tornozelo.'
+                    : 'Exame do tornozelo: tendões, ligamentos, gordura de Kager e estruturas adjacentes.';
+                sidePanel.querySelector('.inguinal-side-copy span').textContent = `Selecione direito, esquerdo ou bilateral. ${scopeCopy}`;
+                $('#examDesc').textContent = scopeCopy;
+            }
         }
         grid.classList.toggle('inguinal-layout', isSideExam);
         grid.classList.toggle('knee-single-side', current === 'knee' && (values.knee.__general?.side || 'bilateral') !== 'bilateral');
@@ -8422,7 +8495,8 @@
                 grid.innerHTML = `<div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'left').map(renderCard).join('')}</div><div class="abdomen-column">${abdomenOrgans.filter(o => o.column === 'right').map(renderCard).join('')}</div>`;
             }
         } else {
-            grid.innerHTML = exams[current].organs.map(renderCard).join('');
+            const renderOrgansForExam = current === 'ankle' ? ankleOrgansForScope() : exams[current].organs;
+            grid.innerHTML = renderOrgansForExam.map(renderCard).join('');
         }
         grid.querySelectorAll('input,select,textarea').forEach(el => {
             el.addEventListener('input', onFieldChange);
@@ -8508,6 +8582,8 @@
         update('wrist','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('foot','right',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('foot','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
+        update('ankle','right',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
+        update('ankle','left',['ganglionLong','ganglionAP','ganglionTrans'],'ganglionVolume',0.523);
         update('hands','right',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
         update('hands','left',['cystsLong','cystsAP','cystsTrans'],'cystsVolume',0.523);
         // Volumes tireoidianos: cálculo a partir das três dimensões de cada lobo, soma total e volume dos nódulos.
@@ -8734,7 +8810,12 @@
                 label = altered ? 'Alterado' : 'Normal';
             } else if (current === 'ankle') {
                 const v = values.ankle[o.id] || {};
-                altered = ['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal') || v.sheathFluid !== 'absent' || ['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus) || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered' || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                const scope = activeAnkleScope();
+                if (scope === 'foot') {
+                    altered = v.skinStatus === 'altered' || ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal') || (v.sheathFluid || 'absent') !== 'absent' || v.intrinsicMusculatureStatus === 'altered' || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.intertarsalDegenerativeChanges === 'present' || (v.ganglionStatus || 'absent') !== 'absent' || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                } else {
+                    altered = ['extensorTendonsStatus','flexorTendonsStatus','fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal') || v.sheathFluid !== 'absent' || ['partialInjury','completeInjury'].includes(v.atflStatus) || ['altered'].includes(v.cflStatus) || ['altered'].includes(v.aitflStatus) || ['altered'].includes(v.deltoidStatus) || (v.plantarFasciaStatus || 'normal') !== 'normal' || (v.calcanealEnthesophytes || 'absent') !== 'absent' || v.kagerFatStatus === 'altered' || v.intrinsicMusculatureStatus === 'altered' || (scope === 'footAnkle' && (v.intertarsalDegenerativeChanges === 'present' || (v.ganglionStatus || 'absent') !== 'absent')) || v.massStatus === 'present' || v.collectionStatus === 'present' || !!String(v.otherFindings || '').trim();
+                }
                 label = altered ? 'Alterado' : 'Normal';
             } else if (current === 'hands') {
                 altered = handSectionDefinitions.some(section => {
@@ -8832,6 +8913,22 @@
                 if (v.medianNerveStatus !== 'normal' || v.persistentMedianArtery) changed++;
                 if (v.ganglionStatus !== 'absent' || v.collectionStatus === 'present') changed++;
                 if (v.jointSynovitis === 'present' || v.mcp2Synovitis === 'present' || v.intercarpalIrregularities === 'present' || String(v.otherFindings || '').trim()) changed++;
+            }
+        } else if (current === 'ankle') {
+            const sides = selectedSidesForCurrent();
+            const scope = activeAnkleScope();
+            total = sides.length * (scope === 'foot' ? 6 : scope === 'footAnkle' ? 9 : 7);
+            for (const side of sides) {
+                const v = values.ankle[side] || {};
+                if (v.skinStatus === 'altered' || ['extensorTendonsStatus','flexorTendonsStatus'].some(key => v[key] && v[key] !== 'normal')) changed++;
+                if ((v.sheathFluid || 'absent') !== 'absent' || v.intrinsicMusculatureStatus === 'altered') changed++;
+                if ((v.plantarFasciaStatus || 'normal') !== 'normal') changed++;
+                if ((v.calcanealEnthesophytes || 'absent') !== 'absent') changed++;
+                if (scope !== 'foot' && (['fibularTendonsStatus','achillesStatus'].some(key => v[key] && v[key] !== 'normal') || ['atflStatus','cflStatus','aitflStatus','deltoidStatus'].some(key => v[key] && v[key] !== 'normal') || v.kagerFatStatus === 'altered')) changed++;
+                if (v.intertarsalDegenerativeChanges === 'present' || (v.ganglionStatus || 'absent') !== 'absent') changed++;
+                if (v.massStatus === 'present' || v.collectionStatus === 'present' || String(v.otherFindings || '').trim()) changed++;
+                if (v.achillesStatus && v.achillesStatus !== 'normal') changed++;
+                if (scope === 'footAnkle' && v.intrinsicMusculatureStatus === 'altered') changed++;
             }
         } else if (current === 'foot') {
             const sides = selectedSidesForCurrent();
@@ -9700,7 +9797,7 @@
         if (current === 'shoulder') return shoulderOrganText(o);
         if (current === 'elbow') return elbowOrganText(o);
         if (current === 'wrist') return wristOrganText(o);
-        if (current === 'ankle') return ankleOrganText(o);
+        if (current === 'ankle') return activeAnkleScope() === 'foot' ? footOrganText(o) : ankleOrganText(o);
         if (current === 'foot') return footOrganText(o);
         if (current === 'quadril') {
             const side = o.id === 'right' ? 'direito' : 'esquerdo';
@@ -10911,21 +11008,35 @@
         const spur = {minimal:'Mínimos entesófitos junto à inserção do tendão calcâneo.',discrete:'Discretos entesófitos junto à inserção do tendão calcâneo.',present:'Entesófitos junto à inserção do tendão calcâneo.'}[st.calcanealEnthesophytes];
         if (spur) parts.push(spur);
         if (st.kagerFatStatus === 'altered') parts.push('Discreto aumento da ecogenicidade e heterogeneidade da gordura de Kager' + (clean(st.kagerNote) ? ', ' + clean(st.kagerNote) : ', podendo corresponder a peritendinite') + '.');
-        if (st.intrinsicMusculatureStatus === 'normal' && (o.id === 'left' || (values.ankle?.__general?.scope || 'ankle') === 'footAnkle')) parts.push('Musculatura intrínseca com aspecto ecográfico preservado.');
+        if (st.intrinsicMusculatureStatus === 'normal' && (o.id === 'left' || activeAnkleScope() !== 'ankle')) parts.push('Musculatura intrínseca com aspecto ecográfico preservado.');
         else if (st.intrinsicMusculatureStatus === 'altered') parts.push('Alteração da musculatura intrínseca' + (clean(st.intrinsicMusculatureNote) ? ': ' + clean(st.intrinsicMusculatureNote) : '') + '.');
+        if (activeAnkleScope() === 'footAnkle' && st.intertarsalDegenerativeChanges === 'present') parts.push('Discretas irregularidades superficiais das articulações intertársicas na face dorsal do pé.');
+        if (activeAnkleScope() === 'footAnkle') {
+            const ganglion = st.ganglionStatus || 'absent';
+            if (ganglion === 'dorsalForefoot' || ganglion === 'other') {
+                const dims = [st.ganglionLong, st.ganglionAP, st.ganglionTrans].map(clean);
+                const dimText = dims.every(Boolean) ? ', medindo ' + dims.map(fmt).join(' x ') + ' cm' : '';
+                const volumeText = clean(st.ganglionVolume) ? ', com volume estimado em ' + fmt(st.ganglionVolume) + ' cm³' : '';
+                const location = ganglion === 'dorsalForefoot'
+                    ? 'mantendo íntima relação com a superfície articular intertarsal, na face dorsal do antepé ' + (o.id === 'right' ? 'direito' : 'esquerdo')
+                    : (clean(st.ganglionNote) || 'na região dorsal do pé');
+                parts.push('Imagem cística de paredes finas e conteúdo anecoico ' + location + dimText + volumeText + '.');
+            }
+        }
         if (st.massStatus === 'present') parts.push('Formação expansiva' + (clean(st.massNote) ? ': ' + clean(st.massNote) : ' na região avaliada') + '.');
         if (st.collectionStatus === 'present') parts.push('Coleção na região avaliada' + (clean(st.collectionNote) ? ': ' + clean(st.collectionNote) : '') + '.');
         else parts.push('Não foram detectadas formações expansivas ou coleções' + (st.massStatus === 'present' ? ' adicionais' : '') + '.');
         if (clean(st.otherFindings)) parts.push(clean(st.otherFindings));
         const side = o.id === 'right' ? 'direito' : 'esquerdo';
         const bilateral = (values.ankle?.__general?.side || 'bilateral') === 'bilateral';
-        const footAnkle = (values.ankle?.__general?.scope || 'ankle') === 'footAnkle';
-        const bilateralHeading = footAnkle ? `Pé e tornozelo ${side === 'direito' ? 'direitos' : 'esquerdos'}` : `Tornozelo ${side}`;
+        const scope = activeAnkleScope();
+        const footAnkle = scope === 'footAnkle';
+        const bilateralHeading = scope === 'foot' ? `Pé ${side}` : footAnkle ? `Pé e tornozelo ${side === 'direito' ? 'direitos' : 'esquerdos'}` : `Tornozelo ${side}`;
         return (bilateral ? `${bilateralHeading}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
     }
 
     function footOrganText(o) {
-        const st = values.foot?.[o.id] || {};
+        const st = values.ankle?.[o.id] || values.foot?.[o.id] || {};
         const clean = value => String(value ?? '').trim().replace(/[.\s]+$/, '');
         const fmt = value => String(value ?? '').trim().replace(/\.(?=\d)/g, ',');
         const sideName = o.id === 'right' ? 'direito' : 'esquerdo';
@@ -10979,7 +11090,7 @@
         else if (st.massStatus !== 'present' && st.collectionStatus !== 'present') parts.push('Não foram detectadas outras formações expansivas ou coleções.');
         if (clean(st.otherFindings)) parts.push(clean(st.otherFindings));
 
-        const bilateral = (values.foot?.__general?.side || 'bilateral') === 'bilateral';
+        const bilateral = (values.ankle?.__general?.side || values.foot?.__general?.side || 'bilateral') === 'bilateral';
         return (bilateral ? `Pé ${sideName}:\n\n` : '') + parts.filter(Boolean).join('\n\n');
     }
 
@@ -10987,7 +11098,7 @@
         const sides = selectedSidesForCurrent();
         const lines = [];
         for (const side of sides) {
-            const st = values.foot?.[side] || {};
+            const st = values.ankle?.[side] || values.foot?.[side] || {};
             const prefix = sides.length === 2 ? `Pé ${side === 'right' ? 'direito' : 'esquerdo'}: ` : '';
             if (st.skinStatus === 'altered') lines.push('- ' + prefix + 'Alteração da pele e do tecido subcutâneo, conforme descrito.');
             for (const [key, label] of [['extensorTendonsStatus','tendões extensores'],['flexorTendonsStatus','tendões flexores']]) {
@@ -11016,6 +11127,7 @@
     }
 
     function ankleConclusion() {
+        if (activeAnkleScope() === 'foot') return footConclusion();
         const sides = selectedSidesForCurrent();
         const lines = [];
         for (const side of sides) {
@@ -11043,6 +11155,8 @@
             if (st.kagerFatStatus === 'altered') lines.push('- ' + prefix + 'Discreto aumento da ecogenicidade e heterogeneidade da gordura de Kager, sendo válido considerar entre os diferenciais peritendinite do calcâneo.');
             if (st.sheathFluid && st.sheathFluid !== 'absent') lines.push('- ' + prefix + ({mild:'Discreta distensão líquida das bainhas sinoviais tendíneas.',moderate:'Distensão líquida das bainhas sinoviais tendíneas.',marked:'Acentuada distensão líquida das bainhas sinoviais tendíneas.'}[st.sheathFluid] || 'Distensão líquida das bainhas sinoviais tendíneas.'));
             if (st.intrinsicMusculatureStatus === 'altered') lines.push('- ' + prefix + 'Alteração da musculatura intrínseca' + (String(st.intrinsicMusculatureNote || '').trim() ? ': ' + String(st.intrinsicMusculatureNote).trim().replace(/[.\s]+$/,'') : '') + '.');
+            if (activeAnkleScope() === 'footAnkle' && st.intertarsalDegenerativeChanges === 'present') lines.push('- ' + prefix + 'Sinais de alterações degenerativas das articulações intertársicas.');
+            if (activeAnkleScope() === 'footAnkle' && (st.ganglionStatus || 'absent') !== 'absent') lines.push('- ' + prefix + 'Imagem compatível com cisto artrossinovial na face dorsal do antepé ' + (side === 'right' ? 'direito' : 'esquerdo') + '.');
             if (st.massStatus === 'present') lines.push('- ' + prefix + 'Formação expansiva na região avaliada, conforme descrito.');
             if (st.collectionStatus === 'present') lines.push('- ' + prefix + 'Coleção na região avaliada, conforme descrito.');
             if (String(st.otherFindings || '').trim()) lines.push('- ' + prefix + String(st.otherFindings).trim().replace(/[.\s]+$/,'') + '.');
@@ -11728,6 +11842,18 @@
                 }
             }
             values = defaults;
+            // Migração de rascunhos antigos, nos quais pé e tornozelo eram exames separados.
+            if (draft.values?.foot) {
+                const oldFoot = draft.values.foot;
+                for (const side of ['right','left']) {
+                    const oldState = oldFoot[side] || {};
+                    if (draft.current === 'foot') Object.assign(values.ankle[side], oldState);
+                    else for (const key of ['intertarsalDegenerativeChanges','ganglionStatus','ganglionLong','ganglionAP','ganglionTrans','ganglionVolume','ganglionNote']) {
+                        if (Object.prototype.hasOwnProperty.call(oldState, key)) values.ankle[side][key] = oldState[key];
+                    }
+                }
+                if (draft.current === 'foot') values.ankle.__general = {...values.ankle.__general, side:oldFoot.__general?.side || 'bilateral', scope:'foot'};
+            }
             // Compatibilidade: dados do antigo exame separado “Rins e vias” passam para o único subtipo urinário abdominal.
             const legacyKidneys = draft.values?.kidneys;
             if (legacyKidneys && draft.current === 'kidneys') {
@@ -11832,7 +11958,7 @@
         }
         if (current === 'cervical' && values.cervical.examNote?.urgent) out += 'Exame realizado em contexto de urgência.\n\n';
         if (current === 'soft' && values.soft.region?.urgent) out += 'Nota: exame realizado em contexto de urgência.\n\n';
-        const reportOrgans = current === 'abdomen' ? abdomenOrgansForSubtype() : e.organs;
+        const reportOrgans = current === 'ankle' ? ankleOrgansForScope() : (current === 'abdomen' ? abdomenOrgansForSubtype() : e.organs);
         for (const o of reportOrgans) {
             const t = organText(o);
             if (t && t.trim())
@@ -11852,13 +11978,14 @@
         $('#status').textContent = 'Prévia atualizada';
     }
     function resetExam() {
+        const retainedAnkleScope = current === 'ankle' ? activeAnkleScope() : 'ankle';
         for (const o of exams[current].organs) {
             for (const f of o.fields) {
                 values[current][o.id][f.id] = f.type === 'multiCheck' ? (Array.isArray(f.default) ? [...f.default] : (f.default !== undefined ? [f.default] : [])) : (f.type === 'select' || f.type === 'radio') ? (f.default !== undefined ? f.default : f.options[0][0]) : f.type === 'checkbox' ? (f.default !== undefined ? !!f.default : false) : (f.default !== undefined ? f.default : '');
             }
         }
         if (SIDE_EXAMS.includes(current)) values[current].__general = {side: 'bilateral'};
-        if (current === 'ankle') values.ankle.__general = {side: 'bilateral', scope: 'ankle'};
+        if (current === 'ankle') values.ankle.__general = {side: 'bilateral', scope: retainedAnkleScope};
         if (current === 'abdomen') {
             const retainedSubtype = values[current].__general?.subtype || 'total';
             values[current].__general = {subtype: retainedSubtype, limitations: 'none', urgent: false};
@@ -11885,7 +12012,9 @@
     $('#resetExam').onclick = resetExam;
     $('#resetAll').onclick = () => {
         if (!confirm('Reiniciar os achados de todos os exames? Os dados de identificação serão mantidos.')) return;
+        const retainedScope = current === 'ankle' ? activeAnkleScope() : 'ankle';
         values = initialValues();
+        if (values.ankle?.__general) values.ankle.__general.scope = retainedScope;
         selectExam(current);
         saveDraft();
         showToast('Todos os exames foram reiniciados')
@@ -12641,6 +12770,8 @@
         values.ankle.__general.scope = e.target.value;
         $('#examTitle').textContent = currentExamTitle();
         reportTouched = false;
+        updateDerivedMeasurements();
+        renderOrgans();
         generateReport();
         saveDraft();
     });
@@ -12654,30 +12785,32 @@
         footGanglionCyst: {label:'cisto artrossinovial dorsal do antepé', values:{ganglionStatus:'dorsalForefoot'}}
     };
     $('#applyFootQuickTemplate').addEventListener('click', () => {
-        if (current !== 'foot') return;
+        if (current !== 'ankle' || !['foot','footAnkle'].includes(activeAnkleScope())) return;
         const id = $('#footQuickTemplate').value;
         const model = footQuickModels[id];
         if (!model) { showToast('Selecione um modelo de pé.'); return; }
         const sides = selectedSidesForCurrent();
-        const target = sides.length === 2 ? 'os pés direito e esquerdo' : sides[0] === 'right' ? 'o pé direito' : 'o pé esquerdo';
-        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os achados dos lados selecionados serão redefinidos; dimensões do cisto ficam em branco para preenchimento.`)) return;
+        const scope = activeAnkleScope();
+        const area = scope === 'footAnkle' ? 'os pés e tornozelos' : 'os pés';
+        const target = sides.length === 2 ? `${area} direito e esquerdo` : `${scope === 'footAnkle' ? 'pé e tornozelo' : 'pé'} ${sides[0] === 'right' ? 'direito' : 'esquerdo'}`;
+        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao pé serão reiniciados nos lados selecionados; as medidas do cisto ficam em branco para preenchimento.`)) return;
         for (const side of sides) {
-            const organ = exams.foot.organs.find(item => item.id === side);
-            const state = {};
-            for (const f of organ.fields) {
+            const state = {...(values.ankle[side] || {})};
+            for (const f of createFootFields()) {
                 if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
                 else if (f.type === 'multiCheck') state[f.id] = Array.isArray(f.default) ? [...f.default] : [];
                 else state[f.id] = f.default !== undefined ? f.default : (f.type === 'select' || f.type === 'radio' ? f.options?.[0]?.[0] ?? '' : '');
             }
             Object.assign(state, model.values || {});
-            values.foot[side] = state;
+            state.ganglionLong = ''; state.ganglionAP = ''; state.ganglionTrans = ''; state.ganglionVolume = '';
+            values.ankle[side] = state;
         }
         $('#footQuickTemplate').value = '';
         reportTouched = false;
         updateDerivedMeasurements();
         $('#examTitle').textContent = currentExamTitle();
         renderOrgans(); generateReport(); saveDraft();
-        showToast('Modelo de pé aplicado. Revise o lado, as medidas e os achados antes de finalizar.');
+        showToast('Modelo do pé aplicado. Revise lateralidade, medidas e achados antes de finalizar.');
     });
 
     const ankleQuickModels = {
@@ -12690,34 +12823,37 @@
         anklePlantarFasciitis: {label:'fasciíte plantar', scope:'ankle', values:{plantarFasciaStatus:'fasciitis'}},
         anklePeroneusBrevisSplit: {label:'lesão tipo split do fibular curto', scope:'ankle', values:{fibularTendonsStatus:'split'}},
         ankleKagerPeritendinitis: {label:'alteração da gordura de Kager', scope:'ankle', values:{kagerFatStatus:'altered'}},
-        ankleATFLPartial: {label:'lesão parcial do ligamento talofibular anterior', scope:'footAnkle', values:{atflStatus:'partialInjury'}}
+        ankleATFLPartial: {label:'lesão parcial do ligamento talofibular anterior', scope:'ankle', values:{atflStatus:'partialInjury'}}
     };
     $('#applyAnkleQuickTemplate').addEventListener('click', () => {
-        if (current !== 'ankle') return;
+        if (current !== 'ankle' || activeAnkleScope() === 'foot') return;
         const id = $('#ankleQuickTemplate').value;
         const model = ankleQuickModels[id];
-        if (!model) { showToast('Selecione um modelo de pé e tornozelo.'); return; }
+        if (!model) { showToast('Selecione um modelo de tornozelo.'); return; }
         const sides = selectedSidesForCurrent();
-        const target = sides.length === 2 ? 'tornozelos direito e esquerdo' : sides[0] === 'right' ? 'tornozelo direito' : 'tornozelo esquerdo';
-        if (!confirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão redefinidos; medidas variáveis ficam em branco.`)) return;
+        const scope = activeAnkleScope();
+        const area = scope === 'footAnkle' ? 'pés e tornozelos' : 'tornozelos';
+        const target = sides.length === 2 ? `${area} direitos e esquerdos` : `${scope === 'footAnkle' ? 'pé e tornozelo' : 'tornozelo'} ${sides[0] === 'right' ? 'direito' : 'esquerdo'}`;
+        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao tornozelo serão redefinidos; as medidas variáveis ficam em branco.`)) return;
         for (const side of sides) {
-            const organ = exams.ankle.organs.find(item => item.id === side);
-            const state = {};
-            for (const f of organ.fields) {
+            const state = {...(values.ankle[side] || {})};
+            const fieldsToReset = scope === 'footAnkle' && id !== 'footAnkleNormal' ? createAnkleFields() : exams.ankle.organs.find(item => item.id === side).fields;
+            for (const f of fieldsToReset) {
                 if (f.type === 'checkbox') state[f.id] = f.default !== undefined ? !!f.default : false;
                 else if (f.type === 'multiCheck') state[f.id] = Array.isArray(f.default) ? [...f.default] : [];
                 else state[f.id] = f.default !== undefined ? f.default : (f.type === 'select' || f.type === 'radio' ? f.options?.[0]?.[0] ?? '' : '');
             }
             Object.assign(state, model.values || {});
+            if (['ankleAchillesRupture'].includes(id) === false) state.achillesRetraction = '';
+            if (id !== 'footAnkleNormal') { state.ganglionLong = state.ganglionLong || ''; state.ganglionAP = state.ganglionAP || ''; state.ganglionTrans = state.ganglionTrans || ''; }
             values.ankle[side] = state;
         }
-        values.ankle.__general.scope = model.scope || 'ankle';
-        $('#ankleScope').value = values.ankle.__general.scope;
         $('#ankleQuickTemplate').value = '';
         $('#examTitle').textContent = currentExamTitle();
         reportTouched = false;
+        updateDerivedMeasurements();
         renderOrgans(); generateReport(); saveDraft();
-        showToast('Modelo de pé e tornozelo aplicado. Complete as medidas em branco e revise o laudo.');
+        showToast('Modelo do tornozelo aplicado. Complete as medidas em branco e revise o laudo.');
     });
 
     $('#reportText').addEventListener('input', () => {
