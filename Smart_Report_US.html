@@ -1832,6 +1832,24 @@
   .center > div[id$="QuickTemplateField"]:not(.hidden) { padding:7px !important; }
   .center > div[id$="QuickTemplateField"]:not(.hidden) .btn { white-space:normal !important; }
 }
+
+    /* Botão flutuante "Ir para o laudo" — só no layout de coluna única */
+    .jump-to-report {
+        position: fixed;
+        right: max(14px, env(safe-area-inset-right, 0px));
+        bottom: max(14px, env(safe-area-inset-bottom, 0px));
+        z-index: 900;
+        border: 0;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--site-on-primary, #fff);
+        padding: 12px 18px;
+        font-weight: 700;
+        font-size: 13px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .28)
+    }
+    .jump-to-report[hidden] { display: none }
+    @media (min-width: 1001px) { .jump-to-report { display: none !important } }
 </style>
 
 </head>
@@ -2835,7 +2853,10 @@
             </div>
         </div>
     </div>
-    <script>
+    <button class="jump-to-report" id="jumpToReport" type="button" hidden aria-label="Ir para a prévia do laudo">↓ Ir para o laudo</button>
+<script>
+(function () {
+'use strict';
     const exams = {
         carotids: {
             title: 'Duplex scan das carótidas e vertebrais',
@@ -12825,6 +12846,7 @@
         generateReport();
         saveDraft();
     });
+    let unsavedGuard = null; // definido no fim do script (aviso ao fechar a aba)
     const DRAFT_KEY = 'digitadorLaudosDraftV1';
     let restoredReportText = '';
     let restoredReportTouched = false;
@@ -12838,7 +12860,7 @@
     }
     function saveDraft() {
         if (!$('#localSaveEnabled').checked) return;
-        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft())); $('#saveState').textContent = 'Rascunho salvo localmente neste navegador'; }
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft())); $('#saveState').textContent = 'Rascunho salvo localmente neste navegador'; if (unsavedGuard) unsavedGuard.markClean(); }
         catch (err) { $('#saveState').textContent = 'Não foi possível salvar neste navegador'; }
     }
     function restoreDraft() {
@@ -14114,6 +14136,7 @@
             saveDraft();
             refreshPatientStatusbar();
             showToast('Todos os exames foram reiniciados');
+            if (unsavedGuard) unsavedGuard.markClean();
         }
     );
     $('#newReport').onclick = () => requestInlineConfirmation(
@@ -14140,6 +14163,7 @@
             const metaEdit = $('#patientStatusEdit');
             if (metaView && metaEdit) { metaView.hidden = false; metaEdit.hidden = true; }
             showToast('Novo laudo iniciado');
+            if (unsavedGuard) unsavedGuard.markClean();
         }
     );
     $('#localSaveEnabled').addEventListener('change', () => {
@@ -15106,6 +15130,65 @@
     updateCollapsedSummaries();
     refreshPatientStatusbar();
     updateComparisonFields();
+
+    // ---- Aviso ao fechar a aba com alterações não salvas ----
+    unsavedGuard = (() => {
+        // Campos de identificação e comparação (o resto do estado vive em "values").
+        const META_IDS = ['patientName','birthDate','patientSex','examDate','requestingDoctor','reportingDoctor','reportingCRM','comparisonDate','comparisonText'];
+        const snapshot = () => {
+            try {
+                const fields = {};
+                META_IDS.forEach(id => { const el = document.getElementById(id); if (el) fields[id] = el.value; });
+                fields.comparisonStatus = document.querySelector('input[name="comparisonStatus"]:checked')?.value || '';
+                return JSON.stringify({
+                    values,
+                    fields,
+                    reportTouched,
+                    manualText: reportTouched ? $('#reportText').value : ''
+                });
+            } catch (err) { return null; }
+        };
+        let baseline = snapshot();
+        return {
+            isDirty() { const now = snapshot(); return baseline !== null && now !== null && now !== baseline; },
+            markClean() { baseline = snapshot(); }
+        };
+    })();
+    window.addEventListener('beforeunload', ev => {
+        if (!unsavedGuard.isDirty()) return;
+        ev.preventDefault();
+        ev.returnValue = ''; // exigido por alguns navegadores para exibir o aviso
+    });
+    // Copiar, baixar ou imprimir o laudo conta como "entregue": não avisar até a próxima alteração.
+    ['printReport', 'copyReport', 'downloadReport'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => setTimeout(() => unsavedGuard.markClean(), 0));
+    });
+
+    // ---- Botão "Ir para o laudo" (layout em coluna única, até 1000 px) ----
+    (() => {
+        const button = document.getElementById('jumpToReport');
+        const target = document.querySelector('aside.aside');
+        if (!button || !target) return;
+        const stacked = window.matchMedia('(max-width: 1000px)');
+        let reportVisible = false;
+        const refresh = () => { button.hidden = !stacked.matches || reportVisible; };
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                reportVisible = entries[entries.length - 1].isIntersecting;
+                refresh();
+            }, { threshold: 0.1 }).observe(target);
+        }
+        if (stacked.addEventListener) stacked.addEventListener('change', refresh);
+        button.addEventListener('click', () => {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+        });
+        refresh();
+    })();
+})();
 </script>
 </body>
 </html>
