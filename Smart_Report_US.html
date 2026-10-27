@@ -1956,6 +1956,7 @@
                                     <div class="meta-field"><label for="scrotumLeftAP">Testículo esquerdo — anteroposterior (cm)</label><input id="scrotumLeftAP" data-scrotum-input="leftAP" type="number" min="0" step="any"></div>
                                     <div class="meta-field"><label for="scrotumLeftTrans">Testículo esquerdo — transversal (cm)</label><input id="scrotumLeftTrans" data-scrotum-input="leftTrans" type="number" min="0" step="any"></div>
                                     <div class="meta-field"><label for="scrotumLeftVolume">Volume estimado à esquerda (cm³)</label><input id="scrotumLeftVolume" data-scrotum-input="leftVolume" type="number" min="0" step="any"></div>
+                                    <div class="meta-field"><label for="scrotumVolumeFormula">Fórmula do volume testicular</label><select id="scrotumVolumeFormula" data-scrotum-input="volumeFormula"><option value="ellipsoid">Elipsoide (C × AP × T × 0,52)</option><option value="lambert">Lambert (C × AP × T × 0,71)</option></select></div>
                                 </div>
                             </div>
                             <div class="scrotum-preset-block" data-scrotum-show="cryptorchidismBilateral">
@@ -2769,7 +2770,7 @@
                 </div>
                 <div class="meta-grid" style="grid-template-columns:1fr 1.5fr">
                     <div class="meta-field hidden" id="comparisonDateWrap"><label for="comparisonDate">Data do exame anterior</label><input id="comparisonDate" type="date"></div>
-                    <div class="meta-field hidden" id="comparisonTextWrap"><label for="comparisonText">Descrição das modificações (se aplicável)</label><input id="comparisonText" placeholder="Descreva as diferenças relevantes"></div>
+                    <div class="meta-field hidden" id="comparisonTextWrap"><label for="comparisonText">Descrição das modificações (obrigatória para constar no laudo)</label><input id="comparisonText" placeholder="Descreva as diferenças relevantes"></div>
                 </div>
     </div>
     </details>
@@ -5430,7 +5431,7 @@
             "Calibre aumentado"
           ]
         ],
-        "default": "",
+        "default": "normal",
         "group": "Sistema porta"
       },
       {
@@ -5926,7 +5927,7 @@
     "id": "pancreas",
     "title": "Pâncreas",
     "column": "left",
-    "normal": "Pâncreas parcialmente visto, sem alterações detectáveis nos segmentos avaliados.",
+    "normal": "Pâncreas normalmente visualizado, sem alterações ecográficas detectáveis.",
     "fields": [
       {
         "id": "state",
@@ -10181,8 +10182,8 @@
         }
         case 'pancreas': {
             const pancreatitis = val('pathology') === 'acutePancreatitis';
-            if(s.state==='normal' && !pancreatitis) parts.push('Pâncreas parcialmente visto, sem alterações detectáveis nos segmentos avaliados.');
-            else if(s.state==='normal' && pancreatitis) parts.push('Pâncreas parcialmente visto, com avaliação dos segmentos visualizados descrita abaixo.');
+            if(s.state==='normal' && !pancreatitis) parts.push('Pâncreas normalmente visualizado, sem alterações ecográficas detectáveis.');
+            else if(s.state==='normal' && pancreatitis) parts.push('Pâncreas normalmente visualizado, com achados descritos a seguir.');
             else if(s.state==='partial') parts.push('Pâncreas parcialmente acessível à avaliação por interposição gasosa; a descrição se restringe aos segmentos visualizados.');
             else if(s.state==='inaccessible' && !pancreatitis) parts.push('Pâncreas não adequadamente acessível à avaliação, por interposição gasosa.');
             else if(s.state==='inaccessible' && pancreatitis) parts.push('A avaliação pancreática é limitada por interposição gasosa; os achados selecionados devem ser interpretados com essa limitação.');
@@ -10801,8 +10802,8 @@
         const comparisonStatus = document.querySelector('input[name="comparisonStatus"]:checked')?.value || 'none';
         if (comparisonStatus === 'unavailable') comparison.push('Exame ultrassonográfico anterior não disponível para correlação.');
         else if (comparisonStatus === 'unchanged') comparison.push('Em comparação com exame anterior' + ($('#comparisonDate').value ? ' realizado em ' + fmtDate($('#comparisonDate').value) : '') + ', não se observam modificações evolutivas significativas.');
-        else if (comparisonStatus === 'changes') comparison.push($('#comparisonText').value.trim() || 'Modificações em relação ao exame anterior; descrever os achados pertinentes.');
-        if (s.mammographyCorrelation) comparison.push(`Não foram observadas lesões sólidas evidenciáveis ao método na topografia do(s) achado(s) descrito(s) na mamografia do dia ${s.mammographyDate ? fmtDate(s.mammographyDate) : '__/__/____'} (BI-RADS 0).`);
+        else if (comparisonStatus === 'changes' && $('#comparisonText').value.trim()) comparison.push($('#comparisonText').value.trim());
+        if (s.mammographyCorrelation) comparison.push(`Não foram observadas lesões sólidas evidenciáveis ao método na topografia do(s) achado(s) descrito(s) na mamografia${s.mammographyDate ? ' do dia ' + fmtDate(s.mammographyDate) : ''} (BI-RADS 0).`);
         if (comparison.length) lines.push('', 'Análise Comparativa:', ...comparison);
         return lines.join('\n');
     }
@@ -12324,7 +12325,7 @@
 
     function shoulderTendonText(status, tendon, dims, retraction) {
         const prefix = `Tendão ${tendon}`;
-        const size = Array.isArray(dims) && dims.every(x => String(x ?? '').trim() !== '') ? dims.join(' × ').replace(/\.(?=\d)/g, ',') + ' cm' : '';
+        const size = Array.isArray(dims) && dims.length > 0 && dims.every(x => String(x ?? '').trim() !== '') ? dims.join(' × ').replace(/\.(?=\d)/g, ',') + ' cm' : '';
         const ret = String(retraction ?? '').trim() ? String(retraction).replace(/\.(?=\d)/g, ',') + ' cm' : '';
         const map = {
             normal: `${prefix} com espessura e ecogenicidade preservadas.`,
@@ -12362,7 +12363,7 @@
         }
         const sheath = {mild:'Leve distensão líquida da bainha do tendão da cabeça longa do bíceps.',moderate:'Distensão líquida da bainha do tendão da cabeça longa do bíceps.',marked:'Acentuada distensão líquida da bainha do tendão da cabeça longa do bíceps.'};
         if (sheath[st.bicepsSheathFluid]) parts.push(sheath[st.bicepsSheathFluid]);
-        const bursa = {normal:'Bursa subacromialsubdeltoideana sem significativa distensão líquida.',mildFluid:'Bursa subacromialsubdeltoideana exibindo discreta lâmina líquida.',fluid:'Bursa subacromialsubdeltoideana exibindo distensão líquida.',bursitis:'Bursa subacromialsubdeltoideana exibindo distensão líquida e espessamento parietal.',freeBodies:'Bursa subacromialsubdeltoideana exibindo distensão líquida e corpos livres.'};
+        const bursa = {normal:'Bursa subacromial-subdeltoideana sem significativa distensão líquida.',mildFluid:'Bursa subacromial-subdeltoideana exibindo discreta lâmina líquida.',fluid:'Bursa subacromial-subdeltoideana exibindo distensão líquida.',bursitis:'Bursa subacromial-subdeltoideana exibindo distensão líquida e espessamento parietal.',freeBodies:'Bursa subacromial-subdeltoideana exibindo distensão líquida e corpos livres.'};
         if (bursa[st.bursaStatus || 'normal']) parts.push(bursa[st.bursaStatus || 'normal']);
         parts.push(st.acJointStatus === 'degenerative' ? 'Articulação acromioclavicular exibindo alterações degenerativas.' : 'Articulação acromioclavicular sem alterações significativas.');
         const muscleText = {normal:'com trofismo conservado',reduced:'com trofismo reduzido',partialLipo:'parcialmente lipossubstituído',reducedLipo:'com trofismo reduzido e lipossubstituído'};
@@ -12399,10 +12400,10 @@
             else if (st.bicepsStatus === 'tendinopathy') lines.push('- '+prefix+'Tendinopatia da cabeça longa do bíceps.');
             else if (st.bicepsStatus === 'subluxation') lines.push('- '+prefix+'Tendinopatia da cabeça longa do bíceps, com subluxação medial.');
             if (['mild','moderate','marked'].includes(st.bicepsSheathFluid)) lines.push('- '+prefix+'Distensão líquida da bainha do tendão da cabeça longa do bíceps.');
-            if (st.bursaStatus === 'mildFluid') lines.push('- '+prefix+'Discreta distensão líquida da bursa subacromialsubdeltoideana.');
-            else if (st.bursaStatus === 'fluid') lines.push('- '+prefix+'Distensão líquida da bursa subacromialsubdeltoideana.');
-            else if (st.bursaStatus === 'bursitis') lines.push('- '+prefix+'Bursite subacromialsubdeltoideana.');
-            else if (st.bursaStatus === 'freeBodies') lines.push('- '+prefix+'Distensão líquida da bursa subacromialsubdeltoideana com corpos livres.');
+            if (st.bursaStatus === 'mildFluid') lines.push('- '+prefix+'Discreta distensão líquida da bursa subacromial-subdeltoideana.');
+            else if (st.bursaStatus === 'fluid') lines.push('- '+prefix+'Distensão líquida da bursa subacromial-subdeltoideana.');
+            else if (st.bursaStatus === 'bursitis') lines.push('- '+prefix+'Bursite subacromial-subdeltoideana.');
+            else if (st.bursaStatus === 'freeBodies') lines.push('- '+prefix+'Distensão líquida da bursa subacromial-subdeltoideana com corpos livres.');
             if (st.acJointStatus === 'degenerative') lines.push('- '+prefix+'Alterações degenerativas da articulação acromioclavicular.');
             const muscleLabel = {reduced:'com trofismo reduzido',partialLipo:'parcialmente lipossubstituído',reducedLipo:'com trofismo reduzido e lipossubstituído'};
             if (st.supraMuscleStatus && st.supraMuscleStatus !== 'normal') lines.push('- '+prefix+'Ventre muscular do supraespinhal '+muscleLabel[st.supraMuscleStatus]+'.');
@@ -13022,12 +13023,13 @@
         const date = formatDate($('#comparisonDate').value);
         const details = $('#comparisonText').value.trim();
         if (status === 'none') return '';
+        if (status === 'changes' && !details) return '';
         let line = 'COMPARAÇÃO COM EXAME ANTERIOR';
         if (date) line += ' (' + date + ')';
         line += ':\n';
         if (status === 'unavailable') line += 'Exame anterior indisponível para comparação.';
         if (status === 'unchanged') line += 'Não houve modificações significativas em relação ao exame anterior.';
-        if (status === 'changes') line += details || 'Modificações em relação ao exame anterior; descrever os achados pertinentes.';
+        if (status === 'changes') line += details;
         return line + '\n\n';
     }
     function physicianSignature() {
@@ -13187,7 +13189,7 @@
         $('#scrotumTemplateInputs').classList.toggle('hidden', !templateMode);
         document.querySelectorAll('[data-scrotum-input]').forEach(el => {
             const key = el.dataset.scrotumInput;
-            if (document.activeElement !== el) el.value = g[key] ?? '';
+            if (document.activeElement !== el) el.value = key === 'volumeFormula' ? (g[key] || 'ellipsoid') : (g[key] ?? '');
         });
         document.querySelectorAll('[data-scrotum-show]').forEach(el => {
             const ids = String(el.dataset.scrotumShow || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -13204,7 +13206,8 @@
             leftLong:'', leftAP:'', leftTrans:'', leftVolume:'',
             rightCanalThird:'', leftCanalThird:'', cystRight:'', cystLeft:'',
             varicoceleDiameter:'', varicoceleReflux:'discreto', refluxPosition:'ortostatismo', varicoceleGrade:'IV',
-            hydroceleVolume:'', hematomaVolume:'', volumeAutoRight:false, volumeAutoLeft:false
+            hydroceleVolume:'', hematomaVolume:'', volumeAutoRight:false, volumeAutoLeft:false,
+            volumeFormula: values.scrotum?.__general?.volumeFormula || 'ellipsoid'
         };
         const dopplerIds = new Set(['scrotumDopplerNormal','varicoceleBilateral','varicoceleLeft','varicoceleLeftAtrophyGrade4','orchiEpididymitisRight','orchiEpididymitisLeft','epididymitisRight','epididymitisLeft','torsionRight','torsionLeft','hematomaLeft','scrotalTrauma']);
         g.dopplerEnabled = dopplerIds.has(id);
@@ -13245,7 +13248,7 @@
             if (raw.every(Boolean)) {
                 const nums = raw.map(v => Number(v.replace(',', '.')));
                 if (nums.every(Number.isFinite) && nums.every(v => v > 0)) {
-                    g[side+'Volume'] = (nums[0] * nums[1] * nums[2] * 0.52).toFixed(1);
+                    g[side+'Volume'] = (nums[0] * nums[1] * nums[2] * (g.volumeFormula === 'lambert' ? 0.71 : 0.52)).toFixed(1);
                     g[isAutoKey] = true;
                     const volumeInput = document.querySelector(`[data-scrotum-input="${side}Volume"]`);
                     if (volumeInput) volumeInput.value = g[side+'Volume'];
@@ -13257,6 +13260,12 @@
                 if (volumeInput) volumeInput.value = '';
             }
         };
+        if (key === 'volumeFormula') {
+            for (const side of ['right','left']) {
+                const autoFlag = side === 'right' ? g.volumeAutoRight : g.volumeAutoLeft;
+                if (autoFlag || !String(g[side+'Volume'] ?? '').trim()) updateVolume(side);
+            }
+        }
         if (['rightLong','rightAP','rightTrans'].includes(key)) updateVolume('right');
         if (['leftLong','leftAP','leftTrans'].includes(key)) updateVolume('left');
         if (key === 'rightVolume') g.volumeAutoRight = false;
@@ -14011,6 +14020,52 @@
         el.addEventListener('change', scrotumTemplateInputChange);
     });
 
+    // Modal de confirmação próprio (não depende de window.confirm, bloqueado em alguns WebViews).
+    function appConfirm(message, okLabel = 'Aplicar', cancelLabel = 'Cancelar') {
+        return new Promise(resolve => {
+            const previous = document.activeElement;
+            const overlay = document.createElement('div');
+            overlay.setAttribute('role', 'presentation');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,30,22,.45);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px';
+            const box = document.createElement('div');
+            box.setAttribute('role', 'alertdialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-label', 'Confirmação');
+            box.style.cssText = 'background:var(--panel,#fff);color:var(--text,#1d3327);border:1px solid var(--border,#d5e4d9);border-radius:12px;max-width:460px;width:100%;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)';
+            const text = document.createElement('p');
+            text.style.cssText = 'margin:0 0 16px;line-height:1.45';
+            text.textContent = message;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button'; cancelBtn.className = 'btn'; cancelBtn.textContent = cancelLabel;
+            const okBtn = document.createElement('button');
+            okBtn.type = 'button'; okBtn.className = 'btn primary'; okBtn.textContent = okLabel;
+            row.append(cancelBtn, okBtn);
+            box.append(text, row);
+            overlay.append(box);
+            const close = value => {
+                document.removeEventListener('keydown', onKey, true);
+                overlay.remove();
+                if (previous && typeof previous.focus === 'function') previous.focus();
+                resolve(value);
+            };
+            const onKey = ev => {
+                if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(false); }
+                else if (ev.key === 'Tab') {
+                    ev.preventDefault();
+                    (document.activeElement === okBtn ? cancelBtn : okBtn).focus();
+                }
+            };
+            cancelBtn.addEventListener('click', () => close(false));
+            okBtn.addEventListener('click', () => close(true));
+            overlay.addEventListener('mousedown', ev => { if (ev.target === overlay) close(false); });
+            document.addEventListener('keydown', onKey, true);
+            document.body.appendChild(overlay);
+            okBtn.focus();
+        });
+    }
+
     // Confirmação própria da aplicação: evita falhas em navegadores/WebViews que bloqueiam confirm().
     let pendingInlineAction = null;
     let pendingInlineTimer = null;
@@ -14164,14 +14219,14 @@
       ovarianCystRight: [['additional','ovarianCystRight',true]], ovarianCystLeft: [['additional','ovarianCystLeft',true]], uterineMyomatosis: [['additional','uterineMyomatosis',true]], prostateEnlargement: [['additional','prostateEnlargement',true]],
       pregnancy: [['additional','pregnancy',true]], pyloricStenosis: [['additional','pyloricStenosis',true]], traumaNoFindings: [['additional','traumaNoFindings',true],['__general','urgent',true]]
     };
-    $('#applyAbdomenQuickTemplate').addEventListener('click', () => {
+    $('#applyAbdomenQuickTemplate').addEventListener('click', async () => {
         if (current !== 'abdomen') selectExam('abdomen');
         const modelId=$('#abdomenQuickTemplate').value;
         if (!modelId || !Object.prototype.hasOwnProperty.call(abdomenQuickModels,modelId)) { showToast('Selecione um modelo rápido.'); return; }
         const targetSubtype = modelId.startsWith('upper') ? 'superior' : (modelId.startsWith('urinary') ? 'urinary' : 'total');
         const targetSubtypeLabel = targetSubtype === 'superior' ? 'Abdome Superior' : (targetSubtype === 'urinary' ? 'Aparelho Urinário' : 'Abdome Total');
         const modelLabel = $('#abdomenQuickTemplate').selectedOptions[0]?.textContent || 'modelo selecionado';
-        if (!confirm(`Aplicar “${modelLabel}” e substituir os achados atuais por um novo preenchimento de ${targetSubtypeLabel}?`)) return;
+        if (!(await appConfirm(`Aplicar “${modelLabel}” e substituir os achados atuais por um novo preenchimento de ${targetSubtypeLabel}?`))) return;
         for (const organ of exams.abdomen.organs) {
             const state={};
             for (const f of organ.fields) state[f.id]=(f.type==='checkbox')?(f.default!==undefined?!!f.default:false):((f.type==='select'||f.type==='radio')?(f.default!==undefined?f.default:f.options[0][0]):(f.default!==undefined?f.default:''));
@@ -14199,12 +14254,12 @@
         leftParotitisUrgent: {states:{parotidLeft:'inflamed',lymphNodes:'increased'}, urgent:true, lymphDistribution:'cadeias II-A e II-B, bilateralmente', lymphSize:'', lymphNote:'Linfonodos com simetria cortical, contornos regulares e hilo gorduroso preservado; o maior localiza-se no nível II-A à esquerda.'},
         bilateralParotitisDopplerUrgent: {states:{parotidRight:'inflamedHypervascular',parotidLeft:'inflamedHypervascular',submandibularRight:'enlarged',submandibularLeft:'enlarged',lymphNodes:'increased'}, doppler:'abnormal', urgent:true, lymphDistribution:'cadeias II-A, bilateralmente', lymphSize:'3,3', lymphNote:'O maior linfonodo localiza-se no nível II-A à direita; aspecto reacional.', dopplerNote:'aumento do fluxo vascular nas glândulas parótidas bilateralmente'}
     };
-    $('#applyCervicalQuickTemplate').addEventListener('click', () => {
+    $('#applyCervicalQuickTemplate').addEventListener('click', async () => {
         const id = $('#cervicalQuickTemplate').value;
         const model = cervicalQuickModels[id];
         if (!model) { showToast('Selecione um modelo cervical.'); return; }
         const label = $('#cervicalQuickTemplate').selectedOptions[0]?.textContent || 'modelo cervical';
-        if (!confirm(`Aplicar “${label}” e substituir os achados cervicais atuais?`)) return;
+        if (!(await appConfirm(`Aplicar “${label}” e substituir os achados cervicais atuais?`))) return;
         for (const organ of exams.cervical.organs) {
             const state={};
             for (const f of organ.fields) state[f.id] = f.type==='checkbox' ? !!f.default : (f.type==='select'||f.type==='radio') ? (f.default !== undefined ? f.default : f.options[0][0]) : (f.default !== undefined ? f.default : '');
@@ -14232,10 +14287,10 @@
         prostateEnlarged: {label:'próstata aumentada', values:{prostate:{state:'enlarged',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'partial',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}},
         prostateEnlargedBx: {label:'próstata aumentada com espessamento parietal vesical', values:{prostate:{state:'enlarged',ippStatus:'absent',ipp:'',ippGrade:'',ap:'',trans:'',long:''},bladder:{state:'wallModerate',wallSize:'',note:''},residual:{state:'negligible',pre:'',post:'',severity:''},seminalVesicles:{state:'normal',note:''}}}
     };
-    $('#applyProstateQuickTemplate').addEventListener('click', () => {
+    $('#applyProstateQuickTemplate').addEventListener('click', async () => {
         const id=$('#prostateQuickTemplate').value, model=prostateQuickModels[id];
         if(!model){showToast('Selecione um modelo de próstata.');return;}
-        if(!confirm(`Aplicar “${model.label}” e substituir os achados atuais da próstata? As medidas e os graus não especificados permanecerão em branco.`)) return;
+        if(!(await appConfirm(`Aplicar “${model.label}” e substituir os achados atuais da próstata? As medidas e os graus não especificados permanecerão em branco.`))) return;
         for(const organ of exams.prostate.organs){
             const next={};
             for(const field of organ.fields){
@@ -14273,10 +14328,10 @@
         thyroidNoduleDoppler:{label:'nódulo com Doppler',values:{gland:{state:'normal',dopplerState:'normal'},nodule:{state:'solid',side:'right',tirads:'TR3',vascularity:'peripheral'}}},
         thyroidNodulesDoppler:{label:'múltiplos nódulos com Doppler',values:{gland:{state:'diffuse',dopplerState:'normal'},nodule:{state:'solid',side:'right',tirads:'TR3',vascularity:'absent'},n2Enabled:true,n2Side:'left',n2Composition:'solid',n2Echo:'hypo',n2Tirads:'TR4',n2Vascularity:'peripheral'}}
     };
-    $('#applyThyroidQuickTemplate').addEventListener('click', () => {
+    $('#applyThyroidQuickTemplate').addEventListener('click', async () => {
         const id=$('#thyroidQuickTemplate').value, model=thyroidQuickModels[id];
         if(!model){showToast('Selecione um modelo de tireoide.');return;}
-        if(!confirm(`Aplicar “${model.label}” e substituir os achados atuais da tireoide? As medidas específicas não informadas ficarão em branco.`)) return;
+        if(!(await appConfirm(`Aplicar “${model.label}” e substituir os achados atuais da tireoide? As medidas específicas não informadas ficarão em branco.`))) return;
         for(const organ of exams.thyroid.organs){
             const next={};
             for(const field of organ.fields){
@@ -14306,12 +14361,12 @@
         childAdvanced15: {label:'pelve criança — relação 1,5:1, dimensões aumentadas', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'enlarged',position:'anteversion',bodyCervixRatio:'1.5:1',development:'aboveExpected'},endometrium:{state:'filiform'},ovaryR:{state:'enlarged'},ovaryL:{state:'enlarged'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}},
         childPuberty: {label:'pelve criança — sinais de desenvolvimento puberal', values:{pelvicBladder:{state:'normal'},uterus:{profile:'child',state:'normal',position:'anteversion',bodyCervixRatio:'2:1',development:'pubertal'},endometrium:{state:'normal',thickness:'3.0'},ovaryR:{state:'normal'},ovaryL:{state:'normal'},culdesac:{state:'none'},pelvicMeta:{recommendation:'none'}}}
     };
-    $('#applyPelvicAbdominalQuickTemplate').addEventListener('click', () => {
+    $('#applyPelvicAbdominalQuickTemplate').addEventListener('click', async () => {
         const id = $('#pelvicAbdominalQuickTemplate').value;
         const model = pelvicAbdominalQuickModels[id];
         if (!model) { showToast('Selecione um modelo pélvico.'); return; }
         const label = $('#pelvicAbdominalQuickTemplate').selectedOptions[0]?.textContent || model.label;
-        if (!confirm(`Aplicar “${label}” e substituir os achados atuais da pelve por via abdominal? Medidas não especificadas permanecerão em branco.`)) return;
+        if (!(await appConfirm(`Aplicar “${label}” e substituir os achados atuais da pelve por via abdominal? Medidas não especificadas permanecerão em branco.`))) return;
         for (const organ of exams.pelvicAbdominal.organs) {
             const state = {};
             for (const f of organ.fields) {
@@ -14380,12 +14435,12 @@
         tvCervicometryNormal:{label:'cervicometria — baixo risco',values:{pelvicExtra:{cervicometryState:'normal',internalOs:'closed',cervicalFunneling:'absent',endocervicalGlandularEcho:'present',amnioticSludge:'absent'}}},
         tvCervicometryAltered:{label:'cervicometria — achados de alto risco',values:{pelvicExtra:{cervicometryState:'altered',cervicalLength:'',internalOs:'open',cervicalFunneling:'present',endocervicalGlandularEcho:'absent',amnioticSludge:'present'}}}
     };
-    $('#applyPelvicQuickTemplate').addEventListener('click', () => {
+    $('#applyPelvicQuickTemplate').addEventListener('click', async () => {
         const id=$('#pelvicQuickTemplate').value;
         const model=pelvicQuickModels[id];
         if(!model){showToast('Selecione um modelo transvaginal.');return;}
         const label=$('#pelvicQuickTemplate').selectedOptions[0]?.textContent||model.label;
-        if(!confirm(`Aplicar “${label}” e substituir os achados transvaginais atuais? Medidas não especificadas ficarão em branco.`)) return;
+        if(!(await appConfirm(`Aplicar “${label}” e substituir os achados transvaginais atuais? Medidas não especificadas ficarão em branco.`))) return;
         for(const organ of exams.pelvic.organs){
             const state={};
             for(const f of organ.fields){
@@ -14426,12 +14481,12 @@
         intramammaryNodeB2: {label:'linfonodo intramamário B2',comparison:'none',values:{scope:'breastsOnly',intramammaryNodeEnabled:true,intramammaryNodeSide:'left',intramammaryNodeLocation:'QIL',intramammaryNodeClock:'4',intramammaryNodeSize:'0.7',birads:'2',recommendation:'routine'}},
         mammaryStructured: {label:'mamas e axilas — estruturado',comparison:'unavailable',values:{scope:'breastsAndAxillae',indication:'screening',birads:'1',recommendation:'routine',axillaState:'normal'}}
     };
-    $('#applyMammaryQuickTemplate').addEventListener('click', () => {
+    $('#applyMammaryQuickTemplate').addEventListener('click', async () => {
         const id = $('#mammaryQuickTemplate').value;
         const model = mammaryQuickModels[id];
         if (!model) { showToast('Selecione um modelo mamário.'); return; }
         const label = $('#mammaryQuickTemplate').selectedOptions[0]?.textContent || model.label;
-        if (!confirm(`Aplicar “${label}” e substituir os achados mamários atuais? As medidas sem valor definido permanecerão em branco.`)) return;
+        if (!(await appConfirm(`Aplicar “${label}” e substituir os achados mamários atuais? As medidas sem valor definido permanecerão em branco.`))) return;
         const organ = exams.mammary.organs[0];
         const state = {};
         for (const f of organ.fields) {
@@ -14452,7 +14507,7 @@
         showToast('Modelo mamário aplicado; complete lateralidade/localização e medidas em branco.');
     });
 
-    $('#applyHipQuickTemplate').addEventListener('click', () => {
+    $('#applyHipQuickTemplate').addEventListener('click', async () => {
         const preset = $('#quadrilQuickTemplate').value;
         const side = preset === 'leftNormal' ? 'left' : 'right';
         if (!preset || !['rightNormal', 'leftNormal', 'rightSynovitisFocused'].includes(preset)) {
@@ -14460,7 +14515,7 @@
             return;
         }
         const presetLabel = preset === 'rightNormal' ? 'quadril direito normal' : preset === 'leftNormal' ? 'quadril esquerdo normal' : 'avaliação direcionada para derrame/sinovite do quadril direito';
-        if (!confirm(`Aplicar o modelo “${presetLabel}”? Os campos do lado correspondente serão reiniciados e preenchidos com o modelo escolhido.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${presetLabel}”? Os campos do lado correspondente serão reiniciados e preenchidos com o modelo escolhido.`))) return;
         const organ = exams.quadril.organs.find(item => item.id === side);
         const nextState = {};
         for (const field of organ.fields) {
@@ -14487,7 +14542,7 @@
         showToast('Modelo de quadril aplicado. Revise o laudo antes de finalizar.');
     });
 
-    $('#applyKneeQuickTemplate').addEventListener('click', () => {
+    $('#applyKneeQuickTemplate').addEventListener('click', async () => {
         const preset = $('#kneeQuickTemplate').value;
         const configs = {
             rightNormal: { side: 'right', label: 'joelho direito normal', values: {} },
@@ -14508,7 +14563,7 @@
         };
         const config = configs[preset];
         if (!config) { showToast('Selecione um modelo de joelho.'); return; }
-        if (!confirm(`Aplicar o modelo “${config.label}”? Os campos do lado correspondente serão reiniciados e preenchidos com o modelo escolhido.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${config.label}”? Os campos do lado correspondente serão reiniciados e preenchidos com o modelo escolhido.`))) return;
         const organ = exams.knee.organs.find(item => item.id === config.side);
         const nextState = {};
         for (const field of organ.fields) {
@@ -14541,12 +14596,12 @@
         softComplexPostopCollection: {label:'coleção complexa pós-cirúrgica',values:{cellulitisEnabled:true,collectionEnabled:true,collectionType:'complex',collectionExtent:'Relacionada a cicatriz cirúrgica; extensão longitudinal e volume devem ser caracterizados.'}},
         softLymphNodeCervical: {label:'linfonodos cervicais proeminentes',values:{urgent:true,lymphNodesEnabled:true,lymphRegion:'níveis cervicais Ib, II e III, bilateralmente',lymphMorphology:'preserved',adjacentNote:'Glândulas parótidas e submandibulares sem particularidades.'}}
     };
-    $('#applySoftQuickTemplate').addEventListener('click', () => {
+    $('#applySoftQuickTemplate').addEventListener('click', async () => {
         if (current !== 'soft') return;
         const id = $('#softQuickTemplate').value;
         const model = softQuickModels[id];
         if (!model) { showToast('Selecione um modelo de partes moles.'); return; }
-        if (!confirm(`Aplicar o modelo “${model.label}” e substituir os achados atuais de partes moles? As medidas e a localização ficam em branco quando não são conhecidas; confira todos os campos antes de finalizar.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” e substituir os achados atuais de partes moles? As medidas e a localização ficam em branco quando não são conhecidas; confira todos os campos antes de finalizar.`))) return;
         const organ = exams.soft.organs[0];
         const state = {};
         for (const f of organ.fields) {
@@ -14570,12 +14625,12 @@
         wallHerniaOnly: {values:{wallDiastasisAbsent:true,hernia1Enabled:true,hernia1Site:'supraumbilicalEpigastric',hernia1Defect:'1,5 × 1,5',hernia1Content:'fat',hernia2Enabled:true,hernia2Site:'umbilical',hernia2Defect:'0,8 × 0,7',hernia2Content:'fat',hernia2SacMeasure1:'3,1',hernia2SacMeasure2:'1,1',hernia2SacMeasure3:'2,0',hernia2SacVolume:'3.5'}},
         wallPreop: {values:{preopThicknessEnabled:true}}
     };
-    $('#applyWallQuickTemplate').addEventListener('click', () => {
+    $('#applyWallQuickTemplate').addEventListener('click', async () => {
         const id = $('#wallQuickTemplate').value;
         const model = wallQuickModels[id];
         if (!model) { showToast('Selecione um modelo de parede abdominal.'); return; }
         const label = $('#wallQuickTemplate').selectedOptions[0]?.textContent || 'modelo de parede abdominal';
-        if (!confirm(`Aplicar “${label}” e substituir os achados atuais da parede abdominal? As medidas exemplificativas devem ser confirmadas ou substituídas.`)) return;
+        if (!(await appConfirm(`Aplicar “${label}” e substituir os achados atuais da parede abdominal? As medidas exemplificativas devem ser confirmadas ou substituídas.`))) return;
         const organ = exams.wall.organs[0];
         const state = {};
         for (const f of organ.fields) {
@@ -14616,13 +14671,13 @@
         transfixingSupra: {label:'rotura transfixante do supraespinhal',values:{supraStatus:'transfixingRupture',infraStatus:'tendinopathy',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bicepsSheathFluid:'mild',bursaStatus:'mildFluid',acJointStatus:'degenerative',supraMuscleStatus:'partialLipo'}},
         transfixingSupraInfra: {label:'rotura transfixante do supra e infraespinhal',values:{supraStatus:'transfixingRupture',infraStatus:'transfixingRupture',subscapularStatus:'tendinopathy',bicepsStatus:'tendinopathy',bicepsSheathFluid:'moderate',bursaStatus:'freeBodies',acJointStatus:'degenerative',supraMuscleStatus:'reducedLipo',infraMuscleStatus:'reducedLipo',acromiohumeralSpace:'reduced'}}
     };
-    $('#applyShoulderQuickTemplate').addEventListener('click', () => {
+    $('#applyShoulderQuickTemplate').addEventListener('click', async () => {
         if (current !== 'shoulder') return;
         const id = $('#shoulderQuickTemplate').value;
         const model = shoulderQuickModels[id];
         if (!model) { showToast('Selecione um modelo de ombro.'); return; }
         const sides = selectedSidesForCurrent();
-        if (!confirm(`Aplicar o modelo “${model.label}” ao ${sides.length === 2 ? 'ombro direito e esquerdo' : sides[0] === 'right' ? 'ombro direito' : 'ombro esquerdo'}? Serão redefinidos os achados do(s) lado(s) selecionado(s); medidas variáveis ficam em branco.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” ao ${sides.length === 2 ? 'ombro direito e esquerdo' : sides[0] === 'right' ? 'ombro direito' : 'ombro esquerdo'}? Serão redefinidos os achados do(s) lado(s) selecionado(s); medidas variáveis ficam em branco.`))) return;
         for (const side of sides) {
             const organ = exams.shoulder.organs.find(item => item.id === side);
             const state = {};
@@ -14646,14 +14701,14 @@
         elbowLateralEpicondylitis: {label:'epicondilite lateral / tendinopatia do extensor comum', values:{commonExtensorStatus:'lateralEpicondylitis'}},
         elbowExtensorPartialTear: {label:'tendinopatia do extensor comum com rotura intrassubstancial', values:{commonExtensorStatus:'partialIntrasubstanceTear'}}
     };
-    $('#applyElbowQuickTemplate').addEventListener('click', () => {
+    $('#applyElbowQuickTemplate').addEventListener('click', async () => {
         if (current !== 'elbow') return;
         const id = $('#elbowQuickTemplate').value;
         const model = elbowQuickModels[id];
         if (!model) { showToast('Selecione um modelo de cotovelo.'); return; }
         const sides = selectedSidesForCurrent();
         const target = sides.length === 2 ? 'cotovelo direito e esquerdo' : sides[0] === 'right' ? 'cotovelo direito' : 'cotovelo esquerdo';
-        if (!confirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão redefinidos; complete os dados específicos.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão redefinidos; complete os dados específicos.`))) return;
         for (const side of sides) {
             const organ = exams.elbow.organs.find(item => item.id === side);
             const state = {};
@@ -14691,14 +14746,14 @@
             flexorFluidNote:'discreta distensão líquida da bainha do tendão flexor do 3º quirodáctilo'
         }}
     };
-    $('#applyHandQuickTemplate').addEventListener('click', () => {
+    $('#applyHandQuickTemplate').addEventListener('click', async () => {
         if (current !== 'hands') return;
         const id = $('#handQuickTemplate').value;
         const model = handQuickModels[id];
         if (!model) { showToast('Selecione um modelo de mão.'); return; }
         const sides = selectedSidesForCurrent();
         const target = sides.length === 2 ? 'mãos direita e esquerda' : sides[0] === 'right' ? 'mão direita' : 'mão esquerda';
-        if (!confirm(`Aplicar o modelo “${model.label}” à ${target}? Os achados dos lados selecionados serão redefinidos; medidas variáveis permanecem em branco.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” à ${target}? Os achados dos lados selecionados serão redefinidos; medidas variáveis permanecem em branco.`))) return;
         for (const side of sides) {
             const organ = exams.hands.organs.find(item => item.id === side);
             const nextState = {};
@@ -14736,7 +14791,7 @@
         wristBifidMedianThickened: {label:'nervo mediano bífido e espessado', side:'current', values:{medianNerveStatus:'bifidThickened'}},
         wristBifidMedianArtery: {label:'nervo mediano bífido e artéria mediana persistente', side:'current', values:{medianNerveStatus:'bifid',persistentMedianArtery:true}}
     };
-    $('#applyWristQuickTemplate').addEventListener('click', () => {
+    $('#applyWristQuickTemplate').addEventListener('click', async () => {
         if (current !== 'wrist') return;
         const id = $('#wristQuickTemplate').value;
         const model = wristQuickModels[id];
@@ -14744,7 +14799,7 @@
         const sideChoice = model.side === 'current' ? (values.wrist.__general?.side || 'bilateral') : model.side;
         const sides = sideChoice === 'right' ? ['right'] : sideChoice === 'left' ? ['left'] : ['right','left'];
         const target = sides.length === 2 ? (model.includeHands ? 'punhos e mãos' : 'punhos direito e esquerdo') : sides[0] === 'right' ? 'punho direito' : 'punho esquerdo';
-        if (!confirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão reiniciados; as medidas variáveis ficam em branco.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” ao ${target}? Os achados dos lados selecionados serão reiniciados; as medidas variáveis ficam em branco.`))) return;
         for (const side of sides) {
             const organ = exams.wrist.organs.find(item => item.id === side);
             const nextState = {};
@@ -14770,7 +14825,7 @@
         showToast('Modelo de punho aplicado. Revise lado, medidas e achados antes de finalizar.');
     });
 
-    $('#applyInguinalQuickTemplate').addEventListener('click', () => {
+    $('#applyInguinalQuickTemplate').addEventListener('click', async () => {
         if (current !== 'inguinal') return;
         const preset = $('#inguinalQuickTemplate').value;
         if (!preset) { showToast('Selecione um modelo inguinal.'); return; }
@@ -14791,7 +14846,7 @@
             showToast('Selecione direito ou esquerdo no campo “Lado examinado” antes de aplicar este modelo.');
             return;
         }
-        if (!confirm(`Aplicar o modelo “${config.label}”? Os campos das regiões selecionadas serão reiniciados e preenchidos com o modelo escolhido. Confira todos os dados antes de finalizar.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${config.label}”? Os campos das regiões selecionadas serão reiniciados e preenchidos com o modelo escolhido. Confira todos os dados antes de finalizar.`))) return;
         const sides = config.side === 'right' ? ['right'] : config.side === 'left' ? ['left'] : ['right','left'];
         for (const side of sides) {
             const organ = exams.inguinal.organs.find(item => item.id === side);
@@ -14848,7 +14903,7 @@
         footIntertarsalDegenerative: {label:'alterações degenerativas intertársicas', values:{intertarsalDegenerativeChanges:'present'}},
         footGanglionCyst: {label:'cisto artrossinovial dorsal do antepé', values:{ganglionStatus:'dorsalForefoot'}}
     };
-    $('#applyFootQuickTemplate').addEventListener('click', () => {
+    $('#applyFootQuickTemplate').addEventListener('click', async () => {
         if (current !== 'ankle' || !['foot','footAnkle'].includes(activeAnkleScope())) return;
         const id = $('#footQuickTemplate').value;
         const model = footQuickModels[id];
@@ -14857,7 +14912,7 @@
         const scope = activeAnkleScope();
         const area = scope === 'footAnkle' ? 'os pés e tornozelos' : 'os pés';
         const target = sides.length === 2 ? `${area} direito e esquerdo` : `${scope === 'footAnkle' ? 'pé e tornozelo' : 'pé'} ${sides[0] === 'right' ? 'direito' : 'esquerdo'}`;
-        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao pé serão reiniciados nos lados selecionados; as medidas do cisto ficam em branco para preenchimento.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao pé serão reiniciados nos lados selecionados; as medidas do cisto ficam em branco para preenchimento.`))) return;
         for (const side of sides) {
             const state = {...(values.ankle[side] || {})};
             for (const f of createFootFields()) {
@@ -14889,7 +14944,7 @@
         ankleKagerPeritendinitis: {label:'alteração da gordura de Kager', scope:'ankle', values:{kagerFatStatus:'altered'}},
         ankleATFLPartial: {label:'lesão parcial do ligamento talofibular anterior', scope:'ankle', values:{atflStatus:'partialInjury'}}
     };
-    $('#applyAnkleQuickTemplate').addEventListener('click', () => {
+    $('#applyAnkleQuickTemplate').addEventListener('click', async () => {
         if (current !== 'ankle' || activeAnkleScope() === 'foot') return;
         const id = $('#ankleQuickTemplate').value;
         const model = ankleQuickModels[id];
@@ -14898,7 +14953,7 @@
         const scope = activeAnkleScope();
         const area = scope === 'footAnkle' ? 'pés e tornozelos' : 'tornozelos';
         const target = sides.length === 2 ? `${area} direitos e esquerdos` : `${scope === 'footAnkle' ? 'pé e tornozelo' : 'tornozelo'} ${sides[0] === 'right' ? 'direito' : 'esquerdo'}`;
-        if (!confirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao tornozelo serão redefinidos; as medidas variáveis ficam em branco.`)) return;
+        if (!(await appConfirm(`Aplicar o modelo “${model.label}” a ${target}? Os campos referentes ao tornozelo serão redefinidos; as medidas variáveis ficam em branco.`))) return;
         for (const side of sides) {
             const state = {...(values.ankle[side] || {})};
             const fieldsToReset = scope === 'footAnkle' && id !== 'footAnkleNormal' ? createAnkleFields() : exams.ankle.organs.find(item => item.id === side).fields;
