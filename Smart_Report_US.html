@@ -1961,7 +1961,8 @@
                         <button class="btn" id="scrotumManualMode" type="button">Usar seleção manual</button>
                     </div>
                     <p class="muted" style="margin:7px 0 0">Escolha um modelo para preencher o laudo-base. Complete ou revise todas as medidas e os achados antes de finalizar.</p>
-                    <div id="scrotumTemplateInputs" class="hidden" style="margin-top:12px">
+                    <div class="meta-field" style="margin-top:10px;max-width:420px"><label for="scrotumVolumeFormula">Fórmula do volume testicular</label><select id="scrotumVolumeFormula" data-scrotum-input="volumeFormula"><option value="ellipsoid">Elipsoide (C × AP × T × 0,52)</option><option value="lambert">Lambert (C × AP × T × 0,71)</option></select></div>
+                <div id="scrotumTemplateInputs" class="hidden" style="margin-top:12px">
                         <div class="scrotum-preset-fields">
                             <div class="scrotum-preset-block">
                                 <div class="field-group-title">Dimensões e volumes testiculares</div>
@@ -1974,7 +1975,6 @@
                                     <div class="meta-field"><label for="scrotumLeftAP">Testículo esquerdo — anteroposterior (cm)</label><input id="scrotumLeftAP" data-scrotum-input="leftAP" type="number" min="0" step="any"></div>
                                     <div class="meta-field"><label for="scrotumLeftTrans">Testículo esquerdo — transversal (cm)</label><input id="scrotumLeftTrans" data-scrotum-input="leftTrans" type="number" min="0" step="any"></div>
                                     <div class="meta-field"><label for="scrotumLeftVolume">Volume estimado à esquerda (cm³)</label><input id="scrotumLeftVolume" data-scrotum-input="leftVolume" type="number" min="0" step="any"></div>
-                                    <div class="meta-field"><label for="scrotumVolumeFormula">Fórmula do volume testicular</label><select id="scrotumVolumeFormula" data-scrotum-input="volumeFormula"><option value="ellipsoid">Elipsoide (C × AP × T × 0,52)</option><option value="lambert">Lambert (C × AP × T × 0,71)</option></select></div>
                                 </div>
                             </div>
                             <div class="scrotum-preset-block" data-scrotum-show="cryptorchidismBilateral">
@@ -3811,6 +3811,8 @@
                 }, {
                     id:'sizeTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumRDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Transversal'
                 }, {
+                    id:'volume',label:'Volume testicular calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true
+                }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
                     type: 'number',
@@ -3833,6 +3835,8 @@
                     id:'sizeAP',label:'Anteroposterior (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumLDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Anteroposterior'
                 }, {
                     id:'sizeTrans',label:'Transversal (cm)',type:'number',default:'',step:'any',inlineGroup:'scrotumLDimensions',inlineGroupLabel:'Dimensões testiculares (cm)',inlinePartLabel:'Transversal'
+                }, {
+                    id:'volume',label:'Volume testicular calculado automaticamente (cm³)',type:'number',default:'',step:'any',readonly:true
                 }, {
                     id: 'lesionSize',
                     label: 'Lesão (cm)',
@@ -9683,6 +9687,10 @@
         };
         preciseNoduleVolume(['size1','size2','size3'],'volume');
         for(let i=2;i<=5;i++) preciseNoduleVolume([`n${i}Size1`,`n${i}Size2`,`n${i}Size3`],`n${i}Volume`);
+        // Volume testicular (modo manual): elipsoide (0,52) ou Lambert (0,71), conforme o seletor do painel.
+        const scrotumFactor = values.scrotum?.__general?.volumeFormula === 'lambert' ? 0.71 : 0.52;
+        update('scrotum','testisR',['sizeLong','sizeAP','sizeTrans'],'volume',scrotumFactor);
+        update('scrotum','testisL',['sizeLong','sizeAP','sizeTrans'],'volume',scrotumFactor);
         const prostateVolume=update('prostate','prostate',['ap','trans','long'],'volume',0.52);
         const pstate=values.prostate?.prostate;
         if (pstate) {
@@ -11525,16 +11533,19 @@
         if (current === 'scrotum') {
             if (o.id === 'testisR' || o.id === 'testisL') {
                 const side = o.id === 'testisR' ? 'direito' : 'esquerdo';
-                const dimVals = [v('sizeLong'),v('sizeAP'),v('sizeTrans')].filter(Boolean);
-                const dimText = dimVals.length ? 'Dimensões: ' + dimVals.join(' × ') + ' cm' : '';
+                const rawDims = [v('sizeLong'),v('sizeAP'),v('sizeTrans')];
+                const commaNum = x => String(x).trim().replace(/\.(?=\d)/g, ',');
+                const dimVals = rawDims.filter(Boolean).map(commaNum);
+                const testisVol = rawDims.every(Boolean) && v('volume') ? ', com volume estimado em ' + commaNum(v('volume')) + ' cm³' : '';
+                const dimText = dimVals.length ? 'Dimensões: ' + dimVals.join(' × ') + ' cm' + testisVol : '';
                 if (s === 'normal') return appendDetail(o.normal, [dimText]);
-                return appendDetail(`Testículo ${side} ${s === 'micro' ? 'com microlitíase' : s === 'lesion' ? 'com lesão focal a caracterizar' : s === 'hypovascular' ? 'com redução da vascularização ao Doppler' : 'com aumento da vascularização ao Doppler'}.`, [dimText, v('lesionSize') ? 'Lesão medindo ' + v('lesionSize') + ' cm' : '']);
+                return appendDetail(`Testículo ${side} ${s === 'micro' ? 'com microlitíase' : s === 'lesion' ? 'com lesão focal a caracterizar' : s === 'hypovascular' ? 'com redução da vascularização ao Doppler' : 'com aumento da vascularização ao Doppler'}.`, [dimText, v('lesionSize') ? 'Lesão medindo ' + commaNum(v('lesionSize')) + ' cm' : '']);
             }
             if (o.id === 'epididymis') {
                 if (s === 'normal')
                     return o.normal;
                 if (s === 'cystR' || s === 'cystL')
-                    return `Cisto de epidídimo ${s === 'cystR' ? 'à direita' : 'à esquerda'}${v('size') ? ', medindo ' + v('size') + ' mm' : ''}.`;
+                    return `Cisto de epidídimo ${s === 'cystR' ? 'à direita' : 'à esquerda'}${v('size') ? ', medindo ' + String(v('size')).trim().replace(/\.(?=\d)/g, ',') + ' mm' : ''}.`;
                 return `Epidídimo ${s === 'inflamedR' ? 'direito' : 'esquerdo'} aumentado e hiperemiado, podendo corresponder a processo inflamatório no contexto clínico adequado.`
             }
             if (o.id === 'hydrocele') {
@@ -11550,7 +11561,7 @@
                         'right': 'à direita',
                         'left': 'à esquerda',
                         'bilateral': 'bilateral'
-                    }[v('varico')] || '') + (v('vein') ? ' (veia até ' + v('vein') + ' mm)' : ''));
+                    }[v('varico')] || '') + (v('vein') ? ' (veia até ' + String(v('vein')).trim().replace(/\.(?=\d)/g, ',') + ' mm)' : ''));
                 return parts.length ? parts.join('. ') + '.' : o.normal
             }
         }
@@ -13288,6 +13299,7 @@
                 if (autoFlag || !String(g[side+'Volume'] ?? '').trim()) updateVolume(side);
             }
         }
+        if (key === 'volumeFormula') updateDerivedMeasurements();
         if (['rightLong','rightAP','rightTrans'].includes(key)) updateVolume('right');
         if (['leftLong','leftAP','leftTrans'].includes(key)) updateVolume('left');
         if (key === 'rightVolume') g.volumeAutoRight = false;
