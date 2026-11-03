@@ -8986,6 +8986,9 @@
     };
     const SIDE_EXAMS = ['inguinal', 'quadril', 'hands', 'knee', 'shoulder', 'elbow', 'wrist', 'ankle', 'foot'];
     const $ = s => document.querySelector(s);
+    // Campos numéricos entregam o valor ao JS com ponto ("2.7"); no laudo em português usamos vírgula.
+    // Só converte quando o valor INTEIRO é um número decimal; texto livre ("1.200 mL") nunca é alterado.
+    const decStr = x => (typeof x === 'string' && /^\s*-?\d+\.\d+\s*$/.test(x)) ? x.trim().replace('.', ',') : x;
     let current = 'abdomen';
     let values = {};
     let reportTouched = false;
@@ -10029,7 +10032,7 @@
         }
         $('#progressBar').style.width = (total ? changed / total * 100 : 0) + '%'
     }
-    const val = (o, f) => values[current][o]?.[f] || '';
+    const val = (o, f) => decStr(values[current][o]?.[f] || '');
     const has = (o, f) => !!val(o, f);
     function opt(o, f, map) {
         return map[val(o, f)] || ''
@@ -10058,7 +10061,7 @@
     function abdomenDim(state, keys, unit='mm') {
         const vals = keys.map(k => state[k]).filter(v => v !== undefined && v !== null && String(v).trim() !== '');
         if (!vals.length) return '';
-        return vals.join(' × ') + ' ' + unit;
+        return vals.map(decStr).join(' × ') + ' ' + unit;
     }
     function abdomenVol(state, prefix) {
         const x=abdomenNumber(state,prefix+'X'), y=abdomenNumber(state,prefix+'Y'), z=abdomenNumber(state,prefix+'Z');
@@ -10070,7 +10073,7 @@
     function abdomenOrganText(o) {
         const s = values.abdomen[o.id] || {};
         const on = key => s[key] === true;
-        const val = key => s[key] ?? '';
+        const val = key => decStr(s[key] ?? '');
         const number = key => abdomenNumber(s,key);
         const dim = (keys,unit='mm') => abdomenDim(s,keys,unit);
         const sideName = val('solidSide') === 'right' ? 'direito' : val('solidSide') === 'left' ? 'esquerdo' : '';
@@ -10552,7 +10555,7 @@
         const fluid=v('freefluid'); if(fluid.state==='present') positives.push(fluid.quantity==='large'?'Volumosa ascite.':`Líquido livre na cavidade abdominal${fluid.quantity==='moderate'?' em quantidade moderada':' em pequena quantidade'}.`);
         const additional=v('additional');
         if(additional.mesentericAdenitis) positives.push('Linfonodomegalias mesentéricas de aspecto reacional.'); if(additional.hepatosplenomegaly) positives.push('Hepatoesplenomegalia.');
-        if(additional.ovarianCystRight) positives.push('Imagem cística anexial direita.'); if(additional.ovarianCystLeft) positives.push('Imagem cística anexial esquerda.'); if(additional.uterineMyomatosis) positives.push('Miomatose uterina.'); if(additional.prostateEnlargement) positives.push('Aumento das dimensões prostáticas.'); if(additional.pregnancy) positives.push('Gestação tópica com feto único'+(additional.fetalHeartRate?`, BCF ${additional.fetalHeartRate} bpm`:'')+'.'); if(additional.pyloricStenosis) positives.push('Achados sugestivos de estenose hipertrófica do piloro.'); if(additional.traumaNoFindings) positives.push('Sem sinais ultrassonográficos de lesão traumática dos órgãos sólidos.');
+        if(additional.ovarianCystRight) positives.push('Imagem cística anexial direita.'); if(additional.ovarianCystLeft) positives.push('Imagem cística anexial esquerda.'); if(additional.uterineMyomatosis) positives.push('Miomatose uterina.'); if(additional.prostateEnlargement) positives.push('Aumento das dimensões prostáticas.'); if(additional.pregnancy) positives.push('Gestação tópica com feto único'+(additional.fetalHeartRate?`, BCF ${decStr(additional.fetalHeartRate)} bpm`:'')+'.'); if(additional.pyloricStenosis) positives.push('Achados sugestivos de estenose hipertrófica do piloro.'); if(additional.traumaNoFindings) positives.push('Sem sinais ultrassonográficos de lesão traumática dos órgãos sólidos.');
         return positives.length ? positives.join('\n') : 'Exame ecográfico sem alterações significativas nos achados selecionados.';
     }
     function axillaOrganText(o) {
@@ -11881,7 +11884,7 @@
         const ectopicConclusion={suspectedRight:'- Massa anexial direita suspeita para gestação ectópica, no contexto clínico apresentado.',suspectedLeft:'- Massa anexial esquerda suspeita para gestação ectópica, no contexto clínico apresentado.',suspectedUnspecified:'- Achado anexial inespecífico, não sendo possível afastar gestação ectópica no contexto clínico apresentado.',confirmedRight:'- Achados compatíveis com gestação ectópica à direita.',confirmedLeft:'- Achados compatíveis com gestação ectópica à esquerda.'};
         if(ectopicConclusion[x.ectopicState]) lines.push(ectopicConclusion[x.ectopicState]);
         if(x.pregnancyStatus==='intrauterineNoHeartbeat') lines.push('- Gestação tópica com embrião, sem atividade cardíaca visível no presente estudo. Convém controle ecográfico e correlação clínica.');
-        if(x.pregnancyStatus==='embryonicDemise') lines.push('- Achados ecográficos compatíveis com óbito embrionário' + (x.gestationalAgeWeeks||x.gestationalAgeDays ? ` com idade gestacional de ${x.gestationalAgeWeeks||'0'} semanas e ${x.gestationalAgeDays||'0'} dias` : '') + '.');
+        if(x.pregnancyStatus==='embryonicDemise') lines.push('- Achados ecográficos compatíveis com óbito embrionário' + (x.gestationalAgeWeeks||x.gestationalAgeDays ? ` com idade gestacional de ${decStr(x.gestationalAgeWeeks)||'0'} semanas e ${decStr(x.gestationalAgeDays)||'0'} dias` : '') + '.');
         if(x.possibleCystRupture) { const side = r.state==='hemorrhagic' ? ' à direita' : l.state==='hemorrhagic' ? ' à esquerda' : ''; lines.push('- Não se pode afastar rotura de cisto hemorrágico' + side + '.'); }
         if(x.cervicometryState==='normal') lines.push('- Avaliação cervical de baixo risco para parto prematuro.');
         if(x.cervicometryState==='altered') lines.push('- Avaliação cervical com achados de alto risco para parto prematuro.');
