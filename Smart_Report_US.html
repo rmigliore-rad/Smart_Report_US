@@ -4331,36 +4331,56 @@
     // Cada exame é descrito por dados (XR_DEFS) e convertido para o mesmo formato
     // dos exames de ultrassom (exams[id].organs[].fields[]), reaproveitando
     // renderização, rascunho, "Tudo normal", comparação, cópia e impressão.
-    // Texto: {loc} = localização/detalhe digitado; {m} = medida opcional.
+    // Achado = [chave, rótulo, texto, conclusão]. Conclusão omitida ou '=' repete o texto; '' = sem conclusão.
+    // Marcadores no texto: {loc} localização digitada; {,loc} o mesmo, precedido de vírgula; {m} medida opcional.
     // =====================================================================
+    const XR_DEFAULT_STYLE = 'standard'; // 'standard' = técnica + análise + conclusão | 'service' = "O estudo radiológico evidenciou:" + Obs
+    const XR_MEASURE_LESION = {label:'Dimensão da lesão (mm)', fmt:', medindo # mm'};
+    const XR_OBS_COMMON = [['correlation','Sugere-se correlação clínica e com outros exames','Sugere-se, a critério clínico, correlação das informações contidas no presente estudo com dados clínicos, laboratoriais e outros exames complementares de imagem.']];
     const XR_GEN = {
         fracture:   ['fracture','Fratura','Solução de continuidade óssea{loc}, compatível com fratura.','Fratura{loc}.'],
+        fractureDisp:['fractureDisp','Fratura com desalinhamento','Fratura{loc}, com desalinhamento dos segmentos ósseos.'],
         oldFx:      ['oldFx','Sequela de fratura consolidada','Remodelação óssea{loc}, compatível com sequela de fratura consolidada.','Sequela de fratura consolidada{loc}.'],
         lytic:      ['lytic','Lesão óssea lítica','Lesão óssea lítica{loc}{m}.','Lesão óssea lítica{loc}{m}; sugere-se complementação diagnóstica.'],
         blastic:    ['blastic','Lesão óssea esclerótica / blástica','Lesão óssea esclerótica{loc}{m}.','Lesão óssea esclerótica{loc}{m}; sugere-se complementação diagnóstica.'],
-        osteopenia: ['osteopenia','Osteopenia','Rarefação óssea difusa, compatível com osteopenia.','Osteopenia.'],
-        hardware:   ['hardware','Material de osteossíntese','Material de osteossíntese{loc}.','Material de osteossíntese{loc}.'],
-        arthroplasty:['arthroplasty','Prótese / artroplastia','Prótese articular{loc}.','Artroplastia{loc}.'],
-        calcification:['calcification','Calcificações em partes moles','Calcificações em partes moles{loc}.','Calcificações em partes moles{loc}.'],
-        swelling:   ['swelling','Aumento de volume de partes moles','Aumento de volume de partes moles{loc}.','Aumento de volume de partes moles{loc}.'],
+        osteopenia: ['osteopenia','Rarefação óssea','Rarefação óssea.'],
+        calcification:['calcification','Calcificações em partes moles','Calcificações em partes moles{loc}.'],
+        swelling:   ['swelling','Aumento de volume de partes moles','Aumento de volume de partes moles{loc}.'],
         foreign:    ['foreign','Corpo estranho radiopaco','Imagem radiopaca{loc}, compatível com corpo estranho.','Corpo estranho radiopaco{loc}.'],
         softGas:    ['softGas','Gás em partes moles','Gás em partes moles{loc}.','Gás em partes moles{loc}; correlacionar com o quadro clínico (processo infeccioso).'],
-        vascCalc:   ['vascCalc','Calcificações vasculares','Calcificações parietais vasculares{loc}.','Calcificações vasculares{loc}.'],
-        arthrosis:  ['arthrosis','Alterações degenerativas / artrose','Redução do espaço articular com esclerose subcondral e osteófitos marginais{loc}.','Alterações degenerativas articulares{loc}.'],
+        vascCalc:   ['vascCalc','Calcificações vasculares','Calcificações parietais vasculares{loc}.'],
         dislocation:['dislocation','Luxação / subluxação','Perda do alinhamento articular{loc}, compatível com luxação ou subluxação.','Luxação ou subluxação{loc}.'],
         looseBody:  ['looseBody','Corpo livre intra-articular','Imagem de densidade óssea{loc}, compatível com corpo livre intra-articular.','Corpo livre intra-articular{loc}.'],
         chondrocalc:['chondrocalc','Condrocalcinose','Calcificações lineares em topografia de fibrocartilagem{loc}, compatíveis com condrocalcinose.','Condrocalcinose{loc}.'],
         erosions:   ['erosions','Erosões ósseas marginais','Erosões ósseas marginais{loc}, sugestivas de artropatia inflamatória.','Erosões ósseas marginais{loc}; correlacionar com artropatia inflamatória.'],
-        enthesophyte:['enthesophyte','Entesófito','Entesófito{loc}.','Entesopatia{loc}.'],
-        periosteal: ['periosteal','Reação periosteal','Reação periosteal{loc}.','Reação periosteal{loc}; correlacionar clinicamente e, se necessário, complementar com ressonância magnética.']
+        calcFx:     ['calcFx','Fratura do calcâneo','Solução de continuidade no calcâneo{loc}, compatível com fratura.','Fratura do calcâneo{loc}.']
     };
-    const XR_MEASURE_LESION = {label:'Dimensão da lesão (mm)', fmt:', medindo # mm'};
+    // Material de síntese e controle evolutivo (comum aos exames osteoarticulares)
+    const XR_HARDWARE = [
+        ['cast','Estudo realizado sob tala gessada','Estudo radiológico realizado sob tala gessada.',''],
+        ['screws','Osteossíntese com parafusos','Controle evolutivo de osteossíntese de fratura{loc}, com parafusos metálicos sem sinais de soltura, apresentando satisfatório alinhamento dos segmentos ósseos.'],
+        ['plates','Osteossíntese com placa e parafusos','Controle evolutivo de osteossíntese de fratura{loc}, com placas corticais e parafusos metálicos sem sinais de soltura, apresentando satisfatório alinhamento dos segmentos ósseos.'],
+        ['callus','Calo ósseo em formação','Calo ósseo em formação{loc}.'],
+        ['kwires','Fios de Kirschner','Fios de Kirschner{loc}.'],
+        ['extfix','Fixador externo','Fixador externo e parafusos metálicos sem sinais de soltura.'],
+        ['nail','Haste intramedular','Haste intramedular{loc}.'],
+        ['anchor','Âncora metálica','Âncora metálica{loc}, sem sinais de soltura.'],
+        ['arthroplasty','Artroplastia (prótese metálica)','Controle evolutivo de artroplastia, com prótese metálica{loc}, sem sinais de soltura.'],
+        ['endoprosthesis','Endoprótese vascular','Imagem metálica tubular projetada sobre a topografia vascular, compatível com endoprótese vascular.']
+    ];
+    const xrHardwareStruct = (extra = []) => ({id:'hardware', title:'Material de síntese e controle evolutivo', normal:'', normalLabel:'Ausente', alteredLabel:'Presente — selecionar', tagNormal:'Ausente', tagAltered:'Presente',
+        locLabel:'Localização / detalhes (ex.: de tíbia e fíbula distais; substituindo o rádio proximal)', finds:[...extra, ...XR_HARDWARE]});
     const XR_DEFS = {};
     let lastExamByModality = {us:'abdomen', xr:'xrChest'};
 
     function xrSideWord(def, side) {
-        if (!def.side || !side) return '';
+        if (!def.side || !side || side === 'both') return '';
         return side === 'right' ? (def.gender === 'f' ? 'direita' : 'direito') : (def.gender === 'f' ? 'esquerda' : 'esquerdo');
+    }
+    function xrSubject(def, t) {
+        if (def.side && t.side === 'both' && def.subjectPl) return def.subjectPl;
+        const sw = xrSideWord(def, t.side);
+        return def.subject + (sw ? ' ' + sw : '');
     }
     function xrSentence(text) {
         let t = String(text ?? '').replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
@@ -4372,8 +4392,9 @@
         const loc = String(st.loc ?? '').trim();
         const mv = String(st.measure ?? '').trim();
         const m = (mv && struct.measure) ? struct.measure.fmt.replace('#', decStr(mv)) : '';
-        return String(text).split('{loc}').join(loc ? ' ' + loc : '').split('{m}').join(m);
+        return String(text).split('{,loc}').join(loc ? ', ' + loc : '').split('{loc}').join(loc ? ' ' + loc : '').split('{m}').join(m);
     }
+    function xrConcl(f) { return (f[3] === undefined || f[3] === '=') ? f[2] : f[3]; }
     function xrTech(id) {
         const def = XR_DEFS[id];
         const t = values[id]?.[id + '_tech'] || {};
@@ -4381,17 +4402,19 @@
     }
     function xrTitle(id) {
         const {def, t, inc} = xrTech(id);
-        const sideWord = xrSideWord(def, t.side);
-        return def.title + (sideWord ? ' ' + sideWord : '') + ' (' + inc[1] + ')';
+        const sw = xrSideWord(def, t.side);
+        const base = (def.side && t.side === 'both' && def.titlePl) ? def.titlePl : def.title + (sw ? ' ' + sw : '');
+        return t.style === 'service' ? base : base + ' (' + inc[1] + ')';
     }
     function buildXrExam(id, def) {
         const organs = [];
         const tf = [];
-        if (def.side) tf.push({id:'side', type:'select', label:'Lado', default:'', options:[['','Não especificar'],['right','Direito'],['left','Esquerdo']]});
+        if (def.side) tf.push({id:'side', type:'select', label:'Lado', default:'', options:[['','Não especificar'],['right','Direito'],['left','Esquerdo']].concat(def.subjectPl ? [['both','Bilateral']] : [])});
         tf.push({id:'incidence', type:'select', label:'Incidências realizadas', default:def.tech[0][0], options:def.tech.map(t => [t[0], t[1]]), full:true});
         tf.push({id:'quality', type:'select', label:'Qualidade técnica', default:'adequate', options:[['adequate','Adequada'],['limited','Limitada — descrever']]});
         tf.push({id:'limitNote', type:'text', label:'Limitação técnica (ex.: rotação, sobreposição, penetração inadequada)', default:'', full:true, showWhen:{field:'quality', values:['limited']}});
         tf.push({id:'indication', type:'text', label:'Indicação clínica (opcional)', default:'', full:true});
+        tf.push({id:'style', type:'select', label:'Formato do laudo', default:XR_DEFAULT_STYLE, full:true, options:[['standard','Padrão: técnica, análise e conclusão'],['service','Estilo do serviço: "O estudo radiológico evidenciou:" + Obs']]});
         organs.push({id:id + '_tech', title:'Técnica e indicação', normal:'', fields:tf, xr:{kind:'tech'}});
         for (const s of def.structs) {
             const fields = [
@@ -4403,7 +4426,9 @@
             fields.push({id:'note', type:'textarea', label:'Descrição adicional (opcional; use para detalhar achados em locais diferentes)', default:'', full:true, show:['altered']});
             organs.push({id:id + '_' + s.id, title:s.title, normal:'', fields, xr:{kind:'struct', struct:s}});
         }
-        organs.push({id:id + '_other', title:'Outros achados e conclusão adicional', normal:'', xr:{kind:'other'}, fields:[
+        const obsOptions = [...(def.obs || []), ...XR_OBS_COMMON];
+        organs.push({id:id + '_other', title:'Observações, outros achados e conclusão adicional', normal:'', xr:{kind:'other'}, fields:[
+            {id:'obs', type:'multiCheck', label:'Observações (Obs)', default:[], options:obsOptions.map(o => [o[0], o[1]]), full:true},
             {id:'otherFindings', type:'textarea', label:'Outros achados (texto livre, entra na análise)', default:'', full:true},
             {id:'extraConclusion', type:'textarea', label:'Conclusão adicional (uma linha por item, entra na conclusão)', default:'', full:true}
         ]});
@@ -4412,19 +4437,13 @@
     function xrReport(id) {
         const {def, t, inc} = xrTech(id);
         const v = values[id];
-        const sideWord = xrSideWord(def, t.side);
-        const parts = [];
-        const ind = String(t.indication ?? '').trim();
-        if (ind) parts.push('INDICAÇÃO CLÍNICA:\n' + xrSentence(ind));
-        let tech = 'Radiografia ' + def.subject + (sideWord ? ' ' + sideWord : '') + ', ' + inc[2] + '.';
+        const subj = xrSubject(def, t);
+        const service = t.style === 'service';
         const limited = t.quality === 'limited';
-        if (limited) {
-            const ln = String(t.limitNote ?? '').trim().replace(/[.\s]+$/, '');
-            tech += ' Exame com limitação técnica' + (ln ? ': ' + ln : '') + '.';
-        }
-        parts.push('TÉCNICA:\n' + tech);
+        const ln = String(t.limitNote ?? '').trim().replace(/[.\s]+$/, '');
         const analysis = [];
         const concl = [];
+        let described = 0;
         for (const s of def.structs) {
             const st = v[id + '_' + s.id] || {};
             if (st.state === 'normal') { if (s.normal) analysis.push(s.normal); continue; }
@@ -4434,28 +4453,51 @@
             for (const f of s.finds) {
                 if (!sel.includes(f[0])) continue;
                 sentences.push(xrSentence(xrFill(f[2], st, s)));
-                if (f[3]) concl.push(xrSentence(xrFill(f[3], st, s)));
+                described++;
+                const c = xrConcl(f);
+                if (c) concl.push(xrSentence(xrFill(c, st, s)));
             }
             const note = String(st.note ?? '').trim();
             if (note) {
                 sentences.push(xrSentence(note));
+                described++;
                 if (!sel.length) concl.push('Alteração em ' + s.title.toLocaleLowerCase('pt-BR') + ', conforme descrito na análise.');
             }
             if (sentences.length) analysis.push(sentences.join(' '));
         }
         const o = v[id + '_other'] || {};
         const other = String(o.otherFindings ?? '').trim();
-        if (other) analysis.push(other.split(/\n+/).map(xrSentence).filter(Boolean).join(' '));
-        String(o.extraConclusion ?? '').split(/\n+/).map(l => l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean).forEach(l => concl.push(xrSentence(l)));
-        let text = parts.join('\n\n') + '\n\nANÁLISE:\n' + (analysis.length ? analysis.join('\n') : 'Sem alterações descritas.');
-        if (!concl.length) concl.push('Radiografia ' + def.subject + (sideWord ? ' ' + sideWord : '') + ' sem alterações significativas' + (limited ? ', dentro das limitações técnicas do exame' : '') + '.');
-        text += '\n\nCONCLUSÃO:\n' + (concl.length === 1 ? concl[0] : concl.map(c => '- ' + c).join('\n'));
-        return text;
+        if (other) { analysis.push(other.split(/\n+/).map(xrSentence).filter(Boolean).join(' ')); described++; }
+        const obsAll = [...(def.obs || []), ...XR_OBS_COMMON];
+        const obsSel = Array.isArray(o.obs) ? o.obs : [];
+        const obsLines = obsAll.filter(x => obsSel.includes(x[0])).map(x => 'Obs: ' + xrSentence(x[2]));
+        if (service && limited) obsLines.unshift('Obs: ' + xrSentence('Exame com limitação técnica' + (ln ? ': ' + ln : '')));
+        const extra = String(o.extraConclusion ?? '').split(/\n+/).map(l => l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean).map(xrSentence);
+        const ind = String(t.indication ?? '').trim();
+        const parts = [];
+        if (ind) parts.push('INDICAÇÃO CLÍNICA:\n' + xrSentence(ind));
+        const body = (analysis.length ? analysis.join('\n') : 'Sem alterações descritas.') + (obsLines.length ? '\n' + obsLines.join('\n') : '');
+        if (service) {
+            parts.push('O estudo radiológico evidenciou:\n' + body);
+            if (extra.length) parts.push('CONCLUSÃO:\n' + (extra.length === 1 ? extra[0] : extra.map(c => '- ' + c).join('\n')));
+            return parts.join('\n\n');
+        }
+        let tech = 'Radiografia ' + subj + ', ' + inc[2] + '.';
+        if (limited) tech += ' Exame com limitação técnica' + (ln ? ': ' + ln : '') + '.';
+        parts.push('TÉCNICA:\n' + tech);
+        parts.push('ANÁLISE:\n' + body);
+        const all = concl.concat(extra);
+        if (!all.length) {
+            const base = (def.normalConcl || ('Radiografia ' + subj + ' sem alterações significativas')).replace(/\.$/, '');
+            all.push(described ? 'Achados descritos na análise.' : base + (limited ? ', dentro das limitações técnicas do exame' : '') + '.');
+        }
+        parts.push('CONCLUSÃO:\n' + (all.length === 1 ? all[0] : all.map(c => '- ' + c).join('\n')));
+        return parts.join('\n\n');
     }
     function xrOrganLabel(o, st) {
         const k = o.xr?.kind;
         if (k === 'tech') return st.quality === 'limited' ? {label:'Limitada', altered:true} : {label:'Adequada', altered:false};
-        if (k === 'other') return (String(st.otherFindings ?? '').trim() || String(st.extraConclusion ?? '').trim()) ? {label:'Preenchido', altered:true} : {label:'Opcional', altered:false};
+        if (k === 'other') return (String(st.otherFindings ?? '').trim() || String(st.extraConclusion ?? '').trim() || (Array.isArray(st.obs) && st.obs.length)) ? {label:'Preenchido', altered:true} : {label:'Opcional', altered:false};
         const s = o.xr?.struct || {};
         if (st.state === 'altered') {
             const has = (Array.isArray(st.findings) && st.findings.length) || String(st.note ?? '').trim();
@@ -4466,20 +4508,27 @@
     }
     // ---------------------------- TÓRAX ----------------------------
     XR_DEFS.xrChest = {
-        short:'RX Tórax', title:'Radiografia de tórax', subject:'do tórax',
+        short:'RX Tórax', title:'Radiografia do tórax', subject:'do tórax',
+        obs:[['dextrocardia','Sinais sugestivos de dextrocardia / inversão de lateralidade','Sinais sugestivos de dextrocardia ou inversão de lateralidade do exame.']],
         tech:[
             ['paPerfil','PA e perfil','nas incidências póstero-anterior (PA) e perfil'],
             ['pa','PA','na incidência póstero-anterior (PA)'],
             ['apLeito','AP no leito','em incidência anteroposterior (AP), realizada no leito']
         ],
         structs:[
-            {id:'lungs', title:'Parênquimas pulmonares', locLabel:'Localização (ex.: em base pulmonar direita, em lobo superior esquerdo)',
-             normal:'Parênquimas pulmonares com transparência preservada, sem opacidades focais, nódulos ou massas.', measure:XR_MEASURE_LESION,
+            {id:'lungs', title:'Parênquimas pulmonares', locLabel:'Localização (ex.: no ápice do pulmão direito)',
+             normal:'Pulmões expandidos, sem densificação focal. Transparência normal do parênquima pulmonar.',
+             measure:{label:'Maior nódulo (mm)', fmt:', sendo a maior medindo cerca de # mm'},
              finds:[
+                ['inflamm','Opacidades heterogêneas (processo inflamatório/infeccioso)','Opacidades heterogêneas{loc}, podendo corresponder a processo inflamatório/infeccioso.'],
+                ['vascular','Acentuação da trama vascular pulmonar','Acentuação da trama vascular pulmonar, de forma difusa.'],
+                ['atelectasisAdj','Opacidade adjacente ao derrame (possível atelectasia)','Opacidade do parênquima adjacente ao derrame{loc}, podendo corresponder a atelectasia.'],
+                ['atelectaticStria','Estria atelectásica','Estria atelectásica{loc}.'],
+                ['nodules','Imagens nodulares (sugere TC)','Imagens nodulares{m}, esparsas bilateralmente{,loc}. Sugere-se, a critério clínico, complementação com tomografia computadorizada.','Imagens nodulares{m}, esparsas bilateralmente{,loc}; sugere-se, a critério clínico, complementação com tomografia computadorizada.'],
                 ['consolidation','Consolidação / opacidade alveolar','Consolidação do espaço aéreo{loc}, com broncogramas aéreos.','Consolidação pulmonar{loc}; correlacionar com o quadro clínico (processo infeccioso/inflamatório).'],
                 ['interstitial','Infiltrado intersticial / reticular','Opacidades reticulares{loc}, compatíveis com infiltrado intersticial.','Infiltrado intersticial{loc}.'],
-                ['nodule','Nódulo pulmonar','Nódulo pulmonar{loc}{m}.','Nódulo pulmonar{loc}{m}; sugere-se complementação com tomografia computadorizada de tórax.'],
-                ['mass','Massa / opacidade expansiva','Opacidade expansiva{loc}{m}.','Opacidade expansiva pulmonar{loc}{m}; sugere-se investigação complementar com tomografia computadorizada de tórax.'],
+                ['nodule','Nódulo pulmonar único','Nódulo pulmonar{loc}.','Nódulo pulmonar{loc}; sugere-se complementação com tomografia computadorizada de tórax.'],
+                ['mass','Massa / opacidade expansiva','Opacidade expansiva{loc}.','Opacidade expansiva pulmonar{loc}; sugere-se investigação complementar com tomografia computadorizada de tórax.'],
                 ['cavitation','Lesão cavitada','Lesão com cavitação{loc}.','Lesão cavitada{loc}; sugere-se complementação com tomografia computadorizada de tórax.'],
                 ['atelectasis','Atelectasia / perda volumétrica','Opacidade com sinais de redução volumétrica{loc}, compatível com atelectasia.','Atelectasia{loc}.'],
                 ['congestion','Congestão / edema pulmonar','Redistribuição vascular e opacidades peri-hilares bilaterais, sugestivas de congestão pulmonar.','Sinais de congestão pulmonar.'],
@@ -4487,160 +4536,288 @@
                 ['calcGranuloma','Granuloma / nódulo calcificado','Nódulo calcificado{loc}, de aspecto granulomatoso.','Granuloma calcificado{loc}.'],
                 ['fibrosis','Opacidades fibrocicatriciais','Opacidades lineares e retráteis{loc}, de aspecto fibrocicatricial.','Alterações fibrocicatriciais{loc}.']
              ]},
-            {id:'pleura', title:'Pleura e seios costofrênicos', locLabel:'Lado / localização (ex.: à direita, em base esquerda)',
-             normal:'Seios costofrênicos livres. Pleuras sem espessamentos ou derrame.',
+            {id:'pleura', title:'Pleura e seios costofrênicos', locLabel:'Localização (ex.: da base do pulmão esquerdo)',
+             normal:'Seios costofrênicos livres.',
              finds:[
-                ['effusion','Derrame pleural','Velamento do seio costofrênico com opacidade de concavidade superior{loc}, compatível com derrame pleural.','Derrame pleural{loc}.'],
+                ['effusion','Velamento com derrame','Velamento com derrame{loc}.'],
                 ['blunting','Velamento do seio costofrênico','Velamento do seio costofrênico{loc}, podendo corresponder a espessamento pleural ou pequeno derrame.','Velamento do seio costofrênico{loc}.'],
                 ['pneumothorax','Pneumotórax','Linha pleural visceral visível, com ausência de trama vascular periférica{loc}, compatível com pneumotórax.','Pneumotórax{loc}.'],
-                ['thickening','Espessamento pleural','Espessamento pleural{loc}.','Espessamento pleural{loc}.'],
-                ['plaques','Placas pleurais calcificadas','Placas pleurais calcificadas{loc}.','Placas pleurais calcificadas{loc}.']
+                ['thickening','Espessamento pleural','Espessamento pleural{loc}.'],
+                ['plaques','Placas pleurais calcificadas','Placas pleurais calcificadas{loc}.']
              ]},
-            {id:'heart', title:'Área cardíaca, mediastino e hilos', locLabel:'Detalhes (ex.: contorno, segmento)',
-             normal:'Área cardíaca dentro dos limites da normalidade. Mediastino com contornos e dimensões preservados. Hilos pulmonares de aspecto habitual.',
-             measure:{label:'Índice cardiotorácico (opcional)', fmt:', com índice cardiotorácico de #'},
+            {id:'heart', title:'Área cardíaca, mediastino e hilos', locLabel:'Detalhes',
+             normal:'Área cardíaca dentro dos parâmetros da normalidade.',
+             measure:{label:'Índice cardiotorácico (opcional)', fmt:', de #'},
              finds:[
-                ['cardiomegaly','Aumento da área cardíaca','Aumento da área cardíaca{m}.','Cardiomegalia.'],
+                ['ict','Índice cardiotorácico aumentado','Índice cardiotorácico aumentado{m}.','Cardiomegalia.'],
                 ['mediastinum','Alargamento mediastinal','Alargamento do mediastino{loc}.','Alargamento mediastinal; sugere-se complementação com tomografia computadorizada de tórax.'],
                 ['hilar','Alteração hilar','Aumento da densidade e do volume hilar{loc}.','Alteração hilar{loc}; correlacionar com exames complementares.'],
-                ['aortic','Alongamento / calcificação aórtica','Alongamento da aorta torácica, com calcificações parietais no botão aórtico.','Alongamento e ateromatose aórtica.'],
+                ['hiatal','Hérnia hiatal (imagem retrocardíaca com nível hidroaéreo)','Imagem radiopaca, com nível hidroaéreo em seu interior, retrocardíaca, podendo corresponder a hérnia hiatal.','Imagem retrocardíaca com nível hidroaéreo, podendo corresponder a hérnia hiatal.']
+             ]},
+            {id:'aorta', title:'Aorta e traqueia', locLabel:'Detalhes',
+             normal:'Aorta de morfologia preservada. Traqueia centralizada.',
+             finds:[
+                ['ateroma','Ateromatose de aorta','Ateromatose de aorta.'],
+                ['elongated','Aorta alongada e com ateromatose','Aorta alongada e com ateromatose.'],
+                ['calcified','Ateromatose de aorta com calcificações parietais','Ateromatose de aorta com calcificações parietais.'],
                 ['tracheal','Desvio traqueal / mediastinal','Desvio da traqueia e das estruturas mediastinais{loc}.','Desvio mediastinal{loc}.']
              ]},
-            {id:'diaphragm', title:'Cúpulas diafragmáticas e abdome superior', locLabel:'Lado (ex.: à direita, à esquerda)',
+            {id:'diaphragm', title:'Cúpulas diafragmáticas', locLabel:'Lado (ex.: à direita, à esquerda)',
              normal:'Cúpulas diafragmáticas de contornos regulares e posição preservada.',
              finds:[
-                ['elevation','Elevação de hemicúpula diafragmática','Elevação da hemicúpula diafragmática{loc}.','Elevação da hemicúpula diafragmática{loc}.'],
+                ['elevation','Elevação de hemicúpula diafragmática','Elevação da hemicúpula diafragmática{loc}.'],
                 ['flattening','Retificação das cúpulas','Retificação das cúpulas diafragmáticas.','Retificação das cúpulas diafragmáticas (a correlacionar com hiperinsuflação).'],
-                ['pneumoperitoneum','Hipertransparência subdiafragmática','Hipertransparência subdiafragmática{loc}, compatível com pneumoperitônio.','Sinais de pneumoperitônio; correlação clínica e cirúrgica imediata.'],
-                ['hiatal','Hérnia hiatal (bolha gástrica retrocardíaca)','Imagem aérea retrocardíaca com nível hidroaéreo, sugestiva de hérnia hiatal.','Sinais de hérnia hiatal.']
+                ['pneumoperitoneum','Hipertransparência subdiafragmática','Hipertransparência subdiafragmática{loc}, compatível com pneumoperitônio.','Sinais de pneumoperitônio; correlação clínica e cirúrgica imediata.']
              ]},
-            {id:'bones', title:'Arcabouço ósseo e partes moles', locLabel:'Localização (ex.: 7º arco costal direito)',
-             normal:'Arcabouço ósseo e partes moles da parede torácica sem alterações significativas.', measure:XR_MEASURE_LESION,
+            {id:'bones', title:'Arcabouço ósseo e partes moles', locLabel:'Localização (ex.: 7º arco costal direito)', measure:XR_MEASURE_LESION,
+             normal:'Partes moles sem alterações. Arcabouço ósseo sem alterações.',
              finds:[
+                ['spondylosis','Espondilose dorsal','Espondilose dorsal.'],
                 ['ribFx','Fratura de arco costal','Solução de continuidade cortical em arco costal{loc}, compatível com fratura.','Fratura de arco costal{loc}.'],
                 ['clavFx','Fratura de clavícula','Solução de continuidade na clavícula{loc}, compatível com fratura.','Fratura de clavícula{loc}.'],
-                ['degenerative','Alterações degenerativas da coluna torácica','Osteófitos marginais nos corpos vertebrais torácicos.','Alterações degenerativas da coluna torácica.'],
                 ['scoliosis','Escoliose','Desvio lateral da coluna torácica{loc}.','Escoliose torácica{loc}.'],
                 XR_GEN.lytic,
-                ['subcutEmph','Enfisema subcutâneo','Enfisema subcutâneo{loc}.','Enfisema subcutâneo{loc}.'],
+                ['subcutEmph','Enfisema subcutâneo','Enfisema subcutâneo{loc}.'],
                 ['mastectomy','Assimetria mamária / mastectomia','Assimetria das partes moles da parede torácica{loc}, podendo corresponder a mastectomia ou diferença de volume mamário.','']
              ]},
             {id:'devices', title:'Dispositivos e cateteres', normal:'', normalLabel:'Ausentes', alteredLabel:'Presentes — selecionar', tagNormal:'Ausentes', tagAltered:'Presentes',
-             locLabel:'Detalhes / posicionamento (ex.: ponta projetada em veia cava superior)',
+             locLabel:'Detalhes / posicionamento (ex.: direita, com extremidade em veia cava superior)',
              finds:[
-                ['cvc','Cateter venoso central','Cateter venoso central{loc}.','Cateter venoso central{loc}.'],
-                ['ett','Tubo orotraqueal / traqueostomia','Tubo orotraqueal ou cânula de traqueostomia{loc}.','Tubo orotraqueal ou cânula de traqueostomia{loc}.'],
-                ['enteral','Sonda nasogástrica / nasoenteral','Sonda nasogástrica ou nasoenteral{loc}.','Sonda nasogástrica ou nasoenteral{loc}.'],
-                ['drain','Dreno torácico','Dreno torácico{loc}.','Dreno torácico{loc}.'],
-                ['pacemaker','Marca-passo / CDI','Dispositivo cardíaco eletrônico implantável com cabos-eletrodo{loc}.','Dispositivo cardíaco eletrônico implantável{loc}.'],
-                ['sternotomy','Fios de esternotomia / prótese valvar','Fios de aço de esternotomia mediana{loc}.','Esternotomia prévia{loc}.'],
-                ['ecg','Eletrodos de monitorização','Eletrodos de monitorização projetados sobre o tórax.','']
+                ['sternorrhaphy','Fios de esternorrafia','Fios metálicos em topografia do esterno compatíveis com esternorrafia.'],
+                ['ett','Cânula endotraqueal','Cânula endotraqueal{loc}.'],
+                ['digestiveTube','Sonda digestiva','Sonda digestiva{loc}.'],
+                ['tubeGastric','Sonda em topografia gástrica (inadequada para SNE)','Sonda com extremidade distal em topografia gástrica, sem ultrapassar o piloro, posição não adequada para sonda nasoenteral.'],
+                ['cvc','Cateter venoso central','Cateter venoso central à{loc}.'],
+                ['portacath','Cateter port-a-cath','Cateter port a cath à{loc}.'],
+                ['monitoring','Dispositivos radiodensos de monitorização','Dispositivos radiodensos de monitorização.',''],
+                ['pacemakerBi','Marcapasso bicameral','Imagem em topografia de ápice de hemitórax esquerdo compatível com marcapasso cardíaco bicameral, com eletrodos no átrio direito e no ventrículo direito.'],
+                ['pacemakerUni','Marcapasso unicameral','Imagem em topografia de ápice de hemitórax esquerdo compatível com marcapasso cardíaco unicameral{,loc}.'],
+                ['pacemakerBiv','Marcapasso biventricular','Imagem em topografia de ápice de hemitórax esquerdo compatível com marcapasso cardíaco biventricular{,loc}.'],
+                ['valve','Prótese valvar','Imagem radiopaca projetada na topografia cardíaca, compatível com prótese valvar.'],
+                ['stent','Stent coronariano','Imagem radiopaca tubular compatível com stent coronariano, projetada sobre a topografia cardíaca.'],
+                ['drain','Dreno torácico','Dreno torácico{loc}.']
              ]}
         ]
     };
 
-    // ------------------------- ABDOME SIMPLES -------------------------
-    XR_DEFS.xrAbdomen = {
-        short:'RX Abdome', title:'Radiografia simples de abdome', subject:'do abdome',
+    // ------------------------- ABDOME (agudo e simples) -------------------------
+    const abdStructs = acute => [
+        {id:'gas', title:'Distribuição gasosa intestinal', locLabel:'Segmento (ex.: delgado, cólon, ceco)',
+         normal: acute ? 'Distribuição incaracterística de gases e fezes.' : 'Distribuição habitual dos gases intestinais.',
+         finds:[
+            ['smallBowel','Distensão de alças de delgado','Distensão de alças do intestino delgado{loc}.','Distensão de alças do intestino delgado{loc}, podendo corresponder a quadro obstrutivo ou íleo; correlação clínica e, se necessário, tomografia computadorizada de abdome.'],
+            ['colon','Distensão gasosa do cólon','Distensão gasosa do cólon{loc}.','Distensão gasosa colônica{loc}, podendo corresponder a íleo ou meteorismo.'],
+            ['levels','Níveis hidroaéreos','Níveis hidroaéreos{loc}.'],
+            ['fecal','Retenção fecal','Acentuado conteúdo fecal retido no cólon{loc}.'],
+            ['gasless','Escassez de gás intestinal','Escassez de gás na projeção das alças intestinais.'],
+            ['pneumatosis','Pneumatose intestinal','Gás na parede intestinal{loc}.','Pneumatose intestinal{loc}; correlação clínica urgente.'],
+            ['volvulus','Dilatação em "grão de café" (sugestão de volvo)','Dilatação acentuada de segmento cólico com aspecto em "grão de café"{loc}.','Aspecto sugestivo de volvo{loc}; correlação clínica e cirúrgica urgente.']
+         ]},
+        {id:'freeAir', title: acute ? 'Pneumoperitônio e sinais de obstrução' : 'Pneumoperitônio e gás ectópico', locLabel:'Detalhes (ex.: subdiafragmático à direita)',
+         normal: acute ? 'Ausência de pneumoperitônio ou sinais radiográficos de obstrução intestinal.' : '',
+         finds:[
+            ['pneumoperitoneum','Pneumoperitônio','Presença de ar livre na cavidade peritoneal{loc}.','Pneumoperitônio, achado que sugere perfuração de víscera oca; correlação clínica e cirúrgica imediata.'],
+            ['aerobilia','Aerobilia / gás biliar','Gás na projeção das vias biliares{loc}.'],
+            ['portalGas','Gás no sistema porta','Imagens aéreas ramificadas periféricas na projeção hepática{loc}, sugestivas de gás no sistema porta.','Gás no sistema porta; correlação clínica urgente.']
+         ]},
+        {id:'diaphragm', title:'Cúpulas diafragmáticas', locLabel:'Lado',
+         normal: acute ? 'Cúpulas diafragmáticas íntegras.' : '',
+         finds:[
+            ['elevation','Elevação de hemicúpula','Elevação da hemicúpula diafragmática{loc}.'],
+            ['effusion','Velamento do seio costofrênico','Velamento do seio costofrênico{loc}.']
+         ]},
+        {id:'calc', title:'Calcificações e opacidades', locLabel:'Topografia (ex.: em projeção renal direita, em pelve)', measure:{label:'Dimensão (cm)', fmt:', medindo até # cm'},
+         normal: acute ? 'Não se evidenciam calcificações patológicas.' : 'Ausência de calcificações patológicas.',
+         finds:[
+            ['foreignMetal','Material metálico (corpo estranho)','Material metálico bem delimitado{m}, na topografia{loc} (corpo estranho).','Material metálico bem delimitado{m}, na topografia{loc} (corpo estranho).'],
+            ['iud','Dispositivo intrauterino','Dispositivo intrauterino projetado em topografia pélvica.'],
+            ['urolithiasis','Opacidade sugestiva de litíase urinária','Imagem de densidade cálcica{loc}, sugestiva de litíase urinária.','Imagem sugestiva de litíase urinária{loc}; sugere-se complementação com ultrassonografia ou tomografia computadorizada.'],
+            ['gallstone','Opacidade sugestiva de litíase biliar','Imagem de densidade cálcica em hipocôndrio direito{loc}, sugestiva de litíase biliar.','Imagem sugestiva de litíase biliar{loc}.'],
+            ['phleboliths','Flebólitos pélvicos','Pequenas calcificações arredondadas na pelve, compatíveis com flebólitos.'],
+            XR_GEN.vascCalc,
+            ['pancreatic','Calcificações pancreáticas','Calcificações em projeção pancreática{loc}.'],
+            XR_GEN.foreign
+         ]},
+        {id:'viscera', title:'Linhas de gordura, sombras viscerais e psoas', locLabel:'Detalhes (ex.: lado, quadrante)',
+         normal: acute ? '' : 'Linhas de gordura anatômica preservadas.',
+         finds:[
+            ['hepatomegaly','Aumento da sombra hepática','Aumento da sombra hepática.','Hepatomegalia.'],
+            ['splenomegaly','Aumento da sombra esplênica','Aumento da sombra esplênica.','Esplenomegalia.'],
+            ['psoas','Apagamento da linha do psoas','Apagamento da linha do músculo psoas{loc}.'],
+            ['massEffect','Opacidade com efeito de massa','Opacidade de partes moles{loc}, com efeito de massa sobre as alças intestinais.','Opacidade abdominal com efeito de massa{loc}; sugere-se complementação com exame de imagem seccional.'],
+            ['ascites','Aumento difuso da densidade (líquido livre)','Aumento difuso da densidade abdominal, com afastamento das alças, sugestivo de líquido livre.','Sinais sugestivos de líquido livre intra-abdominal.']
+         ]},
+        {id:'bones', title:'Estruturas ósseas visualizadas', locLabel:'Localização (ex.: L4, asa ilíaca direita)', measure:XR_MEASURE_LESION,
+         normal: acute ? 'Estruturas ósseas sem evidência de fratura desalinhada.' : '',
+         finds:[
+            ['degenerative','Alterações degenerativas da coluna lombar','Osteófitos marginais e redução dos espaços discais na coluna lombar.','Alterações degenerativas da coluna lombar.'],
+            XR_GEN.fracture, XR_GEN.lytic, XR_GEN.blastic
+         ]},
+        xrHardwareStruct()
+    ];
+    XR_DEFS.xrAbdAcute = {
+        short:'RX Abdome agudo', title:'Radiografia de abdome agudo', subject:'do abdome (abdome agudo)',
+        normalConcl:'Radiografia de abdome agudo sem alterações significativas.',
+        obs:[['singleView','Exame limitado: incidência única','Exame limitado para avaliação devido incidência única.']],
         tech:[
             ['agudo','Série de abdome agudo','em decúbito dorsal e em ortostase, com incidência para cúpulas diafragmáticas'],
             ['decOrtostase','Decúbito dorsal e ortostase','em incidências anteroposteriores, em decúbito dorsal e em ortostase'],
-            ['decDorsal','Decúbito dorsal (AP)','em incidência anteroposterior (AP), em decúbito dorsal'],
-            ['ortostase','Ortostase (AP)','em incidência anteroposterior (AP), em ortostase']
+            ['decDorsal','AP em decúbito dorsal','em incidência anteroposterior (AP), em decúbito dorsal'],
+            ['ortostase','AP em ortostase','em incidência anteroposterior (AP), em ortostase']
+        ],
+        structs: abdStructs(true)
+    };
+    XR_DEFS.xrAbdomen = {
+        short:'RX Abdome simples', title:'Radiografia simples de abdome', subject:'do abdome',
+        tech:[
+            ['decDorsal','AP em decúbito dorsal','em incidência anteroposterior (AP), em decúbito dorsal'],
+            ['ortostase','AP em ortostase','em incidência anteroposterior (AP), em ortostase'],
+            ['decOrtostase','Decúbito dorsal e ortostase','em incidências anteroposteriores, em decúbito dorsal e em ortostase']
+        ],
+        structs: abdStructs(false)
+    };
+
+    // ------------------- CONTROLE DE SONDA E DISPOSITIVOS -------------------
+    XR_DEFS.xrTube = {
+        short:'RX Controle de sonda', title:'Radiografia para controle de sonda e dispositivos', subject:'para controle de sonda e dispositivos',
+        normalConcl:'Ausência de sondas, cânulas ou cateteres no estudo.',
+        desc:'Use para documentar o posicionamento de sondas, cânulas e cateteres. A conclusão resume o posicionamento.',
+        tech:[
+            ['apToraxAbd','AP de tórax e abdome superior','em incidência anteroposterior (AP) do tórax e do abdome superior'],
+            ['apTorax','AP de tórax','em incidência anteroposterior (AP) do tórax'],
+            ['apAbd','AP de abdome','em incidência anteroposterior (AP) do abdome']
         ],
         structs:[
-            {id:'gas', title:'Distribuição gasosa intestinal', locLabel:'Segmento (ex.: delgado, cólon, ceco)',
-             normal:'Distribuição gasosa intestinal habitual, sem distensão significativa de alças ou níveis hidroaéreos.',
+            {id:'tube', title:'Sonda nasogástrica / nasoenteral', normal:'', normalLabel:'Sem sonda', alteredLabel:'Sonda presente — selecionar', tagNormal:'Sem sonda', tagAltered:'Presente',
+             locLabel:'Detalhes (opcional)',
              finds:[
-                ['smallBowel','Distensão de alças de delgado','Distensão de alças do intestino delgado{loc}.','Distensão de alças do intestino delgado{loc}, podendo corresponder a quadro obstrutivo ou íleo; correlação clínica e, se necessário, tomografia computadorizada de abdome.'],
-                ['colon','Distensão gasosa do cólon','Distensão gasosa do cólon{loc}.','Distensão gasosa colônica{loc}, podendo corresponder a íleo ou meteorismo.'],
-                ['levels','Níveis hidroaéreos','Níveis hidroaéreos{loc}.','Níveis hidroaéreos{loc}.'],
-                ['fecal','Retenção fecal','Acentuado conteúdo fecal retido no cólon{loc}.','Retenção fecal{loc}.'],
-                ['gasless','Escassez de gás intestinal','Escassez de gás na projeção das alças intestinais.','Escassez de gás intestinal.'],
-                ['pneumatosis','Pneumatose intestinal','Gás na parede intestinal{loc}.','Pneumatose intestinal{loc}; correlação clínica urgente.'],
-                ['volvulus','Dilatação em "grão de café" (sugestão de volvo)','Dilatação acentuada de segmento cólico com aspecto em "grão de café"{loc}.','Aspecto sugestivo de volvo{loc}; correlação clínica e cirúrgica urgente.']
+                ['enteral','Posição enteral (adequada para SNE)','Sonda com trajeto habitual, descendendo pelo esôfago, sem evidências de posicionamento em vias aéreas. Extremidade distal ultrapassando o piloro, em posição adequada para SNE.','Sonda com extremidade distal em topografia enteral.'],
+                ['gastric','Posição gástrica (inadequada para SNE)','Sonda com extremidade distal em topografia gástrica, sem ultrapassar o piloro, posição não adequada para sonda nasoenteral.','Sonda com extremidade distal em topografia gástrica.'],
+                ['airway','Projeção em via aérea (posição inadequada)','Sonda com trajeto projetado em via aérea{loc}, posição inadequada.','Sonda projetada em via aérea, posição inadequada; correlação clínica imediata.']
              ]},
-            {id:'freeAir', title:'Pneumoperitônio e gás ectópico',
-             normal:'Ausência de sinais de pneumoperitônio.', locLabel:'Detalhes (ex.: subdiafragmático à direita)',
+            {id:'lines', title:'Cânulas e cateteres', normal:'', normalLabel:'Ausentes', alteredLabel:'Presentes — selecionar', tagNormal:'Ausentes', tagAltered:'Presentes',
+             locLabel:'Posicionamento (ex.: direita, com extremidade em veia cava superior)',
              finds:[
-                ['pneumoperitoneum','Pneumoperitônio','Presença de ar livre na cavidade peritoneal{loc}.','Pneumoperitônio, achado que sugere perfuração de víscera oca; correlação clínica e cirúrgica imediata.'],
-                ['aerobilia','Aerobilia / gás biliar','Gás na projeção das vias biliares{loc}.','Aerobilia{loc}.'],
-                ['portalGas','Gás no sistema porta','Imagens aéreas ramificadas periféricas na projeção hepática{loc}, sugestivas de gás no sistema porta.','Gás no sistema porta; correlação clínica urgente.']
-             ]},
-            {id:'calc', title:'Calcificações e opacidades', locLabel:'Topografia (ex.: em projeção renal direita, em pelve)',
-             normal:'Ausência de calcificações anômalas projetadas na topografia das vias urinárias ou do trato biliar.',
-             finds:[
-                ['urolithiasis','Opacidade sugestiva de litíase urinária','Imagem de densidade cálcica{loc}, sugestiva de litíase urinária.','Imagem sugestiva de litíase urinária{loc}; sugere-se complementação com ultrassonografia ou tomografia computadorizada.'],
-                ['gallstone','Opacidade sugestiva de litíase biliar','Imagem de densidade cálcica em hipocôndrio direito{loc}, sugestiva de litíase biliar.','Imagem sugestiva de litíase biliar{loc}.'],
-                ['phleboliths','Flebólitos pélvicos','Pequenas calcificações arredondadas na pelve, compatíveis com flebólitos.','Flebólitos pélvicos.'],
-                XR_GEN.vascCalc,
-                ['pancreatic','Calcificações pancreáticas','Calcificações em projeção pancreática{loc}.','Calcificações em projeção pancreática{loc}.'],
-                ['iud','Dispositivo intrauterino','Dispositivo intrauterino projetado na pelve{loc}.','Dispositivo intrauterino{loc}.'],
-                XR_GEN.foreign
-             ]},
-            {id:'viscera', title:'Sombras viscerais, psoas e partes moles', locLabel:'Detalhes (ex.: lado, quadrante)',
-             normal:'Contornos dos músculos psoas preservados. Sombras viscerais sem alterações evidentes.',
-             finds:[
-                ['hepatomegaly','Aumento da sombra hepática','Aumento da sombra hepática.','Hepatomegalia.'],
-                ['splenomegaly','Aumento da sombra esplênica','Aumento da sombra esplênica.','Esplenomegalia.'],
-                ['psoas','Apagamento da linha do psoas','Apagamento da linha do músculo psoas{loc}.','Apagamento da linha do psoas{loc}.'],
-                ['massEffect','Opacidade com efeito de massa','Opacidade de partes moles{loc}, com efeito de massa sobre as alças intestinais.','Opacidade abdominal com efeito de massa{loc}; sugere-se complementação com exame de imagem seccional.'],
-                ['ascites','Aumento difuso da densidade (líquido livre)','Aumento difuso da densidade abdominal, com afastamento das alças, sugestivo de líquido livre.','Sinais sugestivos de líquido livre intra-abdominal.']
-             ]},
-            {id:'bones', title:'Estruturas ósseas visualizadas', locLabel:'Localização (ex.: L4, asa ilíaca direita)',
-             normal:'Estruturas ósseas incluídas no estudo sem alterações significativas.', measure:XR_MEASURE_LESION,
-             finds:[
-                ['degenerative','Alterações degenerativas da coluna lombar','Osteófitos marginais e redução dos espaços discais na coluna lombar.','Alterações degenerativas da coluna lombar.'],
-                XR_GEN.fracture, XR_GEN.lytic, XR_GEN.blastic, XR_GEN.hardware
+                ['ett','Cânula endotraqueal','Cânula endotraqueal{loc}.'],
+                ['cvc','Cateter venoso central','Cateter venoso central à{loc}.'],
+                ['portacath','Cateter port-a-cath','Cateter port a cath à{loc}.'],
+                ['drain','Dreno torácico','Dreno torácico{loc}.']
              ]}
         ]
     };
 
+    // ------------------------ SEIOS DA FACE / CAVUM / CRÂNIO ------------------------
+    XR_DEFS.xrSinus = {
+        short:'RX Seios da face', title:'Radiografia dos seios da face', subject:'dos seios da face',
+        tech:[
+            ['wcp','Waters, Caldwell e perfil','nas incidências de Waters (mento-naso-placa), Caldwell (fronto-naso) e perfil'],
+            ['wp','Waters e perfil','nas incidências de Waters (mento-naso-placa) e perfil'],
+            ['w','Waters','na incidência de Waters (mento-naso-placa)']
+        ],
+        structs:[
+            {id:'bones', title:'Estruturas ósseas', locLabel:'Localização', normal:'Estruturas ósseas conservadas.', finds:[XR_GEN.fracture, XR_GEN.lytic]},
+            {id:'sinuses', title:'Cavidades paranasais', locLabel:'Seio(s) acometido(s) (ex.: seio maxilar direito)', normal:'Transparência normal das cavidades paranasais.',
+             finds:[
+                ['opacity','Velamento de seio paranasal','Velamento do seio paranasal{loc}.','Velamento de seio paranasal{loc}; correlacionar com quadro clínico (sinusopatia).'],
+                ['thickening','Espessamento mucoso','Espessamento mucoso do seio paranasal{loc}.','Espessamento mucoso sinusal{loc}.'],
+                ['airFluid','Nível hidroaéreo','Nível hidroaéreo em seio paranasal{loc}.','Nível hidroaéreo em seio paranasal{loc}; correlacionar com quadro clínico (sinusite aguda).'],
+                ['hypoplasia','Hipoplasia / ausência de aeração','Hipoplasia ou ausência de aeração do seio{loc}.']
+             ]},
+            {id:'septum', title:'Septo nasal', locLabel:'Detalhes (ex.: desvio à direita)', normal:'Septo nasal centrado.',
+             finds:[['deviation','Desvio septal','Desvio do septo nasal{loc}.'],['spur','Esporão septal','Esporão do septo nasal{loc}.']]}
+        ]
+    };
+    XR_DEFS.xrCavum = {
+        short:'RX Cavum', title:'Radiografia do cavum', subject:'do cavum',
+        tech:[['perfil','Perfil','em incidência de perfil']],
+        structs:[
+            {id:'bones', title:'Estruturas ósseas', locLabel:'Localização', normal:'Estruturas ósseas conservadas.', finds:[XR_GEN.fracture, XR_GEN.lytic]},
+            {id:'adenoids', title:'Adenóides e rinofaringe', locLabel:'Detalhes', normal:'Adenóides de dimensões preservadas. Espaço aéreo do rinofaringe preservado.',
+             finds:[
+                ['reduced','Redução da coluna aérea (adenóides aumentadas)','Redução da coluna aérea do rinofaringe por adenóides aumentadas.'],
+                ['occlusion','Oclusão da coluna aérea (aumento de adenóides)','Oclusão da coluna aérea do rinofaringe por aumento de adenóides.'],
+                ['mild','Adenóides levemente aumentadas','Adenóides de dimensões levemente aumentadas modelando o contorno posterior do rinofaringe.']
+             ]}
+        ]
+    };
+    XR_DEFS.xrSkull = {
+        short:'RX Crânio', title:'Radiografia do crânio', subject:'do crânio',
+        tech:[
+            ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
+            ['apPerfilTowne','AP, perfil e Towne','nas incidências anteroposterior (AP), perfil e Towne']
+        ],
+        structs:[
+            {id:'vault', title:'Calota craniana', locLabel:'Localização (ex.: osso parietal direito)', measure:XR_MEASURE_LESION,
+             normal:'Estrutura normal dos ossos da calota craniana. Não há sinais de fraturas aparentes ao método.',
+             finds:[
+                ['linearFx','Traço de fratura linear','Traço radiolucente linear{loc}, compatível com fratura.','Fratura linear{loc}.'],
+                ['depressedFx','Fratura com afundamento','Depressão óssea{loc}, compatível com fratura com afundamento.','Fratura com afundamento{loc}; correlação clínica e complementação com tomografia computadorizada.'],
+                XR_GEN.lytic, XR_GEN.blastic
+             ]},
+            {id:'calc', title:'Calcificações', locLabel:'Localização', normal:'Ausência de calcificações patológicas.',
+             finds:[['calc','Calcificações intracranianas','Calcificações intracranianas{loc}.']]},
+            {id:'sella', title:'Sela túrcica', locLabel:'Detalhes', normal:'Sela túrcica de forma e dimensões normais.',
+             finds:[['enlarged','Aumento das dimensões da sela túrcica','Aumento das dimensões da sela túrcica.','Aumento da sela túrcica; sugere-se complementação com exame de imagem seccional.']]}
+        ]
+    };
     // ------------------------------ COLUNA ------------------------------
     const XR_SPINE_COBB = {label:'Ângulo de Cobb (graus)', fmt:', com ângulo de Cobb de # graus'};
+    const XR_SPINE_OBS = [
+        ['limitC7','Exame limitado: transição cervicotorácica (C7)','Exame limitado pela ausência de adequada visualização da transição cervicotorácica (C7).'],
+        ['noLateral','Limitação: ausência de incidências em perfil','Limitação da avaliação do exame em razão da ausência de incidências em perfil da coluna.']
+    ];
     function spineStructs(region) {
-        const nm = {cervical:'cervical', thoracic:'torácica', lumbar:'lombar'}[region];
+        const col = {cervical:'da coluna cervical', thoracic:'da coluna torácica', lumbar:'da coluna lombar', total:'do eixo vertebral'}[region];
+        const lumbarLike = region === 'lumbar' || region === 'total';
         const align = [];
         if (region === 'cervical') align.push(
-            ['straight','Retificação da lordose cervical','Retificação da lordose cervical.','Retificação da lordose cervical.'],
+            ['straight','Retificação da lordose cervical','Retificação da lordose cervical.'],
             ['kyphosis','Inversão da lordose (cifose cervical)','Inversão da curvatura cervical{loc}.','Inversão da lordose cervical{loc}.']);
-        if (region === 'lumbar') align.push(
-            ['straight','Retificação da lordose lombar','Retificação da lordose lombar.','Retificação da lordose lombar.'],
-            ['hyperlordosis','Acentuação da lordose lombar','Acentuação da lordose lombar.','Hiperlordose lombar.']);
         if (region === 'thoracic') align.push(
             ['hyperkyphosis','Acentuação da cifose torácica','Acentuação da cifose torácica{loc}.','Hipercifose torácica{loc}.'],
-            ['straight','Retificação da cifose torácica','Retificação da cifose torácica.','Retificação da cifose torácica.']);
-        align.push(['scoliosis','Escoliose', `Desvio lateral da coluna ${nm}{loc}{m}.`, `Escoliose ${nm}{loc}{m}.`]);
-        align.push(region === 'lumbar'
-            ? ['listhesis','Espondilolistese','Deslizamento de corpo vertebral sobre o subjacente{loc}, compatível com espondilolistese.','Espondilolistese{loc}.']
+            ['straight','Retificação da cifose torácica','Retificação da cifose torácica.']);
+        if (lumbarLike) align.push(
+            ['mildStraight','Discreta retificação da curvatura lombar','Discreta retificação da curvatura fisiológica da coluna lombar.'],
+            ['straight','Retificação da lordose lombar','Retificação da lordose lombar.'],
+            ['inversion','Inversão da curvatura lombar','Inversão da curvatura fisiológica da coluna lombar.'],
+            ['hyperlordosis','Aumento da lordose lombar (hiperlordose)','Aumento da lordose lombar, podendo sugerir hiperlordose lombar.','Hiperlordose lombar.']);
+        if (region === 'total') align.push(
+            ['sigmoid','Escoliose sigmoide (torácica D / lombar E)','Desvio do eixo vertebral com curvatura de padrão sigmoide, caracterizada por escoliose torácica com convexidade à direita e escoliose lombar com convexidade à esquerda.','Escoliose sigmoide, torácica com convexidade à direita e lombar com convexidade à esquerda.']);
+        align.push(['scoliosis','Escoliose (descrever lado e segmento)', `Desvio lateral ${col}{loc}{m}.`, `Escoliose ${region === 'total' ? 'da coluna' : col.replace('da coluna ','')}{loc}{m}.`]);
+        if (lumbarLike) align.push(['listhesisL5','Espondilolistese anterior de L5 sobre S1 (Grau I)','Espondilolistese anterior de L5 sobre S1 (Grau I).']);
+        align.push(lumbarLike
+            ? ['listhesis','Espondilolistese (descrever nível e grau)','Deslizamento de corpo vertebral sobre o subjacente{loc}, compatível com espondilolistese.','Espondilolistese{loc}.']
             : ['listhesis','Listese / desalinhamento','Desalinhamento dos corpos vertebrais{loc}.','Listese{loc}.']);
-        if (region !== 'thoracic') align.push(['instability','Instabilidade nas incidências dinâmicas','Translação anormal entre corpos vertebrais nas incidências dinâmicas{loc}.','Sinais de instabilidade segmentar nas incidências dinâmicas{loc}.']);
+        if (region === 'cervical' || region === 'lumbar') align.push(['instability','Instabilidade nas incidências dinâmicas','Translação anormal entre corpos vertebrais nas incidências dinâmicas{loc}.','Sinais de instabilidade segmentar nas incidências dinâmicas{loc}.']);
 
         const vert = [
-            ['osteophytes','Osteófitos marginais (espondilose)','Osteófitos marginais nos corpos vertebrais{loc}.','Alterações degenerativas espondilóticas{loc}.'],
+            ['osteopenia','Rarefação óssea','Rarefação óssea.'],
+            ['osteophytes','Osteófitos marginais esparsos nos platôs vertebrais','Osteófitos marginais esparsos nos platôs vertebrais.'],
+            ['syndesmophytes','Sindesmófitos difusos (espondilite anquilosante)','Sindesmófitos difusos, podendo corresponder a espondilite anquilosante.'],
             ['compression','Fratura / acunhamento vertebral','Redução da altura do corpo vertebral{loc}, compatível com fratura por compressão.','Fratura por compressão vertebral{loc}.']
         ];
-        if (region === 'lumbar') vert.push(
+        if (lumbarLike) vert.push(
             ['spondylolysis','Espondilólise (defeito da pars interarticularis)','Solução de continuidade na pars interarticularis{loc}, compatível com espondilólise.','Espondilólise{loc}.'],
             ['transitional','Vértebra de transição lombossacra','Vértebra de transição lombossacra{loc}.','Vértebra de transição lombossacra{loc} (sacralização ou lombarização).']);
-        if (region === 'thoracic') vert.push(['schmorl','Nódulos de Schmorl','Irregularidades dos platôs vertebrais com nódulos de Schmorl{loc}.','Nódulos de Schmorl{loc}.']);
-        vert.push(XR_GEN.osteopenia, XR_GEN.lytic, XR_GEN.blastic,
-            ['hardware','Material de síntese / artrodese','Material de síntese e/ou sinais de artrodese{loc}.','Material de síntese e/ou artrodese{loc}.']);
+        if (region === 'thoracic' || region === 'total') vert.push(['schmorl','Nódulos de Schmorl','Irregularidades dos platôs vertebrais com nódulos de Schmorl{loc}.']);
+        vert.push(XR_GEN.lytic, XR_GEN.blastic);
 
         const list = [
-            {id:'align', title:'Alinhamento e curvatura', measure:XR_SPINE_COBB, locLabel:'Nível / detalhes (ex.: L5-S1, grau I; convexidade à direita)',
-             normal: region === 'cervical' ? 'Alinhamento dos corpos vertebrais preservado. Curvatura fisiológica da coluna cervical mantida.'
-                   : region === 'lumbar' ? 'Alinhamento dos corpos vertebrais preservado. Lordose lombar fisiológica mantida, sem desvios laterais.'
-                   : 'Alinhamento dos corpos vertebrais preservado. Curvatura cifótica fisiológica mantida, sem desvios laterais.',
+            {id:'align', title:'Alinhamento e curvaturas', measure:XR_SPINE_COBB, locLabel:'Nível / detalhes (ex.: de L5 sobre S1; com convexidade à direita)',
+             normal: region === 'cervical' ? 'Alinhamento das vértebras preservado. Curvatura fisiológica da coluna cervical mantida.'
+                   : region === 'total' ? 'Ausência de curvaturas anômalas significativas. Alinhamento das vértebras preservado.'
+                   : region === 'lumbar' ? 'Alinhamento das vértebras preservado. Lordose lombar fisiológica mantida, sem desvios laterais.'
+                   : 'Alinhamento das vértebras preservado. Curvatura cifótica fisiológica mantida, sem desvios laterais.',
              finds:align},
-            {id:'vertebrae', title:'Corpos vertebrais', measure:XR_MEASURE_LESION, locLabel:'Nível (ex.: L1, T8-T9)',
-             normal:'Corpos vertebrais com altura, forma e densidade preservadas.', finds:vert},
+            {id:'vertebrae', title:'Estruturas ósseas e corpos vertebrais', measure:XR_MEASURE_LESION, locLabel:'Nível (ex.: L1, T8-T9)',
+             normal:'Estruturas ósseas de aspecto habitual. Corticais ósseas íntegras.', finds:vert},
             {id:'discs', title:'Espaços discais', locLabel:'Nível (ex.: C5-C6, L4-L5 e L5-S1)',
-             normal:'Espaços discais com altura preservada.',
+             normal:'Espaços discais intervertebrais preservados.',
              finds:[
-                ['narrowing','Redução do espaço discal','Redução da altura do espaço discal{loc}.','Discopatia degenerativa{loc}.'],
+                ['diffuse','Redução difusa dos espaços intervertebrais (esclerose e osteófitos)','Redução dos espaços intervertebrais difusos, associado à esclerose óssea reacional e osteófitos marginais nos platôs vertebrais.','Alterações degenerativas difusas dos espaços intervertebrais.'],
+                ['narrowing','Redução do espaço discal em nível específico','Redução da altura do espaço discal{loc}.','Discopatia degenerativa{loc}.'],
                 ['endplate','Esclerose dos platôs vertebrais','Esclerose dos platôs vertebrais adjacentes{loc}.','Alterações degenerativas dos platôs vertebrais{loc}.'],
-                ['vacuum','Fenômeno de vácuo discal','Gás intradiscal (fenômeno de vácuo){loc}.','Fenômeno de vácuo discal{loc}.']
+                ['vacuum','Fenômeno de vácuo discal','Gás intradiscal (fenômeno de vácuo){loc}.']
              ]}
         ];
         if (region === 'cervical') {
@@ -4651,7 +4828,7 @@
                     ['unco','Uncoartrose','Osteófitos uncovertebrais{loc}.','Uncoartrose{loc}.'],
                     ['facet','Artrose interapofisária','Sinais de artrose das articulações interapofisárias{loc}.','Artrose interapofisária{loc}.'],
                     ['foramina','Redução dos forames intervertebrais','Redução do diâmetro dos forames intervertebrais{loc}.','Estreitamento foraminal{loc}; correlacionar com sintomas radiculares.'],
-                    ['opll','Ossificação do ligamento longitudinal posterior','Ossificação do ligamento longitudinal posterior{loc}.','Ossificação do ligamento longitudinal posterior{loc}.']
+                    ['opll','Ossificação do ligamento longitudinal posterior','Ossificação do ligamento longitudinal posterior{loc}.']
                  ]},
                 {id:'craniocervical', title:'Transição craniocervical e odontoide', locLabel:'Detalhes',
                  normal:'Transição craniocervical e processo odontoide sem alterações evidentes.',
@@ -4667,30 +4844,45 @@
                     ['facetSclerosis','Esclerose / hipertrofia facetária','Esclerose e hipertrofia das facetas articulares{loc}.','Alterações degenerativas facetárias{loc}.']
                  ]});
         }
-        if (region === 'lumbar') list.push({id:'si', title:'Articulações sacroilíacas', locLabel:'Lado (ex.: à direita, bilateral)',
+        if (lumbarLike) list.push({id:'si', title:'Articulações sacroilíacas', locLabel:'Lado (ex.: à direita, bilateral)',
              normal:'Articulações sacroilíacas com espaços articulares preservados.',
              finds:[
                 ['sclerosis','Esclerose subcondral','Esclerose subcondral das articulações sacroilíacas{loc}.','Alterações das articulações sacroilíacas{loc}; correlacionar clinicamente (sacroiliíte).'],
-                ['narrowing','Redução do espaço articular','Redução do espaço articular sacroilíaco{loc}.','Redução do espaço articular sacroilíaco{loc}.'],
+                ['narrowing','Redução do espaço articular','Redução do espaço articular sacroilíaco{loc}.'],
                 ['erosive','Irregularidades / erosões','Irregularidades e erosões dos contornos articulares sacroilíacos{loc}.','Irregularidades dos contornos sacroilíacos{loc}; sugere-se complementação com ressonância magnética.']
+             ]});
+        list.push({id:'hardware', title:'Material de síntese e controle evolutivo', normal:'', normalLabel:'Ausente', alteredLabel:'Presente — selecionar', tagNormal:'Ausente', tagAltered:'Presente',
+             locLabel:'Níveis (ex.: L4 a S1)',
+             finds:[
+                ['arthrodesis','Artrodese com hastes e parafusos','Controle evolutivo de artrodese de{loc}, com hastes bilaterais e parafusos metálicos sem sinais de soltura.'],
+                ['cage','Espaçador intersomático (cage)','Espaçador intersomático{loc}.'],
+                ['plateScrews','Placa e parafusos','Placa e parafusos metálicos{loc}, sem sinais de soltura.']
              ]});
         list.push(region === 'cervical'
             ? {id:'soft', title:'Partes moles', locLabel:'Nível / detalhes',
-               normal:'Partes moles pré-vertebrais com espessura habitual.',
+               normal:'Partes moles visualizadas conservadas.',
                finds:[
                   ['prevertebral','Aumento das partes moles pré-vertebrais','Aumento da espessura das partes moles pré-vertebrais{loc}.','Aumento das partes moles pré-vertebrais{loc}; correlacionar clinicamente.'],
                   XR_GEN.calcification, XR_GEN.foreign
                ]}
             : {id:'soft', title:'Partes moles e estruturas incluídas', locLabel:'Detalhes',
-               normal:'Partes moles paravertebrais sem alterações. Estruturas incluídas no estudo sem particularidades.',
-               finds: region === 'thoracic'
-                  ? [XR_GEN.vascCalc, ['aortic','Alongamento da aorta torácica','Alongamento da aorta torácica.','Alongamento da aorta torácica.'], XR_GEN.calcification, XR_GEN.foreign]
+               normal:'Partes moles visualizadas conservadas.',
+               finds: region === 'thoracic' || region === 'total'
+                  ? [XR_GEN.vascCalc, ['aortic','Alongamento da aorta torácica','Alongamento da aorta torácica.'], XR_GEN.calcification, XR_GEN.foreign]
                   : [XR_GEN.vascCalc, ['softOpacity','Opacidade de partes moles','Opacidade de partes moles{loc}.','Opacidade de partes moles{loc}; sugere-se complementação com exame de imagem seccional.'], XR_GEN.foreign]
               });
         return list;
     }
+    XR_DEFS.xrSpineTotal = {
+        short:'RX Coluna total', title:'Radiografia da coluna total', subject:'da coluna total', obs:XR_SPINE_OBS,
+        tech:[
+            ['apPerfil','Panorâmica AP e perfil','nas incidências panorâmicas anteroposterior (AP) e perfil'],
+            ['ap','Panorâmica AP','em incidência panorâmica anteroposterior (AP)']
+        ],
+        structs: spineStructs('total')
+    };
     XR_DEFS.xrCervical = {
-        short:'RX C. cervical', title:'Radiografia da coluna cervical', subject:'da coluna cervical',
+        short:'RX C. cervical', title:'Radiografia da coluna cervical', subject:'da coluna cervical', obs:XR_SPINE_OBS,
         tech:[
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['apPerfilObl','AP, perfil e oblíquas','nas incidências anteroposterior (AP), perfil e oblíquas'],
@@ -4700,7 +4892,7 @@
         structs: spineStructs('cervical')
     };
     XR_DEFS.xrThoracic = {
-        short:'RX C. torácica', title:'Radiografia da coluna torácica', subject:'da coluna torácica',
+        short:'RX C. torácica', title:'Radiografia da coluna torácica', subject:'da coluna torácica', obs:XR_SPINE_OBS,
         tech:[
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['panoramica','Panorâmica AP e perfil','nas incidências panorâmicas anteroposterior (AP) e perfil']
@@ -4708,7 +4900,7 @@
         structs: spineStructs('thoracic')
     };
     XR_DEFS.xrLumbar = {
-        short:'RX C. lombar', title:'Radiografia da coluna lombossacra', subject:'da coluna lombossacra',
+        short:'RX C. lombar', title:'Radiografia da coluna lombossacra', subject:'da coluna lombossacra', obs:XR_SPINE_OBS,
         tech:[
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['apPerfilObl','AP, perfil e oblíquas','nas incidências anteroposterior (AP), perfil e oblíquas'],
@@ -4717,57 +4909,59 @@
         ],
         structs: spineStructs('lumbar')
     };
+    // ------------------------ OSTEOARTICULAR (membros e bacia) ------------------------
+    const XR_TEXTURE = ['texture','Textura óssea reduzida','Textura óssea reduzida.'];
+    const XR_BONE_NORMAL = 'Textura óssea preservada. Corticais ósseas íntegras.';
+    const XR_JOINT_NORMAL = 'Espaços articulares preservados.';
+    const XR_SOFT_NORMAL = 'Partes moles visualizadas conservadas.';
+    const xrBones = (title, loc, extra = []) => ({id:'bones', title, locLabel:loc, measure:XR_MEASURE_LESION, normal:XR_BONE_NORMAL,
+        finds:[XR_GEN.fracture, XR_GEN.fractureDisp, XR_GEN.oldFx, XR_TEXTURE, XR_GEN.lytic, XR_GEN.blastic, ...extra]});
+    const xrSoft = (extra = []) => ({id:'soft', title:'Partes moles', locLabel:'Localização', normal:XR_SOFT_NORMAL,
+        finds:[...extra, XR_GEN.swelling, XR_GEN.calcification, XR_GEN.softGas, XR_GEN.foreign]});
+    const RIZ = [['rhizMild','Discreta rizartrose','Discreta rizartrose.'], ['rhizModerate','Moderada rizartrose','Moderada rizartrose.'], ['rhizarthrosis','Rizartrose (trapézio-metacárpica)','Redução do espaço articular trapézio-metacárpico do polegar com osteófitos.','Rizartrose.']];
+    const CARPAL_DIFFUSE = ['carpalDiffuse','Redução difusa dos espaços do carpo (cistos e esclerose)','Redução difusa dos espaços articulares radiocarpal, intercarpal e carpometacarpal{loc}, associada a deformidade e irregularidade dos ossos do carpo com cistos subcondrais e esclerose reacional.'];
+
     // ------------------------------ OMBRO ------------------------------
     XR_DEFS.xrShoulder = {
-        short:'RX Ombro', title:'Radiografia do ombro', subject:'do ombro', side:true, gender:'m',
+        short:'RX Ombro', title:'Radiografia do ombro', subject:'do ombro', titlePl:'Radiografia dos ombros', subjectPl:'dos ombros', side:true, gender:'m',
         tech:[
-            ['apPerfil','AP e perfil escapular (Y)','nas incidências anteroposterior (AP) e perfil escapular (Y)'],
+            ['apPerfil','AP e perfil escapular em Y','nas incidências anteroposterior (AP) e perfil escapular (Y)'],
             ['apPerfilAx','AP, perfil escapular e axilar','nas incidências anteroposterior (AP), perfil escapular (Y) e axilar'],
             ['apRot','AP em rotação neutra, interna e externa','nas incidências anteroposteriores (AP) em rotação neutra, interna e externa'],
             ['ap','AP','na incidência anteroposterior (AP)']
         ],
         structs:[
-            {id:'gh', title:'Articulação glenoumeral', locLabel:'Detalhes (ex.: anterior, grau)',
-             normal:'Articulação glenoumeral com congruência preservada e espaço articular conservado.',
+            xrBones('Úmero proximal, escápula e clavícula', 'Localização (ex.: colo cirúrgico do úmero, terço médio da clavícula)', [
+                ['humeralHead','Deformidade da cabeça umeral','Nota-se deformidade da cabeça umeral, com contornos irregulares e perda da sua convexidade habitual, associada a esclerose subcondral e presença de osteófitos marginais.']]),
+            {id:'joints', title:'Articulações glenoumeral e acromioclavicular', locLabel:'Detalhes', normal:XR_JOINT_NORMAL,
              finds:[
+                ['acReduction','Redução do espaço acromioclavicular (esclerose e osteófitos)','Redução do espaço acromioclavicular, associada à esclerose óssea reacional e osteófitos marginais nas superfícies da articulação.'],
                 ['arthrosis','Artrose glenoumeral','Redução do espaço articular glenoumeral com osteófitos marginais{loc}.','Artrose glenoumeral{loc}.'],
                 ['dislocation','Luxação glenoumeral','Perda da relação entre a cabeça umeral e a cavidade glenoidal{loc}, compatível com luxação glenoumeral.','Luxação glenoumeral{loc}.'],
                 ['hillSachs','Lesão de Hill-Sachs','Defeito ósseo na face póstero-lateral da cabeça umeral, compatível com lesão de Hill-Sachs.','Lesão de Hill-Sachs, sugerindo episódio prévio de luxação.'],
-                ['bankart','Fratura / lesão óssea da glenoide','Irregularidade óssea na borda anterior da glenoide{loc}, podendo corresponder a lesão óssea de Bankart.','Alteração óssea da glenoide{loc}; sugere-se complementação com tomografia computadorizada ou ressonância magnética.'],
+                ['bankart','Lesão óssea da glenoide','Irregularidade óssea na borda anterior da glenoide{loc}, podendo corresponder a lesão óssea de Bankart.','Alteração óssea da glenoide{loc}; sugere-se complementação com tomografia computadorizada ou ressonância magnética.'],
+                ['acSeparation','Disjunção acromioclavicular','Aumento do espaço acromioclavicular com elevação da extremidade distal da clavícula{loc}, compatível com disjunção.','Disjunção acromioclavicular{loc}.'],
+                ['spur','Esporão subacromial','Esporão ósseo na face inferior do acrômio.'],
                 XR_GEN.looseBody
              ]},
-            {id:'ac', title:'Articulação acromioclavicular e acrômio', locLabel:'Detalhes',
-             normal:'Articulação acromioclavicular com espaço preservado. Acrômio de morfologia habitual.',
-             finds:[
-                ['acArthrosis','Artrose acromioclavicular','Redução do espaço articular acromioclavicular com osteófitos{loc}.','Artrose acromioclavicular{loc}.'],
-                ['acSeparation','Disjunção acromioclavicular','Aumento do espaço acromioclavicular com elevação da extremidade distal da clavícula{loc}, compatível com disjunção.','Disjunção acromioclavicular{loc}.'],
-                ['spur','Esporão subacromial','Esporão ósseo na face inferior do acrômio.','Esporão subacromial.'],
-                ['osteolysis','Osteólise da clavícula distal','Osteólise da extremidade distal da clavícula{loc}.','Osteólise da clavícula distal{loc}.']
-             ]},
-            {id:'bones', title:'Úmero proximal, escápula e clavícula', locLabel:'Localização (ex.: colo cirúrgico do úmero, terço médio da clavícula)', measure:XR_MEASURE_LESION,
-             normal:'Úmero proximal, escápula e clavícula sem lesões ósseas focais ou traços de fratura.',
-             finds:[XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.blastic, XR_GEN.osteopenia, XR_GEN.hardware, XR_GEN.arthroplasty]},
-            {id:'soft', title:'Espaço subacromial e partes moles', locLabel:'Localização / detalhes', measure:XR_MEASURE_LESION,
-             normal:'Espaço acromioumeral preservado. Partes moles periarticulares sem alterações significativas.',
-             finds:[
+            xrSoft([
                 ['narrowed','Redução do espaço acromioumeral','Redução do espaço acromioumeral{loc}, podendo estar associada a alteração do manguito rotador.','Redução do espaço acromioumeral; sugere-se correlação com ultrassonografia ou ressonância magnética para avaliação do manguito rotador.'],
-                ['ascent','Ascensão da cabeça umeral','Ascensão da cabeça umeral em relação à glenoide, com contato com a face inferior do acrômio.','Ascensão da cabeça umeral; sugere-se avaliação do manguito rotador por ultrassonografia ou ressonância magnética.'],
-                ['calcific','Calcificação periarticular (tendinite calcária)','Calcificação em partes moles justa-articulares{loc}{m}, compatível com tendinite calcária.','Tendinite calcária{loc}{m}.'],
-                XR_GEN.swelling, XR_GEN.foreign
-             ]}
+                ['calcific','Calcificação periarticular (tendinite calcária)','Calcificação em partes moles justa-articulares{loc}, compatível com tendinite calcária.','Tendinite calcária{loc}.']]),
+            xrHardwareStruct()
         ]
     };
 
     // ----------------------------- COTOVELO -----------------------------
     XR_DEFS.xrElbow = {
-        short:'RX Cotovelo', title:'Radiografia do cotovelo', subject:'do cotovelo', side:true, gender:'m',
+        short:'RX Cotovelo', title:'Radiografia do cotovelo', subject:'do cotovelo', titlePl:'Radiografia dos cotovelos', subjectPl:'dos cotovelos', side:true, gender:'m',
         tech:[
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['apPerfilObl','AP, perfil e oblíquas','nas incidências anteroposterior (AP), perfil e oblíquas']
         ],
         structs:[
-            {id:'joint', title:'Articulações do cotovelo', locLabel:'Detalhes',
-             normal:'Articulações do cotovelo com congruência e espaços articulares preservados. Alinhamento radiocapitelar preservado.',
+            xrBones('Úmero distal, rádio proximal e ulna proximal', 'Localização (ex.: cabeça do rádio, olécrano)', [
+                ['ocd','Lesão osteocondral do capítulo','Irregularidade subcondral do capítulo do úmero{loc}, sugestiva de lesão osteocondral.','Lesão osteocondral do capítulo do úmero{loc}.']]),
+            {id:'joint', title:'Articulações do cotovelo', locLabel:'Detalhes', normal:XR_JOINT_NORMAL,
              finds:[
                 ['effusion','Derrame articular (sinal do coxim gorduroso)','Elevação dos coxins gordurosos anterior e/ou posterior, sugerindo derrame articular{loc}.','Sinais de derrame articular; na vigência de trauma, considerar fratura oculta.'],
                 ['dislocation','Luxação / subluxação','Perda do alinhamento articular do cotovelo{loc}, compatível com luxação ou subluxação.','Luxação ou subluxação do cotovelo{loc}.'],
@@ -4775,93 +4969,77 @@
                 ['arthrosis','Artrose do cotovelo','Redução do espaço articular com osteófitos marginais{loc}.','Artrose do cotovelo{loc}.'],
                 XR_GEN.looseBody
              ]},
-            {id:'bones', title:'Úmero distal, rádio proximal e ulna proximal', locLabel:'Localização (ex.: cabeça do rádio, olécrano)', measure:XR_MEASURE_LESION,
-             normal:'Úmero distal, rádio proximal e ulna proximal com morfologia e densidade preservadas, sem traços de fratura.',
-             finds:[XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.blastic, XR_GEN.osteopenia, XR_GEN.hardware,
-                ['ocd','Lesão osteocondral do capítulo','Irregularidade subcondral do capítulo do úmero{loc}, sugestiva de lesão osteocondral.','Lesão osteocondral do capítulo do úmero{loc}.']]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles periarticulares sem alterações significativas.',
-             finds:[
-                XR_GEN.swelling, XR_GEN.calcification,
+            xrSoft([
+                ['triceps','Entesófito na inserção tricipital (olécrano)','Entesófito na inserção tricipital no olécrano.'],
                 ['epicondylar','Entesófito / calcificação epicondilar','Entesófito ou calcificação na região epicondilar{loc}.','Entesopatia epicondilar{loc}.'],
-                ['ho','Ossificação heterotópica','Ossificação em partes moles periarticulares{loc}, compatível com ossificação heterotópica.','Ossificação heterotópica{loc}.'],
-                XR_GEN.foreign
-             ]}
+                ['ho','Ossificação heterotópica','Ossificação em partes moles periarticulares{loc}, compatível com ossificação heterotópica.','Ossificação heterotópica{loc}.']]),
+            xrHardwareStruct()
         ]
     };
 
     // ------------------------------ PUNHO ------------------------------
     XR_DEFS.xrWrist = {
-        short:'RX Punho', title:'Radiografia do punho', subject:'do punho', side:true, gender:'m',
+        short:'RX Punho', title:'Radiografia do punho', subject:'do punho', titlePl:'Radiografia dos punhos', subjectPl:'dos punhos', side:true, gender:'m',
         tech:[
             ['paPerfil','PA e perfil','nas incidências póstero-anterior (PA) e perfil'],
             ['paPerfilObl','PA, perfil e oblíqua','nas incidências póstero-anterior (PA), perfil e oblíqua'],
             ['escafoide','PA, perfil, oblíqua e escafoide','nas incidências póstero-anterior (PA), perfil, oblíqua e dedicada ao escafoide']
         ],
         structs:[
-            {id:'forearm', title:'Rádio e ulna distais', locLabel:'Localização (ex.: terço distal do rádio, com desvio dorsal)', measure:XR_MEASURE_LESION,
-             normal:'Rádio e ulna distais com morfologia, alinhamento e densidade óssea preservados, sem traços de fratura.',
-             finds:[
-                XR_GEN.fracture, XR_GEN.oldFx,
-                ['ulnarPlus','Variância ulnar positiva','Variância ulnar positiva.','Variância ulnar positiva.'],
-                ['ulnarMinus','Variância ulnar negativa','Variância ulnar negativa.','Variância ulnar negativa.'],
-                XR_GEN.lytic, XR_GEN.osteopenia, XR_GEN.hardware
-             ]},
-            {id:'carpus', title:'Ossos do carpo e alinhamento', locLabel:'Osso / detalhes (ex.: cintura do escafoide)',
-             normal:'Ossos do carpo com alinhamento preservado, sem sinais de fratura ou luxação. Espaços intercárpicos preservados.',
+            xrBones('Rádio e ulna distais', 'Localização (ex.: terço distal do rádio, com desvio dorsal)', [
+                ['ulnarAvulsion','Avulsão do processo estilóide da ulna','Avulsão do processo estilóide da ulna.'],
+                ['ulnarPlus','Variância ulnar positiva','Variância ulnar positiva.'],
+                ['ulnarMinus','Variância ulnar negativa','Variância ulnar negativa.']]),
+            {id:'carpus', title:'Ossos do carpo e alinhamento', locLabel:'Osso / detalhes (ex.: cintura do escafoide)', normal:'Ossos do carpo com alinhamento preservado, sem sinais de fratura ou luxação.',
              finds:[
                 ['scaphoidFx','Fratura do escafoide','Solução de continuidade no escafoide{loc}, compatível com fratura.','Fratura do escafoide{loc}.'],
                 ['sl','Alargamento do espaço escafossemilunar','Alargamento do espaço escafossemilunar, sugerindo instabilidade.','Alargamento escafossemilunar, sugerindo lesão ligamentar; sugere-se complementação com ressonância magnética.'],
                 ['perilunate','Luxação perilunar / semilunar','Perda do alinhamento entre o semilunar e o capitato{loc}, compatível com luxação perilunar ou semilunar.','Luxação perilunar ou semilunar{loc}; correlação clínica e ortopédica urgente.'],
                 ['kienbock','Esclerose / colapso do semilunar','Esclerose e redução da altura do semilunar, sugestivas de osteonecrose.','Alterações do semilunar sugestivas de doença de Kienböck.'],
-                ['otherFx','Fratura de outro osso do carpo','Solução de continuidade em osso do carpo{loc}, compatível com fratura.','Fratura de osso do carpo{loc}.'],
-                XR_GEN.lytic
+                ['otherFx','Fratura de outro osso do carpo','Solução de continuidade em osso do carpo{loc}, compatível com fratura.','Fratura de osso do carpo{loc}.']
              ]},
-            {id:'joints', title:'Articulações radiocárpica, radiulnar distal e carpometacárpicas', locLabel:'Detalhes',
-             normal:'Espaços articulares radiocárpico, radiulnar distal e carpometacárpicos preservados.',
+            {id:'joints', title:'Articulações radiocárpica, radiulnar distal e carpometacárpicas', locLabel:'Lado (ex.: à esquerda)', normal:XR_JOINT_NORMAL,
              finds:[
+                CARPAL_DIFFUSE,
                 ['radiocarpal','Artrose radiocárpica','Redução do espaço radiocárpico com osteófitos e esclerose subcondral{loc}.','Artrose radiocárpica{loc}.'],
-                ['rhizarthrosis','Rizartrose (trapézio-metacárpica)','Redução do espaço articular trapézio-metacárpico do polegar com osteófitos.','Rizartrose.'],
+                ...RIZ,
                 ['drujWiden','Alargamento radiulnar distal','Alargamento do espaço radiulnar distal{loc}, sugerindo instabilidade.','Alargamento radiulnar distal{loc}; correlacionar com lesão ligamentar.'],
                 XR_GEN.chondrocalc, XR_GEN.erosions
              ]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles periarticulares sem alterações significativas.',
-             finds:[XR_GEN.swelling, XR_GEN.calcification, XR_GEN.foreign]}
+            xrSoft(),
+            xrHardwareStruct()
         ]
     };
 
     // ------------------------------- MÃO -------------------------------
     XR_DEFS.xrHand = {
-        short:'RX Mão', title:'Radiografia da mão', subject:'da mão', side:true, gender:'f',
+        short:'RX Mão', title:'Radiografia da mão', subject:'da mão', titlePl:'Radiografia das mãos', subjectPl:'das mãos', side:true, gender:'f',
         tech:[
             ['paOblPerfil','PA, oblíqua e perfil','nas incidências póstero-anterior (PA), oblíqua e perfil'],
             ['paObl','PA e oblíqua','nas incidências póstero-anterior (PA) e oblíqua'],
             ['pa','PA','na incidência póstero-anterior (PA)']
         ],
         structs:[
-            {id:'bones', title:'Falanges e metacarpos', locLabel:'Localização (ex.: 5º metacarpo, falange proximal do 2º dedo)', measure:XR_MEASURE_LESION,
-             normal:'Falanges e metacarpos com morfologia, alinhamento e densidade óssea preservados, sem traços de fratura.',
-             finds:[XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.osteopenia, XR_GEN.hardware]},
-            {id:'joints', title:'Articulações interfalângicas e metacarpofalângicas', locLabel:'Articulações acometidas (ex.: interfalângicas distais do 2º ao 4º dedos)',
-             normal:'Espaços articulares interfalângicos e metacarpofalângicos preservados.',
+            xrBones('Falanges e metacarpos', 'Localização (ex.: 5º metacarpo, falange proximal do 2º dedo)', [
+                ['amputation','Amputação com desarticulação','Amputação com desarticulação{loc}.']]),
+            {id:'joints', title:'Articulações interfalangeanas e metacarpofalangeanas', locLabel:'Articulações acometidas (ex.: interfalangeanas distais do 2º ao 4º dedos)', normal:XR_JOINT_NORMAL,
              finds:[
-                ['oa','Osteoartrose interfalângica','Redução dos espaços articulares interfalângicos com osteófitos{loc}.','Osteoartrose interfalângica{loc}.'],
+                ['dipOsteophytes','Osteofitose marginal incipiente em interfalangeanas distais','Osteofitose marginal incipiente em algumas interfalangeanas distais com leve redução desses espaços articulares.'],
+                ['dipPip','Redução dos espaços interfalangeanos distais e proximais','Redução dos espaços articulares interfalangeanos distais e proximais.'],
+                ['oa','Osteoartrose interfalangeana (descrever articulações)','Redução dos espaços articulares interfalangeanos com osteófitos{loc}.','Osteoartrose interfalangeana{loc}.'],
                 XR_GEN.erosions,
                 ['periarticularOsteopenia','Osteopenia periarticular','Osteopenia periarticular{loc}.','Osteopenia periarticular{loc}; correlacionar com artropatia inflamatória.'],
                 ['gout','Erosões justa-articulares com aumento de partes moles','Erosões justa-articulares com aumento de partes moles{loc}, podendo corresponder a artropatia gotosa.','Erosões justa-articulares com aumento de partes moles{loc}; correlacionar com artropatia gotosa.'],
                 XR_GEN.dislocation
              ]},
-            {id:'carpus', title:'Carpo e primeira articulação carpometacárpica', locLabel:'Detalhes',
-             normal:'Carpo com alinhamento preservado. Primeira articulação carpometacárpica com espaço preservado.',
+            {id:'carpus', title:'Carpo e primeira articulação carpometacárpica', locLabel:'Lado / detalhes (ex.: à esquerda)', normal:'Carpo com alinhamento preservado. Primeira articulação carpometacárpica com espaço preservado.',
              finds:[
-                ['rhizarthrosis','Rizartrose','Redução do espaço articular trapézio-metacárpico do polegar com osteófitos.','Rizartrose.'],
+                ...RIZ, CARPAL_DIFFUSE,
                 ['scaphoidFx','Fratura do escafoide','Solução de continuidade no escafoide{loc}, compatível com fratura.','Fratura do escafoide{loc}.'],
                 XR_GEN.chondrocalc
              ]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles sem alterações significativas.',
-             finds:[XR_GEN.swelling, XR_GEN.calcification, XR_GEN.softGas, XR_GEN.foreign]}
+            xrSoft(),
+            xrHardwareStruct()
         ]
     };
 
@@ -4871,47 +5049,51 @@
         tech:[
             ['ap','AP de bacia','em incidência anteroposterior (AP)'],
             ['apOrt','AP de bacia em ortostase','em incidência anteroposterior (AP), em ortostase'],
-            ['apLauenstein','AP de bacia e perfil de quadril (Lauenstein)','nas incidências anteroposterior (AP) de bacia e perfil de quadril (Lauenstein)'],
-            ['judet','AP, alar e obturatriz (Judet)','nas incidências anteroposterior (AP), alar e obturatriz (Judet)']
+            ['apLauenstein','AP de bacia e perfil de Lauenstein','nas incidências anteroposterior (AP) de bacia e perfil de quadril (Lauenstein)'],
+            ['judet','AP, alar e obturatriz de Judet','nas incidências anteroposterior (AP), alar e obturatriz (Judet)']
         ],
         structs:[
-            {id:'hips', title:'Articulações coxofemorais', locLabel:'Lado (ex.: à direita, bilateral)',
-             normal:'Articulações coxofemorais com congruência preservada e espaços articulares simétricos e conservados.',
+            {id:'bones', title:'Estruturas ósseas (bacia e fêmures proximais)', locLabel:'Localização (ex.: colo do fêmur direito, ramo isquiopúbico esquerdo)', measure:XR_MEASURE_LESION,
+             normal:'Textura óssea normal. Não há sinais de fraturas aparentes.',
              finds:[
-                ['coxarthrosis','Coxartrose','Redução do espaço articular coxofemoral com esclerose subcondral e osteófitos{loc}.','Coxartrose{loc}.'],
+                XR_GEN.fracture, XR_GEN.fractureDisp, XR_GEN.oldFx,
+                ['segmentalFx','Controle evolutivo de fratura segmentar do fêmur','Controle evolutivo de fratura segmentar do fêmur no terço médio e no terço distal.'],
+                ['femurDeformity','Deformidade sequelar do fêmur (consolidação viciosa)','Deformidade anatômica do fêmur, de forma sequelar, com consolidação viciosa e desvio entre os segmentos ósseos.'],
+                ['irregular','Irregularidades ósseas nas inserções tendíneas / ligamentares','Discretas irregularidades ósseas nas áreas de inserções tendíneas / ligamentares.'],
+                XR_TEXTURE, XR_GEN.lytic, XR_GEN.blastic,
+                ['ho','Ossificação heterotópica','Ossificação em partes moles periarticulares{loc}, compatível com ossificação heterotópica.','Ossificação heterotópica{loc}.']
+             ]},
+            {id:'joints', title:'Articulações coxofemorais, sacroilíacas e sínfise púbica', locLabel:'Lado (ex.: à direita, bilateral)',
+             normal:'Espaços articulares coxofemorais, sacroilíacos e sínfise púbica conservados.',
+             finds:[
+                ['symphysis','Redução do espaço da sínfise púbica','Redução do espaço da sínfise púbica.'],
+                ['symphysisSI','Redução dos espaços da sínfise púbica e das sacroilíacas','Redução dos espaços articulares da sínfise púbica e das articulações sacroilíacas.'],
+                ['coxBilateral','Redução do espaço coxofemoral bilateral (esclerose e osteofitose)','Redução do espaço coxofemoral bilateral, associada à esclerose reacional e osteofitose na cabeça femoral e na margem acetabular.','Alterações degenerativas coxofemorais bilaterais.'],
+                ['coxRightSevere','Redução do espaço coxofemoral direito com deformidade da cabeça femoral','Redução do espaço coxofemoral direito, com deformidade, irregularidade e achatamento da cabeça femoral, além do encurtamento com deslocamento cranial do colo femoral, com impactação na cavidade acetabular, associada à esclerose reacional, osteofitose e cistos subcondrais na cabeça femoral e na margem acetabular.','Alterações degenerativas e deformantes coxofemorais à direita, com achatamento da cabeça femoral e redução do espaço articular.'],
+                ['osteophytesAcSI','Osteófitos marginais nos acetábulos e nas sacroilíacas','Osteófitos marginais nos acetábulos e nos espaços sacroilíacos.'],
+                ['siBilateral','Esclerose subcondral e redução sacroilíaca bilateral','Esclerose subcondral com osteófitos marginais e redução do espaço articular sacroilíaco bilateralmente.','Alterações degenerativas sacroilíacas bilaterais.'],
                 ['fai','Alterações morfológicas (impacto femoroacetabular)','Perda do offset da junção cabeça-colo femoral{loc}, podendo estar associada a impacto femoroacetabular.','Alterações morfológicas sugestivas de impacto femoroacetabular{loc}; sugere-se correlação com ressonância magnética.'],
                 ['dysplasia','Displasia (cobertura acetabular reduzida)','Cobertura acetabular reduzida{loc}, sugerindo displasia do desenvolvimento do quadril.','Sinais de displasia do desenvolvimento do quadril{loc}.'],
                 ['avn','Osteonecrose da cabeça femoral','Alteração da densidade e do contorno da cabeça femoral{loc}, com esclerose e/ou colapso subcondral, sugestiva de osteonecrose.','Alterações sugestivas de osteonecrose da cabeça femoral{loc}.'],
-                ['protrusio','Protrusão acetabular','Protrusão acetabular{loc}.','Protrusão acetabular{loc}.'],
-                XR_GEN.arthroplasty
-             ]},
-            {id:'bones', title:'Ossos da bacia e fêmures proximais', locLabel:'Localização (ex.: colo do fêmur direito, ramo isquiopúbico esquerdo)', measure:XR_MEASURE_LESION,
-             normal:'Ossos da bacia e terço proximal dos fêmures com morfologia e densidade preservadas, sem traços de fratura.',
-             finds:[XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.blastic, XR_GEN.osteopenia, XR_GEN.hardware,
-                ['ho','Ossificação heterotópica','Ossificação em partes moles periarticulares{loc}, compatível com ossificação heterotópica.','Ossificação heterotópica{loc}.']]},
-            {id:'si', title:'Articulações sacroilíacas e sínfise púbica', locLabel:'Lado / detalhes',
-             normal:'Articulações sacroilíacas e sínfise púbica sem alterações significativas.',
-             finds:[
-                ['siSclerosis','Esclerose subcondral sacroilíaca','Esclerose subcondral das articulações sacroilíacas{loc}.','Alterações das articulações sacroilíacas{loc}; correlacionar clinicamente (sacroiliíte).'],
                 ['siErosive','Irregularidades / erosões sacroilíacas','Irregularidades e erosões dos contornos articulares sacroilíacos{loc}.','Irregularidades dos contornos sacroilíacos{loc}; sugere-se complementação com ressonância magnética.'],
-                ['pubicDiastasis','Alargamento da sínfise púbica','Alargamento da sínfise púbica{loc}.','Diástase da sínfise púbica{loc}.'],
-                ['osteitisPubis','Esclerose / irregularidade da sínfise púbica','Esclerose e irregularidades dos contornos da sínfise púbica{loc}.','Alterações da sínfise púbica{loc}.']
+                ['pubicDiastasis','Alargamento da sínfise púbica','Alargamento da sínfise púbica{loc}.','Diástase da sínfise púbica{loc}.']
              ]},
-            {id:'soft', title:'Partes moles e estruturas pélvicas', locLabel:'Detalhes',
-             normal:'Partes moles e estruturas pélvicas incluídas no estudo sem alterações significativas.',
+            {id:'soft', title:'Gases, fezes e partes moles', locLabel:'Detalhes', normal:'Distribuição incaracterística de gases e fezes. Partes moles sem alterações.',
              finds:[
-                ['phleboliths','Flebólitos pélvicos','Pequenas calcificações arredondadas na pelve, compatíveis com flebólitos.','Flebólitos pélvicos.'],
+                ['phleboliths','Flebólitos pélvicos','Pequenas calcificações arredondadas na pelve, compatíveis com flebólitos.'],
                 XR_GEN.vascCalc,
-                ['iud','Dispositivo intrauterino','Dispositivo intrauterino projetado na pelve{loc}.','Dispositivo intrauterino{loc}.'],
-                ['pelvicCalc','Calcificações pélvicas','Calcificações na projeção pélvica{loc}.','Calcificações pélvicas{loc}.'],
+                ['iud','Dispositivo intrauterino','Dispositivo intrauterino projetado na pelve{loc}.'],
+                ['pelvicCalc','Calcificações pélvicas','Calcificações na projeção pélvica{loc}.'],
                 XR_GEN.foreign
-             ]}
+             ]},
+            xrHardwareStruct([
+                ['tha','Artroplastia coxofemoral total','Controle evolutivo de artroplastia coxofemoral total{loc}, com prótese metálica substituindo o fêmur proximal e o acetábulo sem sinais de soltura.']])
         ]
     };
 
     // ------------------------------ JOELHO ------------------------------
     XR_DEFS.xrKnee = {
-        short:'RX Joelho', title:'Radiografia do joelho', subject:'do joelho', side:true, gender:'m',
+        short:'RX Joelho', title:'Radiografia do joelho', subject:'do joelho', titlePl:'Radiografia dos joelhos', subjectPl:'dos joelhos', side:true, gender:'m',
         tech:[
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['apOrtPerfil','AP em apoio e perfil','nas incidências anteroposterior (AP) em apoio e perfil'],
@@ -4920,127 +5102,119 @@
             ['rosenberg','AP em apoio, perfil, axial de patela e PA em flexão','nas incidências anteroposterior (AP) em apoio, perfil, axial de patela e póstero-anterior (PA) em flexão (Rosenberg)']
         ],
         structs:[
-            {id:'tf', title:'Articulação femorotibial', locLabel:'Compartimento / detalhes (ex.: medial, grau 2 de Kellgren-Lawrence)',
-             normal:'Espaços articulares femorotibiais preservados, sem osteófitos significativos. Eixo mecânico sem desvios evidentes.',
+            xrBones('Fêmur distal, tíbia proximal e fíbula proximal', 'Localização (ex.: platô tibial lateral)', [
+                ['osgood','Alterações da tuberosidade anterior da tíbia','Fragmentação da tuberosidade anterior da tíbia, com aumento das partes moles adjacentes.','Alterações da tuberosidade anterior da tíbia, compatíveis com doença de Osgood-Schlatter.'],
+                ['tunnelImages','Imagens radiotransparentes (tunelação prévia de parafuso)','Observam-se imagens radiotransparentes, arredondadas e tubulares na diáfise tibial, de tunelação prévia de parafuso cirúrgico.'],
+                ['patellaFxSeq','Alteração sequelar da patela (fratura pregressa)','Alteração anatômica da patela, de forma sequelar, compatível com fratura pregressa consolidada.']]),
+            {id:'tf', title:'Articulação femorotibial', locLabel:'Detalhes (ex.: mais proeminente na porção medial)', normal:XR_JOINT_NORMAL,
              finds:[
-                ['gonarthrosis','Gonartrose / redução do espaço femorotibial','Redução do espaço articular femorotibial{loc}, com esclerose subcondral e osteófitos marginais.','Gonartrose{loc}.'],
-                ['varus','Desvio em varo','Alinhamento em varo{loc}.','Alinhamento em varo{loc}.'],
-                ['valgus','Desvio em valgo','Alinhamento em valgo{loc}.','Alinhamento em valgo{loc}.'],
-                ['spines','Osteófitos das espinhas tibiais','Osteófitos nas espinhas tibiais.','Osteófitos das espinhas tibiais.'],
-                XR_GEN.chondrocalc,
-                XR_GEN.looseBody,
+                ['reduction','Redução do espaço femorotibial (esclerose e osteofitose)','Redução do espaço articular femorotibial{,loc}, associado à esclerose óssea reacional e osteofitose nos côndilos femorais e nos platôs tibiais.','Gonartrose{,loc}.'],
+                ['condyleOsteophytes','Osteófitos nos côndilos femorais e platôs tibiais','Osteófitos nos côndilos femorais e nos platôs tibiais.'],
+                ['varusBilateral','Atitude em varo dos joelhos bilateral','Atitude em varo dos joelhos bilateral.'],
+                ['varus','Atitude em varo (unilateral)','Atitude em varo{loc}.'],
+                ['valgus','Atitude em valgo','Atitude em valgo{loc}.'],
+                ['subluxation','Desalinhamento articular (subluxação parcial do fêmur)','Desalinhamento articular do joelho, caracterizado por subluxação parcial do fêmur em relação à tíbia.'],
+                ['intraCalc','Calcificações avulsas intra-articulares','Calcificações avulsas intra-articulares.'],
+                ['fabella','Fabela óssea','Fabela óssea.',''],
+                XR_GEN.chondrocalc, XR_GEN.looseBody,
                 ['ocd','Lesão osteocondral / osteocondrite dissecante','Área de lucência subcondral com possível fragmento osteocondral{loc}, sugestiva de lesão osteocondral.','Lesão osteocondral{loc}; sugere-se complementação com ressonância magnética.']
              ]},
-            {id:'pf', title:'Articulação patelofemoral e patela', locLabel:'Detalhes',
-             normal:'Articulação patelofemoral com espaço preservado. Patela de morfologia e posição habituais.',
+            {id:'pf', title:'Articulação femoropatelar e patela', locLabel:'Detalhes', normal:'Articulação femoropatelar com espaço preservado. Patela de morfologia e posição habituais.',
+             measure:{label:'Índice de Caton-Deschamps (preencher para o achado)', fmt:' #'},
              finds:[
-                ['pfArthrosis','Artrose patelofemoral','Redução do espaço articular patelofemoral com osteófitos{loc}.','Artrose patelofemoral{loc}.'],
+                ['pfReduction','Redução do espaço femoropatelar (osteófitos)','Redução do espaço articular femoropatelar, associado a osteófitos marginais nas superfícies da patela.','Alterações degenerativas femoropatelares.'],
+                ['quadEnthesophyte','Entesófito na inserção do quadríceps','Entesófito na inserção do quadríceps na patela.'],
+                ['quadPatEnthesophytes','Entesófitos nas inserções do quadríceps e do tendão patelar','Entesófitos nas inserções dos quadríceps e do tendão patelar na patela.'],
+                ['tuberosityEnthesophytes','Entesófitos na inserção patelar (tuberosidade tibial)','Entesófitos na inserção patelar na tuberosidade tibial anterior.'],
+                ['lateralPatella','Patela desviada lateralmente (joelho em extensão)','Patela desviada lateralmente com joelho em extensão.'],
+                ['catonDeschamps','Índice de Caton-Deschamps','Caton Deschamps:{m} (nl 0,8 a 1,2).'],
                 ['alta','Patela alta','Posição elevada da patela (patela alta).','Patela alta.'],
                 ['baja','Patela baixa','Posição baixa da patela (patela baixa).','Patela baixa.'],
-                ['tilt','Lateralização / báscula patelar','Lateralização e báscula da patela{loc}.','Lateralização e báscula patelar{loc}.'],
                 ['patellaFx','Fratura da patela','Solução de continuidade na patela{loc}, compatível com fratura.','Fratura da patela{loc}.'],
-                ['enthesophytes','Entesófitos quadricipital / patelar','Entesófitos nas inserções do tendão quadricipital e/ou patelar.','Entesopatia quadricipital/patelar.'],
                 ['bipartite','Patela bipartida','Patela bipartida (variante anatômica).','']
              ]},
-            {id:'bones', title:'Fêmur distal, tíbia proximal e fíbula proximal', locLabel:'Localização (ex.: platô tibial lateral)', measure:XR_MEASURE_LESION,
-             normal:'Fêmur distal, tíbia proximal e fíbula proximal com morfologia e densidade preservadas, sem traços de fratura.',
-             finds:[
-                XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.blastic, XR_GEN.osteopenia, XR_GEN.hardware, XR_GEN.arthroplasty,
-                ['osgood','Alterações da tuberosidade anterior da tíbia','Fragmentação da tuberosidade anterior da tíbia, com aumento das partes moles adjacentes.','Alterações da tuberosidade anterior da tíbia, compatíveis com doença de Osgood-Schlatter.']
-             ]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles sem alterações significativas.',
-             finds:[
-                ['effusion','Derrame articular','Aumento da densidade de partes moles na bolsa suprapatelar, sugerindo derrame articular.','Derrame articular.'],
-                XR_GEN.calcification, XR_GEN.vascCalc, XR_GEN.swelling, XR_GEN.softGas, XR_GEN.foreign
-             ]}
+            xrSoft([['effusion','Derrame articular','Aumento da densidade de partes moles na bolsa suprapatelar, sugerindo derrame articular.','Derrame articular.'], XR_GEN.vascCalc]),
+            xrHardwareStruct([
+                ['tka','Artroplastia total femorotibial','Controle evolutivo de artroplastia total da articulação femorotibial{loc}, sem sinais de soltura.'],
+                ['aclTunnels','Túneis ósseos (reconstrução prévia do LCA)','Evidenciam-se trajetos de tunelização óssea na diáfise proximal da tíbia, compatíveis com reconstrução prévia do ligamento cruzado anterior (LCA).'],
+                ['graftFixation','Dispositivo de fixação de enxerto','Visualiza-se material metálico em topografia da diáfise do fêmur distal, compatível com dispositivo de fixação de enxerto, sem sinais de soltura.'],
+                ['vascularMetal','Endoprótese metálica vascular','Endoprótese metálica na topografia vascular.']])
         ]
     };
 
     // ----------------------------- TORNOZELO -----------------------------
     XR_DEFS.xrAnkle = {
-        short:'RX Tornozelo', title:'Radiografia do tornozelo', subject:'do tornozelo', side:true, gender:'m',
+        short:'RX Tornozelo', title:'Radiografia do tornozelo', subject:'do tornozelo', titlePl:'Radiografia dos tornozelos', subjectPl:'dos tornozelos', side:true, gender:'m',
         tech:[
             ['apPerfilMortise','AP, perfil e mortise','nas incidências anteroposterior (AP), perfil e mortise'],
             ['apPerfil','AP e perfil','nas incidências anteroposterior (AP) e perfil'],
             ['apoio','AP, perfil e mortise em apoio','nas incidências anteroposterior (AP), perfil e mortise, em apoio']
         ],
         structs:[
+            xrBones('Maléolos, tíbia e fíbula distais e tálus', 'Localização (ex.: maléolo lateral, classificação de Weber B)', [
+                ['malleolarFx','Fratura maleolar','Solução de continuidade em maléolo{loc}, compatível com fratura.','Fratura maleolar{loc}.'],
+                ['talusFx','Fratura do tálus','Solução de continuidade no tálus{loc}, compatível com fratura.','Fratura do tálus{loc}.'],
+                ['trigonum','Os trigonum','Os trigonum (variante anatômica).','']]),
             {id:'tt', title:'Articulação tibiotalar e sindesmose', locLabel:'Detalhes',
              normal:'Mortise tibiotalar simétrica, com espaço articular preservado. Sindesmose tibiofibular sem alargamento.',
              finds:[
                 ['arthrosis','Artrose tibiotalar','Redução do espaço articular tibiotalar com osteófitos marginais{loc}.','Artrose tibiotalar{loc}.'],
                 ['syndesmosis','Alargamento da sindesmose','Alargamento do espaço tibiofibular{loc}, sugerindo lesão sindesmótica.','Alargamento sindesmótico{loc}; correlacionar com lesão ligamentar.'],
-                ['mortise','Assimetria do espaço da mortise','Assimetria do espaço articular da mortise{loc}.','Assimetria do espaço articular da mortise{loc}.'],
+                ['mortise','Assimetria do espaço da mortise','Assimetria do espaço articular da mortise{loc}.'],
                 ['impingement','Osteófitos anteriores (impacto anterior)','Osteófitos na margem anterior da tíbia e no colo do tálus.','Osteófitos tibiotalares anteriores.'],
+                ['varusAnkles','Atitude em varo (pé torto congênito?)','Atitude em varo dos tornozelos podendo corresponder a pé torto congênito.'],
                 ['ocd','Lesão osteocondral do tálus','Área de lucência subcondral na cúpula talar{loc}, sugestiva de lesão osteocondral.','Lesão osteocondral do tálus{loc}; sugere-se complementação com ressonância magnética.'],
                 XR_GEN.looseBody
              ]},
-            {id:'bones', title:'Maléolos, tíbia e fíbula distais e tálus', locLabel:'Localização (ex.: maléolo lateral, classificação de Weber B)', measure:XR_MEASURE_LESION,
-             normal:'Maléolos, tíbia e fíbula distais e tálus com morfologia e densidade preservadas, sem traços de fratura.',
+            {id:'calcaneus', title:'Calcâneo', locLabel:'Detalhes', normal:'Calcâneo com morfologia e densidade preservadas.',
              finds:[
-                ['malleolarFx','Fratura maleolar','Solução de continuidade em maléolo{loc}, compatível com fratura.','Fratura maleolar{loc}.'],
-                ['talusFx','Fratura do tálus','Solução de continuidade no tálus{loc}, compatível com fratura.','Fratura do tálus{loc}.'],
-                XR_GEN.fracture, XR_GEN.oldFx, XR_GEN.lytic, XR_GEN.osteopenia, XR_GEN.hardware,
-                ['trigonum','Os trigonum','Os trigonum (variante anatômica).','']
-             ]},
-            {id:'calcaneus', title:'Calcâneo', locLabel:'Detalhes',
-             normal:'Calcâneo com morfologia e densidade preservadas.',
-             finds:[
-                ['plantarSpur','Esporão plantar do calcâneo','Esporão ósseo na face plantar do calcâneo.','Esporão plantar do calcâneo.'],
-                ['posteriorSpur','Esporão posterior (inserção do tendão calcâneo)','Esporão ósseo na inserção do tendão calcâneo.','Esporão posterior do calcâneo.'],
+                ['achillesEnthesophyte','Entesófito na inserção do tendão do Aquileu','Entesófito na inserção do tendão do Aquileu no calcâneo.'],
+                ['plantarFascia','Entesófito na fáscia plantar','Entesófito na fáscia plantar.'],
                 ['haglund','Proeminência póstero-superior (Haglund)','Proeminência póstero-superior do calcâneo (deformidade de Haglund).','Deformidade de Haglund.'],
-                ['calcFx','Fratura do calcâneo','Solução de continuidade no calcâneo{loc}, compatível com fratura.','Fratura do calcâneo{loc}.']
+                XR_GEN.calcFx
              ]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles periarticulares sem alterações significativas. Triângulo de Kager com transparência habitual.',
-             finds:[
-                ['swellingMalleolar','Aumento de partes moles maleolares','Aumento de volume de partes moles maleolares{loc}.','Aumento de volume de partes moles maleolares{loc}.'],
+            xrSoft([
+                ['swellingMalleolar','Aumento de partes moles maleolares','Aumento de volume de partes moles maleolares{loc}.'],
                 ['kager','Borramento do triângulo de Kager','Borramento do triângulo de Kager.','Borramento do triângulo de Kager; correlacionar com alteração do tendão calcâneo.'],
-                XR_GEN.calcification, XR_GEN.vascCalc, XR_GEN.softGas, XR_GEN.foreign
-             ]}
+                XR_GEN.vascCalc]),
+            xrHardwareStruct()
         ]
     };
 
     // -------------------------------- PÉ --------------------------------
     XR_DEFS.xrFoot = {
-        short:'RX Pé', title:'Radiografia do pé', subject:'do pé', side:true, gender:'m',
+        short:'RX Pé', title:'Radiografia do pé', subject:'do pé', titlePl:'Radiografia dos pés', subjectPl:'dos pés', side:true, gender:'m',
         tech:[
             ['apObl','AP e oblíqua','nas incidências anteroposterior (AP) e oblíqua'],
             ['apOblPerfil','AP, oblíqua e perfil','nas incidências anteroposterior (AP), oblíqua e perfil'],
             ['apoio','AP e perfil em apoio','nas incidências anteroposterior (AP) e perfil, em apoio']
         ],
         structs:[
-            {id:'forefoot', title:'Antepé (metatarsos e falanges)', locLabel:'Localização (ex.: 5º metatarso, hálux)', measure:XR_MEASURE_LESION,
-             normal:'Metatarsos e falanges com morfologia, alinhamento e densidade óssea preservados. Espaços articulares metatarsofalângicos preservados.',
-             finds:[
-                ['halluxValgus','Hálux valgo','Desvio lateral do hálux{loc}, com desvio medial do primeiro metatarso.','Hálux valgo{loc}.'],
-                ['rigidus','Artrose da 1ª metatarsofalângica (hallux rigidus)','Redução do espaço articular da primeira articulação metatarsofalângica com osteófitos dorsais.','Artrose da primeira articulação metatarsofalângica.'],
-                XR_GEN.fracture,
+            xrBones('Metatarsos, falanges e tarso', 'Localização (ex.: 5º metatarso, hálux)', [
                 ['stress','Reação periosteal / fratura de estresse','Reação periosteal{loc}, sugestiva de fratura de estresse.','Reação periosteal{loc}; correlacionar com fratura de estresse (ressonância magnética, se necessário).'],
-                ['clawToes','Dedos em martelo ou em garra','Deformidade em flexão das articulações interfalângicas{loc}, compatível com dedos em martelo ou em garra.','Deformidade dos dedos em martelo ou em garra{loc}.'],
-                XR_GEN.erosions, XR_GEN.lytic, XR_GEN.oldFx
-             ]},
-            {id:'midfoot', title:'Mediopé (tarso) e arco plantar', locLabel:'Detalhes',
-             normal:'Ossos do tarso com alinhamento preservado. Arco plantar de configuração habitual.',
+                ['talusFx','Fratura do tálus','Solução de continuidade no tálus{loc}, compatível com fratura.','Fratura do tálus{loc}.'],
+                XR_GEN.calcFx]),
+            {id:'forefoot', title:'Antepé: articulações e alinhamento', locLabel:'Detalhes', normal:XR_JOINT_NORMAL,
              finds:[
-                ['flatfoot','Pé plano (arco plantar rebaixado)','Rebaixamento do arco longitudinal medial (pé plano).','Pé plano.'],
-                ['cavus','Pé cavo','Acentuação do arco longitudinal medial (pé cavo).','Pé cavo.'],
+                ['halluxValgus','Hálux valgo','Hálux valgo.'],
+                ['mtp1','Redução do primeiro espaço metatarsofalangeano','Redução do primeiro espaço metatarsofalangeano.'],
+                ['ipOsteophytes','Osteófitos nas interfalangeanas distais','Osteófitos marginais esparsos nas interfalangeanas distais, com incipiente redução desses espaços articulares.'],
+                ['clawToes','Dedos em martelo ou em garra','Deformidade em flexão das articulações interfalangeanas{loc}, compatível com dedos em martelo ou em garra.','Deformidade dos dedos em martelo ou em garra{loc}.'],
+                XR_GEN.erosions
+             ]},
+            {id:'midfoot', title:'Mediopé, arco plantar e retropé', locLabel:'Detalhes', normal:'Arco longitudinal do pé preservado, sem sinais de fratura ou luxação.',
+             finds:[
+                ['archReduced','Redução do arco longitudinal (sem fratura ou luxação)','Redução do arco longitudinal do pé, sem sinais de fratura ou luxação.','Pé plano.'],
+                ['cavus','Acentuação do arco (pé cavo)','Acentuação do arco longitudinal medial (pé cavo).','Pé cavo.'],
+                ['varus','Atitude em varo (pé torto congênito?)','Atitude em varo dos tornozelos podendo corresponder a pé torto congênito.'],
                 ['lisfranc','Alargamento entre o 1º e o 2º metatarsos (Lisfranc)','Alargamento do espaço entre as bases do primeiro e do segundo metatarsos, sugerindo lesão de Lisfranc.','Sinais sugestivos de lesão de Lisfranc; sugere-se complementação com tomografia computadorizada ou ressonância magnética.'],
                 ['midArthrosis','Artrose do mediopé','Redução dos espaços articulares do tarso com osteófitos{loc}.','Artrose do mediopé{loc}.'],
+                ['achillesEnthesophyte','Entesófito na inserção do tendão do Aquileu','Entesófito na inserção do tendão do Aquileu no calcâneo.'],
+                ['plantarFascia','Entesófito na fáscia plantar','Entesófito na fáscia plantar.'],
                 ['accessoryNavicular','Navicular acessório','Ossículo acessório navicular (variante anatômica).','']
              ]},
-            {id:'hindfoot', title:'Retropé (calcâneo e tálus)', locLabel:'Detalhes',
-             normal:'Calcâneo e tálus com morfologia e densidade preservadas.',
-             finds:[
-                ['plantarSpur','Esporão plantar do calcâneo','Esporão ósseo na face plantar do calcâneo.','Esporão plantar do calcâneo.'],
-                ['posteriorSpur','Esporão posterior do calcâneo','Esporão ósseo na inserção do tendão calcâneo.','Esporão posterior do calcâneo.'],
-                ['calcFx','Fratura do calcâneo','Solução de continuidade no calcâneo{loc}, compatível com fratura.','Fratura do calcâneo{loc}.'],
-                ['talusFx','Fratura do tálus','Solução de continuidade no tálus{loc}, compatível com fratura.','Fratura do tálus{loc}.']
-             ]},
-            {id:'soft', title:'Partes moles', locLabel:'Localização',
-             normal:'Partes moles sem alterações significativas.',
-             finds:[XR_GEN.swelling, XR_GEN.calcification, XR_GEN.vascCalc, XR_GEN.softGas, XR_GEN.foreign]}
+            xrSoft([XR_GEN.vascCalc]),
+            xrHardwareStruct()
         ]
     };
 
@@ -15979,3 +16153,4 @@
 </script>
 </body>
 </html>
+
