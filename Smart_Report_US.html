@@ -1870,6 +1870,96 @@
     #examList .exam-btn[data-category="xr"].active { color: #fff !important; background: #2a5fa8 !important; border-color: #1f4a86 !important; box-shadow: inset 0 -2px 0 #173f73 !important }
     #examList .exam-btn[data-category="xr"].active .num { background: #173f73; color: #fff }
 
+
+
+    /* Alternância de tema: paleta escura preservando o verde de identidade */
+    .theme-toggle {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      padding:7px 9px; min-height:34px; border:1px solid var(--border);
+      border-radius:7px; background:var(--panel2); color:var(--muted);
+      font:inherit; font-size:11px; font-weight:650; cursor:pointer;
+      transition:background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .theme-toggle:hover { color:var(--primary); border-color:var(--primary); }
+    .theme-toggle:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .theme-toggle span:first-child { font-size:15px; line-height:1; }
+
+    html[data-theme="dark"] {
+      color-scheme:dark;
+      --bg:#151b18 !important;
+      --panel:#202923 !important;
+      --panel2:#252f29 !important;
+      --text:#e5eee8 !important;
+      --muted:#a8b8ad !important;
+      --border:#3b4b40 !important;
+      --primary:#48b875 !important;
+      --primary-soft:#263f30 !important;
+      --good:#203b2b !important;
+      --warn:#493b22 !important;
+      --site-background:#151b18 !important;
+      --site-primary:#48b875 !important;
+      --site-secondary:#294635 !important;
+      --site-on-primary:#102016 !important;
+      --site-on-secondary:#d9f2e1 !important;
+      --site-on-background:#e5eee8 !important;
+    }
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .workspace,
+    html[data-theme="dark"] .center { background:var(--bg) !important; color:var(--text); }
+    html[data-theme="dark"] .topbar,
+    html[data-theme="dark"] .nav,
+    html[data-theme="dark"] .aside,
+    html[data-theme="dark"] .metadata-panel,
+    html[data-theme="dark"] .organ-card,
+    html[data-theme="dark"] .report-head,
+    html[data-theme="dark"] .patient-statusbar,
+    html[data-theme="dark"] .patient-status-edit,
+    html[data-theme="dark"] .subpanels .metadata-panel {
+      background:var(--panel) !important; color:var(--text); border-color:var(--border) !important;
+    }
+    html[data-theme="dark"] .report-body,
+    html[data-theme="dark"] .report-text,
+    html[data-theme="dark"] .field input,
+    html[data-theme="dark"] .field select,
+    html[data-theme="dark"] .field textarea,
+    html[data-theme="dark"] .meta-field input,
+    html[data-theme="dark"] .meta-field select,
+    html[data-theme="dark"] .status-edit-field input,
+    html[data-theme="dark"] .status-edit-field select,
+    html[data-theme="dark"] .status-edit-field textarea,
+    html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea {
+      background:#19221c !important; color:var(--text) !important; border-color:var(--border) !important;
+    }
+    html[data-theme="dark"] .report-text { caret-color:var(--primary); }
+    html[data-theme="dark"] .exam-btn {
+      background:#252f29; color:#d6e3da; border-color:var(--border);
+    }
+    html[data-theme="dark"] .exam-btn.active {
+      color:#b9f0ca; background:#244532; border-color:#48b875;
+      box-shadow:inset 0 -2px 0 #48b875;
+    }
+    html[data-theme="dark"] .btn,
+    html[data-theme="dark"] .status-edit-button { color:var(--text); border-color:var(--border); }
+    html[data-theme="dark"] .btn:not(.primary):not([class*="danger"]),
+    html[data-theme="dark"] .theme-toggle { background:var(--panel2); }
+    html[data-theme="dark"] .notice { background:#28372d; color:#dce9df; border-color:var(--border); }
+    html[data-theme="dark"] .normal-tag { background:#203b2b; color:#a9e6bd; }
+    html[data-theme="dark"] .organ-head,
+    html[data-theme="dark"] .report-head { border-color:var(--border) !important; }
+    html[data-theme="dark"] .field label,
+    html[data-theme="dark"] .meta-field label,
+    html[data-theme="dark"] .panel-title,
+    html[data-theme="dark"] .status-label,
+    html[data-theme="dark"] .page-head h2,
+    html[data-theme="dark"] .organ-head h3 { color:var(--text); }
+    html[data-theme="dark"] ::placeholder { color:#899b8f !important; opacity:1; }
+    html[data-theme="dark"] option { background:#19221c; color:var(--text); }
+    @media (max-width:760px) {
+      .theme-toggle { align-self:flex-end; }
+    }
+
 </style>
 
 
@@ -1892,6 +1982,7 @@
 <button class="btn" id="newReport" type="button">Novo paciente / laudo</button>
 <button class="btn" id="resetExam" type="button">Reiniciar exame</button>
 <button class="btn" id="resetAll" type="button">Limpar todos os exames</button>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar tema escuro" title="Alternar tema claro/escuro"><span aria-hidden="true" id="themeToggleIcon">☾</span><span id="themeToggleLabel">Escuro</span></button>
 </div>
 <section aria-label="Identificação do paciente e responsável pelo laudo" class="metadata-panel patient-statusbar" id="patientStatusbar">
 <div class="patient-status-view" id="patientStatusView">
@@ -16160,6 +16251,29 @@
             target.focus({ preventScroll: true });
         });
         refresh();
+    })();
+
+    // ---- Tema claro/escuro: preferência persistida localmente ----
+    (() => {
+        const root = document.documentElement;
+        const toggle = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeToggleIcon');
+        const label = document.getElementById('themeToggleLabel');
+        if (!toggle) return;
+        let theme = 'light';
+        try { theme = localStorage.getItem('smartReportTheme') === 'dark' ? 'dark' : 'light'; } catch (_) {}
+        const applyTheme = (nextTheme) => {
+            theme = nextTheme === 'dark' ? 'dark' : 'light';
+            root.setAttribute('data-theme', theme);
+            const dark = theme === 'dark';
+            icon.textContent = dark ? '☀' : '☾';
+            label.textContent = dark ? 'Claro' : 'Escuro';
+            toggle.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+            toggle.setAttribute('aria-pressed', String(dark));
+            try { localStorage.setItem('smartReportTheme', theme); } catch (_) {}
+        };
+        toggle.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+        applyTheme(theme);
     })();
 })();
 </script>
