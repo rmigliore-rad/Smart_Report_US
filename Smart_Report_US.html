@@ -1960,6 +1960,33 @@
       .theme-toggle { align-self:flex-end; }
     }
 
+
+
+    /* Identidade cromática anatômica — fundos suaves, adaptados aos dois temas. */
+    .organ-card[data-color="organ"] { --section-accent:#c87555; --section-soft:#fff2ec; --section-border:#efd2c5; }
+    .organ-card[data-color="tendon"] { --section-accent:#b58a08; --section-soft:#fff8df; --section-border:#eadb9e; }
+    .organ-card[data-color="vascular"] { --section-accent:#4d83c6; --section-soft:#edf4ff; --section-border:#cfdef4; }
+    .organ-card[data-color="muscle"] { --section-accent:#43885a; --section-soft:#edf7ef; --section-border:#cfe5d3; }
+    .organ-card[data-color="bone"] { --section-accent:#8062b2; --section-soft:#f3effa; --section-border:#ddd2ef; }
+    .organ-card[data-color="lesion"] { --section-accent:#bd6689; --section-soft:#fff0f5; --section-border:#efd0dc; }
+    .organ-card[data-color="measurement"] { --section-accent:#398b8b; --section-soft:#edf7f7; --section-border:#cce3e3; }
+    .organ-card[data-color="lymph"] { --section-accent:#397f89; --section-soft:#edf6f7; --section-border:#cce1e4; }
+    .organ-card[data-color="skin"] { --section-accent:#758391; --section-soft:#f0f3f5; --section-border:#d9e0e5; }
+    .organ-card[data-color] { background:var(--section-soft); border-color:var(--section-border); border-left:3px solid var(--section-accent); }
+    .organ-card[data-color] .organ-head h3, .organ-card[data-color] .field-group-title { color:var(--section-accent); }
+    .organ-card[data-color] .field-group-title { border-bottom-color:var(--section-border); }
+    .organ-card[data-color] input, .organ-card[data-color] select, .organ-card[data-color] textarea { background:var(--panel); }
+    html[data-theme="dark"] .organ-card[data-color="organ"] { --section-accent:#e49a7b; --section-soft:#302722; --section-border:#594034; }
+    html[data-theme="dark"] .organ-card[data-color="tendon"] { --section-accent:#e5c45a; --section-soft:#302d20; --section-border:#5a502d; }
+    html[data-theme="dark"] .organ-card[data-color="vascular"] { --section-accent:#8db7ed; --section-soft:#222d3b; --section-border:#3b506a; }
+    html[data-theme="dark"] .organ-card[data-color="muscle"] { --section-accent:#8bc99a; --section-soft:#233128; --section-border:#3d5945; }
+    html[data-theme="dark"] .organ-card[data-color="bone"] { --section-accent:#b9a0e2; --section-soft:#2c2638; --section-border:#514365; }
+    html[data-theme="dark"] .organ-card[data-color="lesion"] { --section-accent:#e4a0bb; --section-soft:#352630; --section-border:#604052; }
+    html[data-theme="dark"] .organ-card[data-color="measurement"] { --section-accent:#83c5c5; --section-soft:#223333; --section-border:#3b5959; }
+    html[data-theme="dark"] .organ-card[data-color="lymph"] { --section-accent:#83c1ca; --section-soft:#223236; --section-border:#3b565b; }
+    html[data-theme="dark"] .organ-card[data-color="skin"] { --section-accent:#b0bdc9; --section-soft:#292f35; --section-border:#46515b; }
+    html[data-theme="dark"] .organ-card[data-color] input, html[data-theme="dark"] .organ-card[data-color] select, html[data-theme="dark"] .organ-card[data-color] textarea { background:var(--panel2); }
+
 </style>
 
 
@@ -10579,16 +10606,29 @@
         grid.classList.toggle('wrist-layout', current === 'wrist');
         grid.classList.toggle('ankle-layout', current === 'ankle' || current === 'foot');
         grid.classList.toggle('hidden', (current === 'scrotum' && !!values.scrotum?.__general?.quickTemplateId) || ['carotids','venousUpper','venousLower'].includes(current));
+        const getOrganColor = o => {
+            const label = `${o.title || ''} ${o.id || ''}`.toLocaleLowerCase('pt-BR');
+            if (/tend|bainha|tenossinov|retin[aá]culo/.test(label)) return 'tendon';
+            if (/art[eé]ria|arterial|veia|venos|vascular|doppler|car[oó]tid|jugular|aorta/.test(label)) return 'vascular';
+            if (/m[uú]scul|miotend|miotend[ií]ne/.test(label)) return 'muscle';
+            if (/osso|[oó]sse|cortical|articula|cartilag|menisc|ligament|entes/.test(label)) return 'bone';
+            if (/linfonod|linf[aá]tic/.test(label)) return 'lymph';
+            if (/pele|cut[aâ]ne|subcut|celular subcut/.test(label)) return 'skin';
+            if (/cisto|cole[cç][aã]o|abscesso|massa|n[oó]dulo|les[aã]o|hematoma/.test(label)) return 'lesion';
+            if (/medida|volume|[íi]ndice|c[aá]lculo/.test(label)) return 'measurement';
+            if (/f[ií]gado|ves[ií]cula|biliar|p[aâ]ncreas|ba[cç]o|rim|renal|ureter|bexiga|pr[oó]stat|[uú]tero|ov[aá]rio|tireoide|test[ií]cul|epid[ií]dimo|[oó]rg[aã]o|abdome|est[oô]mago|intestin|ap[eê]ndice/.test(label)) return 'organ';
+            return 'skin';
+        };
         const renderCard = o => {
             const state = values[current][o.id];
             const fields = renderOrganFields(o, state);
-            return `<section class="organ-card" data-organ="${o.id}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3><span class="normal-tag" id="tag-${o.id}">Normal</span></div>${fields}</section>`;
+            return `<section class="organ-card" data-color="${getOrganColor(o)}" data-organ="${o.id}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3><span class="normal-tag" id="tag-${o.id}">Normal</span></div>${fields}</section>`;
         };
         const renderUrinaryCard = o => {
             const state = values.abdomen[o.id];
             const fields = renderOrganFields(o, state);
             const tag = o._showTag ? `<span class="normal-tag" id="tag-kidneys">Normal</span>` : '';
-            return `<section class="organ-card" data-organ="${o.id}" data-urinary-card="${escapeHtml(o._urinaryCardKey || o.id)}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3>${tag}</div>${fields}</section>`;
+            return `<section class="organ-card" data-color="${getOrganColor(o)}" data-organ="${o.id}" data-urinary-card="${escapeHtml(o._urinaryCardKey || o.id)}"><div class="organ-head"><h3>${escapeHtml(o.title)}</h3>${tag}</div>${fields}</section>`;
         };
         if (current === 'abdomen') {
             const subtype = values.abdomen.__general?.subtype || 'total';
