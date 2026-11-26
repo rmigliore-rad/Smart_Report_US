@@ -487,6 +487,43 @@
     .topbar > .patient-statusbar { display: block; width: 100%; margin: 0; }
     .patient-status-view { grid-template-columns: 2fr 1fr .7fr 1fr 1.8fr 1fr; gap: 4px; }
   }
+
+  /* Seleção de exames: cores semânticas alinhadas às categorias dos achados */
+  #examList .exam-btn[data-category="organ"] { color:#8b4932; background:#fff2ec; border-color:#efd2c5; }
+  #examList .exam-btn[data-category="organ"].active { color:#fff; background:#c87555; border-color:#a85e42; }
+  #examList .exam-btn[data-category="vascular"] { color:#315f98; background:#edf4ff; border-color:#cfdef4; }
+  #examList .exam-btn[data-category="vascular"].active { color:#fff; background:#4d83c6; border-color:#3569a8; }
+  #examList .exam-btn[data-category="msk"] { color:#806300; background:#fff8df; border-color:#eadb9e; }
+  #examList .exam-btn[data-category="msk"].active { color:#fff; background:#a98200; border-color:#8b6d00; }
+  #examList .exam-btn[data-category="muscle"] { color:#356b45; background:#edf7ef; border-color:#cfe5d3; }
+  #examList .exam-btn[data-category="muscle"].active { color:#fff; background:#43885a; border-color:#326d45; }
+  #examList .exam-btn[data-category="bone"] { color:#654b91; background:#f3effa; border-color:#ddd2ef; }
+  #examList .exam-btn[data-category="bone"].active { color:#fff; background:#8062b2; border-color:#654b91; }
+  #examList .exam-btn[data-category="soft"] { color:#9b4e70; background:#fff0f5; border-color:#efd0dc; }
+  #examList .exam-btn[data-category="soft"].active { color:#fff; background:#bd6689; border-color:#9e4e70; }
+  #examList .exam-btn[data-category="other"] { color:#5e4b24; background:#fff8e8; border-color:#ead8ad; }
+  #examList .exam-btn[data-category="other"].active { color:#fff; background:#8a6b25; border-color:#73581e; }
+  #examList .exam-btn[data-category="xr"] { color:#17407a; background:#dce9f8; border-color:#a9c4e6; }
+  #examList .exam-btn[data-category="xr"].active { color:#fff; background:#2a5fa8; border-color:#1f4a86; }
+  .exam-color-legend { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; padding:2px 0 3px; }
+  .exam-color-legend span { display:inline-flex; align-items:center; gap:4px; font-size:9px; font-weight:650; color:var(--muted); white-space:nowrap; }
+  .exam-color-legend span::before { content:""; width:8px; height:8px; border-radius:2px; background:var(--legend-color); }
+  .exam-color-legend [data-category="organ"] { --legend-color:#c87555; }
+  .exam-color-legend [data-category="vascular"] { --legend-color:#4d83c6; }
+  .exam-color-legend [data-category="msk"] { --legend-color:#b58a08; }
+  .exam-color-legend [data-category="muscle"] { --legend-color:#43885a; }
+  .exam-color-legend [data-category="bone"] { --legend-color:#8062b2; }
+  .exam-color-legend [data-category="soft"] { --legend-color:#bd6689; }
+  .exam-color-legend [data-category="xr"] { --legend-color:#2a5fa8; }
+  html[data-theme="dark"] #examList .exam-btn[data-category] { background:#252f29; color:#d6e3da; border-color:var(--border); }
+  html[data-theme="dark"] #examList .exam-btn[data-category].active { color:#fff; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="organ"].active { background:#9f5b42; border-color:#c87555; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="vascular"].active { background:#345f91; border-color:#8db7ed; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="msk"].active { background:#806500; border-color:#e5c45a; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="muscle"].active { background:#326443; border-color:#8bc99a; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="bone"].active { background:#59447c; border-color:#b9a0e2; }
+  html[data-theme="dark"] #examList .exam-btn[data-category="soft"].active { background:#85465f; border-color:#e4a0bb; }
+
 </style>
 
 
@@ -549,7 +586,10 @@
 </div>
 <div aria-label="Modalidade do exame" class="modality-switch" id="modalitySwitch" role="group"><button aria-pressed="true" class="modality-btn active" data-modality="us" type="button">Ultrassom</button><button aria-pressed="false" class="modality-btn" data-modality="xr" type="button">Radiografia</button></div>
 <div class="section-label">Selecione o exame</div>
-<div id="examList"></div>
+<div class="exam-color-legend" aria-label="Legenda das categorias de exames">
+          <span data-category="organ">Órgãos</span><span data-category="vascular">Vascular</span><span data-category="msk">Tendões / articulações</span><span data-category="muscle">Muscular</span><span data-category="bone">Ósseo</span><span data-category="soft">Partes moles</span><span data-category="xr">Radiografia</span>
+        </div>
+        <div id="examList"></div>
 <div class="notice">O exame começa com os achados normais. Ao selecionar uma alteração, apenas o parágrafo daquele órgão é atualizado.</div>
 </nav>
 <main class="center">
@@ -603,8 +643,8 @@
 <button class="btn" id="scrotumManualMode" type="button">Usar seleção manual</button>
 </div>
 <p class="quick-template-hint">Escolha um modelo para preencher o laudo-base. Complete ou revise todas as medidas e os achados antes de finalizar.</p>
-<div class="meta-field" class="scrotum-formula-field"><label for="scrotumVolumeFormula">Fórmula do volume testicular</label><select data-scrotum-input="volumeFormula" id="scrotumVolumeFormula"><option value="ellipsoid">Elipsoide (C × AP × T × 0,52)</option><option value="lambert">Lambert (C × AP × T × 0,71)</option></select></div>
-<div class="hidden" id="scrotumTemplateInputs" class="quick-template-sub">
+<div class="meta-field scrotum-formula-field"><label for="scrotumVolumeFormula">Fórmula do volume testicular</label><select data-scrotum-input="volumeFormula" id="scrotumVolumeFormula"><option value="ellipsoid">Elipsoide (C × AP × T × 0,52)</option><option value="lambert">Lambert (C × AP × T × 0,71)</option></select></div>
+<div class="hidden quick-template-sub" id="scrotumTemplateInputs">
 <div class="scrotum-preset-fields">
 <div class="scrotum-preset-block">
 <div class="field-group-title">Dimensões e volumes testiculares</div>
@@ -8768,9 +8808,24 @@
         const xrIds = all.filter(id => exams[id].modality === 'xr');
         const used = new Set([...orderedInternal,...orderedMsk,...xrIds]);
         const remaining = all.filter(id => !used.has(id));
+        const categoryForExam = id => {
+            if (exams[id]?.modality === 'xr') return 'xr';
+            const vascular = new Set(['carotids','venousUpper','arterialUpper','venousLower','arterialLower','arterialVenousLeft','hepaticDoppler','transplantDoppler','renalArteriesDoppler','aortaIliacDoppler','arterialVenousIliac']);
+            const msk = new Set(['hands','wrist','elbow']);
+            const muscle = new Set(['shoulder','quadril']);
+            const bone = new Set(['knee','ankle']);
+            const soft = new Set(['soft','wall','inguinal','axilla','mammary']);
+            if (vascular.has(id)) return 'vascular';
+            if (msk.has(id)) return 'msk';
+            if (muscle.has(id)) return 'muscle';
+            if (bone.has(id)) return 'bone';
+            if (soft.has(id)) return 'soft';
+            if (['abdomen','thyroid','pelvic','pelvicAbdominal','prostate','scrotum','cervical','penis'].includes(id)) return 'organ';
+            return 'other';
+        };
         const button = (id, idx, category) => {
             const e=exams[id];
-            return `<button class="exam-btn ${id===current?'active':''}" data-category="${category}" data-exam="${id}"><span class="num">${String(idx).padStart(2,'0')}</span><span>${e.short}</span></button>`;
+            return `<button class="exam-btn ${id===current?'active':''}" data-category="${categoryForExam(id)}" data-exam="${id}" title="${e.title || e.short}"><span class="num">${String(idx).padStart(2,'0')}</span><span>${e.short}</span></button>`;
         };
         let idx=1;
         // Barra única e compacta: as cores distinguem as categorias, sem cabeçalhos intermediários.
@@ -10794,7 +10849,7 @@
                     const comp=compositionNames[state]||'nódulo';
                     let line=`N${num} — ${sideNames[side]||'topografia a especificar'}`;
                     if(aspect) line+=`, aspecto ${aspect==='middle'?'médio':aspect}`;
-                    if(third) line+=`, terço ${third}`;
+                    if(third) line+=`, terço ${{superior:'superior',middle:'médio',inferior:'inferior'}[third]||third}`;
                     if(location) line+=`, ${String(location).trim().replace(/[.\s]+$/,'')}`;
                     line+=`: ${comp}`;
                     const echo=isMain?get('echo'):get('echo');
